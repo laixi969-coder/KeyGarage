@@ -38,6 +38,10 @@ func run():
 	var trip=w.coast
 	var drive=g.garage.drive
 	check(g.mode=="free" and trip.length>3000 and not button("＋"),"long drive from the map respects the family gear lock")
+	var colours=[]
+	for car in w.traffic.cars:
+		if car.paint.albedo_color not in colours:colours.append(car.paint.albedo_color)
+	check(colours.size()==3 and not w.traffic.find_children("*","CollisionObject3D",true,false),"three distinct companions without collision bodies")
 	print("COAST length_m=",trip.length)
 	for i in 210:await physics_frame
 	check(w.speed>=12 and trip.distance>33,"youngest driver cruises without holding a key")
@@ -81,18 +85,28 @@ func run():
 	var smooth=true
 	var prev=w.driver.position
 	var start=trip.distance
+	var closest=INF
+	var largest_move=0.
+	var previous_cars=w.traffic.cars.map(func(car):return car.position)
 	var biggest=0.
 	var frames=0
 	var began=Time.get_ticks_msec()
 	for i in 9800:
 		await physics_frame
 		frames+=1
+		for n in w.traffic.cars.size():
+			var here=w.traffic.cars[n].position
+			closest=minf(closest,here.distance_to(w.driver.position))
+			largest_move=maxf(largest_move,here.distance_to(previous_cars[n]))
+			previous_cars[n]=here
 		biggest=maxf(biggest,prev.distance_to(w.driver.position))
 		prev=w.driver.position
 		smooth=smooth and w.speed>12 and g.mode=="free" and w.coast==trip
 		visited[trip.sector()]=true
 		if trip.distance>trip.length+38:break
 	print("COAST from_m=",start," to_m=",trip.distance," frames=",frames," largest_step_m=",biggest," stars=",trip.score)
+	print("COAST traffic_gap_m=",closest," largest_traffic_step_m=",largest_move)
+	check(closest>6 and largest_move<.65,"companions keep a safe gap and pass the lap seam smoothly")
 	check(biggest<.5,"lap seam passes without a position jump")
 	if not preview:
 		if DisplayServer.get_name()!="headless":print("COAST continuous_ms=",Time.get_ticks_msec()-began)

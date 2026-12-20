@@ -215,7 +215,7 @@ func activate():
 	voice.selected=p.settings.get("speaker","")
 	voice.enabled=p.settings.get("voice",true) and not qa
 	world.low=p.settings.get("low",false)
-	world.car.style(p)
+	world.style(p)
 
 func home_drive():
 	open_garage()
@@ -233,8 +233,8 @@ func open_garage():
 	if mode=="home":voice.chime()
 	world.enter("garage")
 	garage.invite_return=false
-	world.car.style(p)
-	preview_paint=int(p.paint)
+	world.style(p)
+	preview_paint=int(p.bike.get("paint",1) if world.car.biking else p.paint)
 	show_mode("garage","按空格出发" if rally.available(self) and lesson.total(p)>0 else "按一下键")
 
 func play():
@@ -338,7 +338,7 @@ func free_key(k):
 		KEY_D: world.car.lift=not world.car.lift
 		_:
 			preview_paint=(preview_paint+1)%world.car.COLORS.size()
-			world.car.paint.albedo_color=Color(world.car.COLORS[preview_paint])
+			world.car.active_paint().albedo_color=Color(world.car.COLORS[preview_paint])
 
 func titlebar():
 	ui.panel(28,28,371,76,"0d1e38ed",29,"ffffff42",6)
@@ -410,10 +410,11 @@ func draw_ui():
 			if school.available("plan") and school.Plan.current(p) and clock.left>180:ui.button("小任务",31,320,180,school.do_plan,UI.SUN,24,68,"小任务")
 			ui.button("收藏",1090,352,156,func():school.page=0;show_mode("album","看看收藏"),UI.WHITE,26,68,"收藏")
 			ui.button("去玩",1090,182,156,garage.regions,UI.SUN,26,68,"选个地方玩")
-			ui.button("改装",1090,267,156,garage.style,UI.WHITE,26,68,"改装跑车")
+			ui.button("改装",1090,267,156,garage.style,UI.WHITE,26,68,"改装" if world.car.biking else "改装跑车")
+			ui.button("开汽车" if world.car.biking else "骑摩托",1090,437,156,garage.swap_vehicle,UI.SKY,26,68)
 			ui.button("装轮胎",555,692,155,func():show_mode("mouse","把轮胎拖到圆圈里"),UI.SKY,23,68,"装轮胎")
 			for i in 3:
-				ui.button(["A   亮灯","S   转轮","D   尾翼"][i],34+i*167,692,154,free_key.bind([KEY_A,KEY_S,KEY_D][i]),UI.WHITE,23,68,["亮灯","转轮","尾翼"][i])
+				ui.button(["A   亮灯","S   转轮","D   风挡" if world.car.biking else "D   尾翼"][i],34+i*167,692,154,free_key.bind([KEY_A,KEY_S,KEY_D][i]),UI.WHITE,23,68,["亮灯","转轮","风挡" if world.car.biking else "尾翼"][i])
 			if garage.allowed("track"):ui.button("环岛长途",727,692,202,garage.select.bind("track",true),UI.SKY,24,68)
 			ui.button("出发   ▶",959,670,283,play,UI.SUN,34,90,"出发")
 		"ask":
@@ -432,7 +433,7 @@ func draw_ui():
 			ui.panel(265,167,750,452,"0e2341ed",36,"67bfe6",9)
 			ui.text("今天的旅程",300,211,680,74,44,UI.SUN)
 			var done=p.trials.filter(func(t):return t.get("day")==clock.date and t.result in ["independent","assisted"])
-			ui.text("找到了 "+done.back().target+" 键" if done else "跑车已经停好啦",320,324,640,65,34)
+			ui.text("找到了 "+done.back().target+" 键" if done else "车子已经停好啦",320,324,640,65,34)
 			ui.button("家长",366,487,247,guardian.enter,UI.WHITE)
 			ui.button("下次见",650,487,258,quit,UI.SUN)
 		"mouse":
@@ -515,7 +516,8 @@ func _input(e):
 			if not e.pressed and drag<0:
 				drag=0
 				if e.position.distance_to(Vector2(920,530))<110:
-					p.wardrobe.rim=1
+					if world.car.biking:p.bike.rim=1
+					else:p.wardrobe.rim=1
 					Rewards.earn(p,"wheel")
 					save()
 					note="金色轮毂"
@@ -566,6 +568,9 @@ func _input(e):
 				world.zoom=7.95
 				world.orbit=2.42
 			elif mode=="garage" and not e.pressed and drag<6 and Rect2(210,218,855,397).has_point(e.position):
+				if world.car.biking:
+					garage.style()
+					return
 				var part=world.pick(e.position) if p.get("opened",false) else "door"
 				if part=="door":
 					world.car.doors=not world.car.doors

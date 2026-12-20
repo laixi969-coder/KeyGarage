@@ -99,6 +99,7 @@ func schedule_speed(dt,gas,brake,jet):
 	if jet and not brake:wanted=27.
 	var decel=brake and w.speed>0 or gas and w.speed<0
 	var accel=21. if decel else (18. if jet else (7.6 if wanted==0 else 12.-abs(w.speed)*.187))
+	if w.car.biking and not decel and wanted>0:accel*=1.17
 	var before=w.speed
 	w.speed=move_toward(before,wanted,dt*accel)
 	w.car.rear.emission_energy_multiplier=2.8 if decel else .65
@@ -237,10 +238,11 @@ func step(dt):
 	steer=move_toward(steer,axis,dt*(6.8 if axis==0 else 4.37))
 	var agility=lerpf(1.88,1.18,smoothstep(7.,28.,v))
 	var rate=2.04 if slip else agility
+	if w.car.biking and level>=3:rate*=1.1
 	d.rotate_y(steer*dt*rate*clampf(w.speed/6.5,-1,1)*(.33 if in_air else 1.))
 	drift=move_toward(drift,steer*.69 if slip else 0.,dt*(1.97 if slip else 2.79))
 	bank=lerpf(bank,-steer*minf(.083,v*.005),1.-exp(-dt*8))
-	w.car.rotation.z=bank
+	w.car.rotation.z=0. if w.car.biking else bank
 	var floor_h=ground(dt,pos)
 	d.velocity=-d.basis.z.rotated(Vector3.UP,-drift)*w.speed
 	d.move_and_slide()

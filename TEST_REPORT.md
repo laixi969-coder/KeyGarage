@@ -1,3 +1,12 @@
+# 0.6.6 摩托车与伙伴车
+
+[17 组回归](evidence/0.6.6/tests.txt) · [Mac 包实测](evidence/0.6.6/mac.txt) · [改装](evidence/0.6.6/style.png) · [压弯](evidence/0.6.6/lean.png) · [短赛道](evidence/0.6.6/track.png) · [城市](evidence/0.6.6/city.png)
+
+- 使用隔离的合成车手在同一趟环岛中答题，按 [A](evidence/0.6.6/letter.png)、[S](evidence/0.6.6/next.png)、[D](evidence/0.6.6/third.png) 后再遇到 [S](evidence/0.6.6/repeat.png)。验证了键位提示、干扰输入、跨圈、下一趟换组、单键自选、旧档全亮后的复习和[只开车](evidence/0.6.6/quiet.png)。
+- 使用按钮切换摩托车，改车漆、轮毂、风挡和飞翼，取消、购买零费用配件、撤销和读档。复测原汽车配置、变形往返、五种驾驶路线、积木闯关、特技环和档案切换。
+- 压弯截图曾显示尾焰偏移。改为按车身倾角计算排气口位置，新增位置断言。分段截图检查曾在直接定位终点时记录到伙伴车跳变，已同步回正位姿。完整跨圈和分段截图都通过了最小间距和最大单帧位移检查。固定时间步的位移验证用于检查轨迹连续性，无法代表真实帧率。
+- Mac 首启、重开及语音切换通过。自动输入可以验证游戏判定，儿童脱离提示后能否认键仍需观察。
+
 # 0.6.5 边开边学
 
 [16 组回归](evidence/0.6.5/tests.txt) · [打包应用检查](evidence/0.6.5/mac.txt) · [行驶中出题](evidence/0.6.5/letter.png) · [过关](evidence/0.6.5/passed.png) · [自动下一关](evidence/0.6.5/next.png) · [只开车](evidence/0.6.5/quiet.png)

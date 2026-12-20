@@ -216,6 +216,9 @@ func validated(p):
 	for k in ["low","quiet","voice","no_class"]:
 		if not s.get(k,false) is bool:return {}
 	if not p.wardrobe.get("rally",false) is bool:return {}
+	var bike=p.get("bike",{})
+	if not bike is Dictionary or not bike.get("selected",false) is bool or not bike.get("wings",false) is bool:return {}
+	if not whole(bike.get("paint",1),0,5) or not whole(bike.get("rim",0),0,3) or not whole(bike.get("screen",1),0,2):return {}
 	for k in ["opened","redeemed"]:
 		if not p.get(k,false) is bool:return {}
 	for value in p.awards.values():
@@ -274,6 +277,7 @@ func validated(p):
 		var m=p.skills[k]
 		if not m is Dictionary or not m.get("wait_day","") is String or not m.get("waiting") is bool or not whole(m.get("level"),0,5) or not whole(m.get("last_hint"),0,3):return {}
 		if k.begins_with("symbol.") and not alphabet(k.trim_prefix("symbol."),1):return {}
+		if not whole(m.get("finds",0)):return {}
 		for field in ["since","streak","due"]:
 			if not whole(m.get(field)):return {}
 		for field in ["actions","zones","history"]:

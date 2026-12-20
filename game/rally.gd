@@ -5,6 +5,8 @@ const UI=preload("res://ui.gd")
 
 var current=-1
 var cleared=false
+var group=""
+var base=0
 
 func available(g):
 	return g.clock.left>180 and g.school.available("symbol") and not g.p.settings.get("letters","")
@@ -33,19 +35,31 @@ func begin(g):
 	cleared=false
 	if g.garage.invite_return or not available(g):return
 	current=Lesson.stage_of(g.target)
+	group=Lesson.focus_group(g.p)
+	base=Lesson.baseline(g.p,group)
 	if current>=0:g.world.wall_colors(current)
 
 func keys(g,i,x,y,w,active=false):
 	var u=g.ui
 	var row=Lesson.STAGES[i]
+	var offset=0
+	if active:
+		if g.mode=="garage":row=Lesson.focus_group(g.p)
+		else:
+			row=group
+			offset=base
 	var left=x+(w-row.length()*46)/2
 	for j in row.length():
 		var k=row[j]
-		var got=Lesson.lit(g.p,k)
+		var count=Lesson.finds(g.p,k)-offset
+		var got=count>=Lesson.REPEATS
 		var focus=active and g.mode=="ask" and g.target==k
 		var color=UI.SUN if focus else ("71ebbe" if got else "314d6e")
 		u.panel(left+j*46+2,y,40,42,color,11,"ffffff" if focus else "",3)
-		u.text(k,left+j*46+2,y,40,40,23,UI.INK if focus or got else "dce9fc")
+		u.text(k,left+j*46+2,y-3,40,37,23,UI.INK if focus or got else "dce9fc")
+		for dot in Lesson.REPEATS:
+			var ink=UI.INK if focus or got else "71ebbe"
+			u.panel(left+j*46+9+dot*9,y+32,7,5,ink if dot<count else ("d69722" if focus else "54739a"),2)
 
 func hud(g,i):
 	if i<0:return
@@ -53,7 +67,7 @@ func hud(g,i):
 	u.panel(522,28,409,76,"102440f7",26,"ffffff36",4)
 	var all_done=not cleared and Lesson.stage(g.p)==Lesson.STAGES.size()
 	u.text("复习挑战" if all_done else "第 %d 关  /  %d"%[i+1,Lesson.STAGES.size()],540,35,164,28,19,UI.SKY)
-	u.text(Lesson.NAMES[i],540,61,164,33,24,UI.WHITE)
+	u.text("每个找三次" if not cleared else Lesson.NAMES[i],540,61,164,33,24,UI.WHITE)
 	keys(g,i,710,44,201,true)
 
 func card(g,i,at):

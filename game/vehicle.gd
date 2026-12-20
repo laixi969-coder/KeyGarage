@@ -69,6 +69,24 @@ func swap(root,source,mat):
 
 var kit
 var wide=1.
+var bike
+var selected=false
+var biking=false
+
+func active_paint():
+	return bike.paint if biking else paint
+
+func enter_zone(zone):
+	biking=selected and zone!="base"
+	if bike:
+		bike.visible=biking
+		bike.rider.visible=zone!="garage"
+		bike.rotation=Vector3.ZERO
+	body.visible=not biking
+	for wheel in wheels:wheel.visible=not biking
+	if kit:kit.visible=not biking and body.scale.y>1.
+	shadow.scale=Vector3(.52,1.,.73) if biking else Vector3.ONE
+
 func style(p):
 	if not kit:
 		kit=preload("res://assets/comet/rally.glb").instantiate()
@@ -84,12 +102,34 @@ func style(p):
 	parts.Spoiler.scale.x=1.24 if p.wardrobe.get("fin",1)==2 else (1.18 if rally else 1.0)
 	wide=parts.Spoiler.scale.x
 	if rally and p.paint==0:paint.albedo_color=Color("0badcf")
+	var spec=p.get("bike",{})
+	selected=spec.get("selected",false)
+	if selected:
+		if not bike:
+			bike=preload("res://motorcycle.gd").new()
+			add_child(bike)
+			swap(bike,"Paint",bike.paint)
+			swap(bike,"MotoRim",bike.rims)
+			swap(bike,"Glint",headlights)
+			swap(bike,"Ruby",rear)
+		bike.style(spec,Color(COLORS[int(spec.get("paint",1))]))
+
+func exhaust(i):
+	var local=transform
+	if biking:
+		local=local*bike.transform
+		return local.translated_local(Vector3(-.47+i*.94,.887,2.21))
+	return local.translated_local(Vector3(-.77+i*1.54,.38,2.97))
 
 func lamp(on):
 	headlights.emission_enabled=on
 	headlights.emission_energy_multiplier=4.0 if on else 0.0
 
 func animate(dt,speed=0.0,turn=0.0):
+	if biking:
+		bike.animate(dt,speed,turn,spin,lift)
+		spin=move_toward(spin,0,dt*6)
+		return
 	for i in 4:
 		var w=wheels[i]
 		w.get_child(0).rotate_x(-dt*(speed/.435+spin)*sign(w.position.x))

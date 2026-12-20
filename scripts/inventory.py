@@ -5,7 +5,7 @@ root=Path(__file__).resolve().parent.parent
 game=root/"game"
 version=re.search(r'config/version="([^"]+)"',(game/"project.godot").read_text())[1]
 assets=[
-("car_comet","assets/comet/comet.glb"),("wheels","assets/comet/wheel.glb"),
+("car_comet","assets/comet/comet.glb"),("motorcycle","assets/comet/moto.glb"),("rider","motorcycle.gd"),("wheels","assets/comet/wheel.glb"),
 ("garage","assets/comet/hangar.glb"),("rally","assets/comet/rally.glb"),
 ("launch","assets/comet/launch.glb"),("arm","assets/comet/service.glb"),
 ("abs_block","assets/comet/snap.glb"),("districts","landmarks.gd"),
@@ -14,7 +14,7 @@ assets=[
 ("transform","vehicle.gd"),("audio","core/voice.gd"),("week","data/week1.json"),
 ("keyboard","keyboard.gd"),("panel","ui.gd")]
 assets.append(("driver_lines","data/voice.json"))
-assets.extend([("stage_map","rally.gd"),("road_letters","road_letters.gd"),("coast","coast.gd"),("island","island.gd"),("letters","core/lesson.gd")])
+assets.extend([("stage_map","rally.gd"),("road_letters","road_letters.gd"),("traffic","traffic.gd"),("coast","coast.gd"),("island","island.gd"),("letters","core/lesson.gd")])
 lines=json.loads((game/"data/voice.json").read_text())
 assert len(lines)==len(set(lines.values())), "Each cue must have one unique recording"
 assert all("找一找 "+key in lines for key in "ABCDEFGHIJKLMNOPQRSTUVWXYZ")

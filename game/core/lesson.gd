@@ -18,10 +18,62 @@ func _init():
 		for key in item.keys:
 			assert(key.length()==1 and key in "ABCDEFGHIJKLMNOPQRSTUVWXYZ")
 
-# Level 2 is the first real keypress with help. A demo or skip reaches at most 1.
-# Existing saves automatically get credit, even after their detailed trials expire.
+# A find is a correct physical answer, including one reached with help.
+# Older profiles have no counter. Keep every already lit key, even without trials.
+const REPEATS=3
+static func finds(p,key):
+	var m=p.skills.get("symbol."+key,{})
+	return int(m.get("finds",REPEATS if m.get("level",0)>=2 else 0))
+
 static func lit(p,key):
-	return p.skills.get("symbol."+key,{}).get("level",0)>=2
+	return finds(p,key)>=REPEATS
+
+static func fewest(p,group):
+	var least=finds(p,group[0])
+	for key in group:least=mini(least,finds(p,key))
+	return least
+
+static func baseline(p,group):
+	var least=fewest(p,group)
+	return least-least%REPEATS
+
+# Split four keys into two pairs. A family selection may contain duplicates.
+static func groups(p):
+	var pool=""
+	for k in p.settings.get("letters",""):
+		if k not in pool:pool+=k
+	var result=[]
+	for row in ([pool] if pool else STAGES):
+		while row.length()>3:
+			var n=2 if row.length()==4 else 3
+			result.append(row.left(n))
+			row=row.substr(n)
+		result.append(row)
+	return result
+
+static func focus_group(p):
+	var rows=groups(p)
+	var saved=p.checkpoint.get("target","")
+	var best=""
+	var lowest=INF
+	var priority=INF
+	for row in rows:
+		if saved and saved in row:return row
+		var base=baseline(p,row)
+		# Keep stage order for new letters. In review finish the current set
+		# first, then prefer weaker / earlier due sets within the same round.
+		var rank=0.
+		if base>0:
+			rank=INF
+			for k in row:
+				var m=p.skills["symbol."+k]
+				if finds(p,k)>base:rank=-1.
+				else:rank=minf(rank,m.level*1e11+m.due)
+		if base<lowest or (base==lowest and rank<priority):
+			best=row
+			lowest=base
+			priority=rank
+	return best
 
 static func stage_of(key):
 	for i in STAGES.size():
@@ -50,56 +102,52 @@ static func waiting(m,now):
 	var today=Time.get_date_string_from_system()
 	return m.get("wait_day",today)==today
 
-func choose(p,now,postponed=[]):
-	var pool=p.settings.get("letters","")
-	if p.checkpoint.has("target") and p.checkpoint.target not in postponed and (not pool or p.checkpoint.target in pool):
-		return p.checkpoint
-	var current=stage(p)
-	var advancing=not pool and current<STAGES.size()
-	var candidates=[]
-	if advancing:
-		# Let the child discover the rest of this stage before retrying a skipped key.
-		for seen in [false,true]:
-			for key in STAGES[current]:
-				if p.skills.has("symbol."+key)==seen and not lit(p,key):candidates.append(key)
-		# If the last new letter needs a break, use a familiar key before the next gate.
-		for key in STAGES[current]:
-			if lit(p,key):candidates.append(key)
-	else:
-		if not pool:pool="".join(STAGES)
-		candidates=review_keys(p,now)
-		for offset in pool.length():
-			var k=pool[(int(p.get("index",0))+offset)%pool.length()]
-			if not candidates.has(k):candidates.append(k)
-	# Prefer a different letter even when the previous one is already due.
-	if candidates.has(repeated):
-		candidates.erase(repeated)
-		candidates.append(repeated)
-	# On the road, rotate past unanswered letters before repeating a prompt.
-	for key in postponed:
-		if key in candidates:
-			candidates.erase(key)
-			candidates.append(key)
-	for key in candidates:
-		if consecutive>=2 and repeated==key:continue
-		var skill="symbol."+key
-		var m=p.skills.get(skill,{})
+func choose(p,now,postponed=[],group=""):
+	if not group:group=focus_group(p)
+	var saved=p.checkpoint.get("target","")
+	if saved and saved in group and saved not in postponed:return p.checkpoint
+	# Interleave the least practised keys, varying the order after each pass.
+	var least=fewest(p,group)
+	var base=least-least%REPEATS
+	var start=(least%REPEATS)%group.length()
+	var candidates=group.substr(start)+group.left(start)
+	var best=""
+	var lowest=INF
+	for k in candidates:
+		var m=p.skills.get("symbol."+k,{})
 		if waiting(m,now):continue
-		var hint=maxi(0,m.last_hint-1) if m else 3
-		return {"target":key,"hint":hint,"zone":"blocks","skill":skill}
-	consecutive=0
-	return {}
+		var rank=clampi(finds(p,k)-base,0,REPEATS)
+		if m and not finds(p,k):rank+=1
+		if k==repeated:rank+=REPEATS+1
+		# An unanswered sign goes behind every available key, oldest miss first.
+		if k in postponed:rank=2*(REPEATS+1)+postponed.find(k)
+		if rank<lowest:
+			best=k
+			lowest=rank
+	if not best or (consecutive>=2 and repeated==best):
+		consecutive=0
+		return {}
+	var skill="symbol."+best
+	var m=p.skills.get(skill,{})
+	var hint=maxi(0,m.last_hint-1) if m else 3
+	var progress=finds(p,best)-base
+	if progress==0 and m and m.level<4:hint=maxi(2,hint)
+	if progress>=2 and hint<=1:hint=0
+	return {"target":best,"hint":hint,"zone":"blocks","skill":skill}
 
 func action(p,which):
 	for m in p.skills.values():
 		if m.waiting and m.actions.size()<2 and not m.actions.has(which):m.actions.append(which)
 
 func record(p,t):
-	var earns_key=t.skill=="symbol."+t.target and t.result in ["independent","assisted"] and not lit(p,t.target)
+	var symbol=t.skill=="symbol."+t.target
+	var prev=finds(p,t.target) if symbol else 0
+	var found=symbol and t.first_key!=null and t.result in ["independent","assisted"]
 	t.session=session
 	p.trials.append(t)
 	var m=p.skills.get(t.skill,{"level":0,"history":[],"since":0,"streak":0,"due":t.at+86400,"zones":[],"waiting":false,"actions":[],"last_hint":3})
 	p.skills[t.skill]=m
+	if symbol:m.finds=prev+int(found)
 	m.last_hint=t.hint
 	if t.hint==3 or t.result=="demo":m.level=maxi(1,m.level)
 	if t.first_key!=null and t.result not in ["skip","demo"]:
@@ -130,7 +178,7 @@ func record(p,t):
 		if t.result in ["assisted","retry"]:m.level=maxi(m.level,2)
 	consecutive=consecutive+1 if repeated==t.target else 1
 	repeated=t.target
-	if earns_key:
+	if found and prev==REPEATS-1:
 		var i=stage_of(t.target)
 		if i>=0 and complete(p,i):Rewards.earn(p,"stage."+str(i+1))
 	if t.skill.begins_with("symbol.") and t.result!="skip":p.index=p.get("index",0)+1

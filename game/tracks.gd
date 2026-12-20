@@ -5,14 +5,12 @@ const MILK="eaf9ff"
 const NAVY="172b49"
 var w
 var root
-var ghost
 var star
 var ramps=[]
 var finish=false
 var drift=[]
 var boost=[]
 var vfx=[]
-var ring_clock=0.
 var loop_view=0.
 const LOOP_Z=-36.
 const RADIUS=8.1
@@ -80,9 +78,6 @@ func circuit():
 	flag.font_size=80
 	flag.pixel_size=.014
 	root.add_child(flag)
-	ghost=preload("res://vehicle.gd").new()
-	ghost.paint.albedo_color=Color("02bad8")
-	root.add_child(ghost)
 	w.make(root,Vector3(-28,0,0),Vector3(36,.18,36),"37becb","disc")
 	w.make(root,Vector3(-28,2,0),Vector3(9,4,15),MILK,"disc")
 	w.make(root,Vector3(-28,6,0),Vector3(4,6,4),GOLD,"disc")
@@ -170,17 +165,12 @@ func stunt():
 			w.make(pivot,Vector3(side*3.96,.019,0),Vector3(.148,.038,.682),"50fff6")
 
 func animate(dt,jet,slip):
-	ring_clock+=dt
-	if ghost:
-		var a=ring_clock*.476+.394
-		ghost.position=Vector3(31*cos(a)-28,0,-31*sin(a))
-		ghost.rotation.y=a
-		ghost.animate(dt,15)
+	if w.traffic:w.traffic.move(w,dt)
 	star.rotate_y(dt*1.6)
 	for i in 2:
 		boost[i].visible=jet and not w.low
-		boost[i].transform=w.driver.transform.translated_local(Vector3(-.77+i*1.54,.38,2.96)).scaled_local(Vector3(.156,.156,1.77))
-		if slip and not w.low and Engine.get_physics_frames()%2==0:
+		boost[i].transform=(w.driver.transform*w.car.exhaust(i)).scaled_local(Vector3(.156,.156,1.77))
+		if slip and (i==0 or not w.car.biking) and not w.low and Engine.get_physics_frames()%2==0:
 			var mark=drift.pop_front() if drift.size()>=64 else w.make(root,Vector3.ZERO,Vector3(.23,.014,1.39),"182d47")
-			mark.transform=w.driver.transform.translated_local(Vector3(-.99+i*1.98,.118,1.35)).scaled_local(Vector3(.23,.014,1.39))
+			mark.transform=w.driver.transform.translated_local(Vector3(0,.118,1.19) if w.car.biking else Vector3(-.99+i*1.98,.118,1.35)).scaled_local(Vector3(.23,.014,1.39))
 			drift.append(mark)

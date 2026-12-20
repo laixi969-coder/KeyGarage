@@ -8,32 +8,6 @@ white=material('Pearl','fff3d1',.19,.26)
 ice=material('Glint','c0fcff')
 red=material('Ruby','ff263e')
 cyan=material('Pulse','25eaff')
-def mesh(name,pts,faces,m,smooth=False):
-    data=b.data.meshes.new(name)
-    data.from_pydata([xyz(v) for v in pts],[],faces)
-    data.materials.append(m)
-    obj=b.data.objects.new(name,data)
-    b.context.collection.objects.link(obj)
-    for f in data.polygons:f.use_smooth=smooth
-    return obj
-def loft(rows,m,power=.56):
-    pts=[]
-    n=40
-    def signed(t):return math.copysign(abs(t)**power,t)
-    for z,w,top,bot in rows:
-        for i in range(n):
-            t=i*2*pi/n
-            pts.append((signed(cos(t))*w,(bot+top+(top-bot)*signed(sin(t)))/2,z))
-    faces=[(i*n+j,i*n+(j+1)%n,(i+1)*n+(j+1)%n,(i+1)*n+j) for i in range(len(rows)-1) for j in range(n)]
-    faces.extend([list(range(n))[::-1],list(range(len(pts)-n,len(pts)))])
-    o=mesh('Panel',pts,faces,m,True)
-    for f in list(o.data.polygons)[-2:]: f.use_smooth=False
-    return o
-def rod(a,c,r,m,n=10):
-    a,c=xyz(a),xyz(c)
-    b.ops.mesh.primitive_cylinder_add(vertices=n,radius=r,depth=(c-a).length,location=(a+c)/2)
-    o=finish(m)
-    o.rotation_euler=(c-a).to_track_quat('Z','Y').to_euler()
 def hoop(points,r,m):
     curve=b.data.curves.new("Seam","CURVE")
     curve.dimensions='3D'

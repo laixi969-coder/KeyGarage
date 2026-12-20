@@ -2,6 +2,7 @@ extends Node3D
 
 var car = preload("res://vehicle.gd").new()
 var driver = CharacterBody3D.new()
+var hull
 var cam = Camera3D.new()
 var scenery = Node3D.new()
 var props = []
@@ -21,6 +22,7 @@ var auto_run := false
 var low := false
 var road
 var coast
+var traffic
 var elapsed := 0.0
 var sky=ProceduralSkyMaterial.new()
 var sun=DirectionalLight3D.new()
@@ -35,7 +37,7 @@ func _ready():
 	driver.add_child(car)
 	driver.collision_layer=4
 	driver.collision_mask=1
-	shape(driver,Vector3(2.03,1.19,4.29),Vector3(0,.63,0))
+	hull=shape(driver,Vector3(2.03,1.19,4.29),Vector3(0,.63,0))
 	add_child(cam)
 	cam.fov=33
 	var env = Environment.new()
@@ -93,6 +95,7 @@ func shape(parent,dims,at=Vector3.ZERO,ball=false):
 	else: c.shape.size=dims
 	c.position=at
 	parent.add_child(c)
+	return c
 
 func make(parent,pos,dims,hex,kind="box"):
 	var m=MeshInstance3D.new()
@@ -139,11 +142,23 @@ func horizon():
 			for k in range(3):
 				make(scenery,loc+Vector3(k*5,24+k%2*2,0),Vector3(16,5+k%2*3,10),"e5f7ff","ball")
 
+func style(p):
+	car.style(p)
+	fit_vehicle(zone)
+	if zone=="garage":camera_step()
+
+func fit_vehicle(destination):
+	car.enter_zone(destination)
+	hull.shape.size=Vector3(1.04,1.75,3.4) if car.biking else Vector3(2.03,1.19,4.29)
+	hull.position.y=hull.shape.size.y*.5+.035
+
 func enter(which,long_route=false):
 	road=null
 	coast=null
+	traffic=null
 	if car.mech:car.pose(0)
 	car.destination=0
+	fit_vehicle(which)
 	car.rotation=Vector3.ZERO
 	car.position.y=0.
 	speed=0
@@ -199,9 +214,13 @@ func enter(which,long_route=false):
 	env.fog_light_color=Color(palette[1])
 	env.fog_density=.0017 if long_route else .0021
 	env.fog_sky_affect=.11
+	if zone in ["track","city"]:
+		traffic=preload("res://traffic.gd").new()
+		scenery.add_child(traffic)
 	if long_route:
 		coast=preload("res://coast.gd").new()
 		coast.build(self)
+		traffic.build(self)
 		coast.camera(self,0.)
 		return
 	if zone!="base":horizon()
@@ -243,6 +262,7 @@ func enter(which,long_route=false):
 	else:
 		road=preload("res://tracks.gd").new()
 		road.build(self)
+		if traffic:traffic.build(self)
 	preload("res://detail.gd").new().dress(self)
 	backdrop.build(self)
 	camera_step()
@@ -360,21 +380,21 @@ func camera_step(dt=0.):
 		# Inner edge of the projecting clamps is at 7.68 m. Leave room for the near plane.
 		var dist=minf(framing,7.22) if zone=="base" else framing
 		cam.position=Vector3(sin(orbit)*dist,dist*.348+t*.74,cos(orbit)*dist)
-		cam.look_at(Vector3(0,.54+t*1.65,0))
-		cam.fov=rad_to_deg(2*atan(tan(deg_to_rad(16.+7*t))*framing/dist))
+		cam.look_at(Vector3(0,.85 if car.biking else .54+t*1.65,0))
+		cam.fov=rad_to_deg(2*atan(tan(deg_to_rad(12.6 if car.biking else 16.+7*t))*framing/dist))
 	else:
 		var side=road.loop_view if road else 0.
 		var wanted=driver.rotation.y
 		yaw=lerp_angle(yaw,wanted,1.-exp(-dt*8.2)) if dt>0 else wanted
 		var forward=Basis(Vector3.UP,yaw)
-		var goal=center+forward*Vector3(0,3.81,8.47)
+		var goal=center+forward*Vector3(0,4.3 if car.biking else 3.81,8.47)
 		if zone=="city" and abs(goal.x)<6.7 and abs(goal.z-28)<15:
 			goal.y=maxf(goal.y,road.bridge(goal.z)+2.1)
 		if side>0:goal=goal.lerp(Vector3(18.25,9.3,-40),side)
 		var ray=PhysicsRayQueryParameters3D.create(center+Vector3.UP*1.25,goal,1)
 		var obstruction=get_world_3d().direct_space_state.intersect_ray(ray)
 		cam.position=goal if not obstruction else obstruction.position.lerp(center+Vector3.UP*1.25,.09)+Vector3.UP*.42
-		cam.look_at((center+forward*Vector3(0,1.09,-3.62)).lerp(center.lerp(Vector3(0,8,-36),.46),side))
+		cam.look_at((center+forward*Vector3(0,1.42 if car.biking else 1.09,-3.62)).lerp(center.lerp(Vector3(0,8,-36),.46),side))
 		cam.fov=49.+(.0 if low else abs(speed)*.28)+side*5
 
 func confetti():

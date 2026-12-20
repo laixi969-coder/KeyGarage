@@ -58,6 +58,7 @@ func recenter(w):
 	lateral=0.
 	camera_lane=0.
 	w.driver.transform=frame(distance)
+	w.traffic.move(w,0.)
 	for jet in jets:jet.hide()
 	camera(w,0.)
 
@@ -77,15 +78,16 @@ func advance(w,sim,dt,axis):
 	var transform=frame(distance).translated_local(Vector3.RIGHT*lane)
 	var turn=-atan2(lateral,maxf(12.,absf(speed)))*signf(speed)
 	w.driver.transform=transform.rotated_local(Vector3.UP,turn*(1.42 if slip else .74))
-	w.car.rotation.z=lerpf(w.car.rotation.z,-turn*.19,1.-exp(-dt*7))
+	w.car.rotation.z=0. if w.car.biking else lerpf(w.car.rotation.z,-turn*.19,1.-exp(-dt*7))
 	w.car.rotation.x=sim.pitch
 	w.car.animate(dt,w.speed,sim.steer*.65)
+	w.traffic.move(w,dt)
 	if not w.low:
 		if sector() in [0,6,7]:
 			for rotor in rotors:rotor.rotate_object_local(Vector3.BACK,dt*.63)
 		for i in jets.size():
 			jets[i].visible=speed>21 and (sim.nitro>0 or (sim.level==5 and sim.keys.down(KEY_SHIFT)))
-			jets[i].transform=w.driver.transform.translated_local(Vector3(-.77+i*1.54,.38,2.98)).scaled_local(Vector3(.18,.18,1.8+.21*sin(clock*24)))
+			jets[i].transform=(w.driver.transform*w.car.exhaust(i)).scaled_local(Vector3(.18,.18,1.8+.21*sin(clock*24)))
 	var lap=floori(distance/length)
 	# Reversing across the line cannot refill stars or win another lap.
 	if lap>sim.lap:
@@ -115,7 +117,7 @@ func advance(w,sim,dt,axis):
 func camera(w,dt):
 	camera_lane=lerpf(camera_lane,lane,1.-exp(-dt*9)) if dt else lane
 	var pose=frame(distance)
-	var back=pose*Vector3(camera_lane,3.6,8.8)
+	var back=pose*Vector3(camera_lane,4.25 if w.car.biking else 3.6,8.8)
 	w.cam.position=back
-	w.cam.look_at(frame(distance+8)*Vector3(lane*.78,1.04,0))
+	w.cam.look_at(frame(distance+8)*Vector3(lane*.78,1.26 if w.car.biking else 1.04,0))
 	w.cam.fov=51. if w.low else 50.+absf(w.speed)*.34

@@ -9,6 +9,10 @@ var phase=Phase.REST
 var remaining=4.
 var target=""
 var stage=-1
+var marker
+var group=""
+var base=0
+var finished=false
 var age=0.
 var shown=0
 var heard=0
@@ -49,6 +53,7 @@ func rest(g,unanswered=false):
 	# The family target controls spacing. Leave more free road after ignored prompts.
 	remaining=lerpf(10.,5.,clampf((ratio-10.)/40.,0,1))
 	if recent.percent>=ratio:remaining+=4.
+	if finished:remaining+=12.
 	if unanswered:
 		misses=mini(3,misses+1)
 		passed.erase(target)
@@ -56,8 +61,16 @@ func rest(g,unanswered=false):
 		remaining+=misses*5.
 	g.draw_ui()
 
+# Keep the same keys even across laps and temporary switches to drive-only.
+func question(g):
+	if not group:
+		group=Lesson.focus_group(g.p)
+		base=Lesson.baseline(g.p,group)
+	finished=Lesson.baseline(g.p,group)>base
+	return g.lesson.choose(g.p,int(Time.get_unix_time_from_system()),passed,group)
+
 func present(g):
-	var q=g.lesson.choose(g.p,int(Time.get_unix_time_from_system()),passed)
+	var q=question(g)
 	if not q:
 		remaining=9.
 		return
@@ -114,6 +127,7 @@ func tick(g,dt):
 	remaining-=dt
 	if remaining>0:return
 	if phase==Phase.WON:
+		if g.world.speed>0:g.lesson.action(g.p,"road.travel")
 		rest(g)
 		return
 	if not ready_road(g) or g.voice.speaking() or g.reminder or g.keys.waiting:return
@@ -152,6 +166,7 @@ func key(g,k):
 	if result=="independent":g.Rewards.earn(g.p,"solo",0)
 	g.p.usage[g.clock.date].learn+=age
 	cleared=stage>=0 and new_key and Lesson.complete(g.p,stage)
+	finished=Lesson.baseline(g.p,group)>base
 	misses=0
 	passed.clear()
 	phase=Phase.WON
@@ -167,7 +182,19 @@ func key(g,k):
 	g.draw_ui()
 	return true
 
+# Project the badge above the same coloured car on every visit to this key.
+# Its screen size stays readable as the car moves away around a bend.
+func follow_car(g):
+	if not is_instance_valid(marker) or not marker.is_inside_tree():return
+	var w=g.world
+	var car=w.traffic.cars[group.find(target)]
+	var roof=car.position+Vector3.UP*1.64
+	var point=w.cam.unproject_position(roof)
+	marker.visible=not w.cam.is_position_behind(roof) and point.x>375 and point.x<1030 and point.y>202 and point.y<600
+	marker.position=(point-Vector2(36,88)).round()
+
 func panel(g):
+	marker=null
 	if not allowed(g):return
 	var u=g.ui
 	var quiet=phase==Phase.QUIET
@@ -176,12 +203,25 @@ func panel(g):
 	var won=phase==Phase.WON
 	var needs_arrows=not won and reserved(g)
 	var accent="71ebbe" if won else UI.SUN
+	if g.world.coast and not needs_arrows:
+		marker=u.panel(0,0,72,72,"0c2545",36,"ffffff",5)
+		var pin=u.panel(0,0,18,18,"0c2545",3)
+		pin.reparent(marker,false)
+		pin.position=Vector2(36,56)
+		pin.rotation=PI/4
+		var disk=u.panel(6,6,60,60,accent,30)
+		disk.reparent(marker,false)
+		var badge=u.text(target,0,-2,72,72,45,UI.INK)
+		badge.reparent(marker,false)
+		follow_car(g)
 	var assist=not won and not needs_arrows and hint>=2
 	u.panel(30,132,304,219 if assist else 142,"0b203af5",23,accent,5)
 	if not won:u.button("",46,151,99,g.garage.request_quiz,accent,22,103,"找一找 "+target)
 	else:u.panel(46,151,99,103,accent,17,UI.WHITE)
 	u.text(target,46,146,99,106,73,UI.INK)
-	var caption="自选字母" if stage<0 else ("复习挑战" if Lesson.total(g.p)==26 and not cleared else "第 %d 关 / 8"%(stage+1))
+	var caption="自选字母" if stage<0 else ("复习挑战" if base>0 else "第 %d 关"%(stage+1))
+	if finished:caption="这组练好啦" if won else "巩固练习"
+	else:caption+=" · 找三次"
 	u.text(caption,151,145,173,31,20,UI.SKY)
 	var title="找一找"
 	if needs_arrows:title="换方向键"
@@ -189,14 +229,17 @@ func panel(g):
 	elif first!=null:title="再试试"
 	u.text(title,150,177,175,40,29,accent)
 	if needs_arrows:u.text("松开 WASD" if arrows else "按 ↑ 开车",147,221,177,34,20)
-	elif stage>=0:
-		var row=Lesson.STAGES[stage]
-		for j in row.length():
-			var x=237-row.length()*19+j*38
-			var color=accent if row[j]==target else ("71ebbe" if Lesson.lit(g.p,row[j]) else "304a6c")
-			u.panel(x,222,34,33,color,9)
-			u.text(row[j],x,221,34,34,19,UI.WHITE if color=="304a6c" else UI.INK)
-	else:u.text("★" if won else "按字母键",150,221,175,34,21)
+	else:
+		for j in group.length():
+			var k=group[j]
+			var x=237-group.length()*25+j*50
+			var count=Lesson.finds(g.p,k)-base
+			var color=accent if k==target else ("71ebbe" if count>=Lesson.REPEATS else "304a6c")
+			u.panel(x,218,44,39,color,10)
+			var ink=UI.WHITE if color=="304a6c" else UI.INK
+			u.text(k,x,216,44,32,20,ink)
+			for dot in Lesson.REPEATS:
+				u.panel(x+7+11*dot,247,8,6,ink if dot<count else ("5c7797" if ink==UI.WHITE else "00000036"),3)
 	if assist:
 		var rows=["QWERTYUIOP","ASDFGHJKL","ZXCVBNM"]
 		for j in rows.size():

@@ -8,6 +8,16 @@
       "sha256": "339561b0c71636ef412c79009b691d7d2dda2a921887a5a327f0591436c4f3e5"
     },
     {
+      "id": "motorcycle",
+      "source": "assets/comet/moto.glb",
+      "sha256": "67ce3d11492c738b83df37881972e4b9776bbc5db66c74f906d0b45d50496dc9"
+    },
+    {
+      "id": "rider",
+      "source": "motorcycle.gd",
+      "sha256": "d241801f79e674c837f909f8da6bb17f24735c8b4d76486cb2e92a4b8b29ed4e"
+    },
+    {
       "id": "wheels",
       "source": "assets/comet/wheel.glb",
       "sha256": "00951c88f810f202839a8123949bb58ea1dad478a5afe15772b52aa71630d3f3"
@@ -45,12 +55,12 @@
     {
       "id": "map",
       "source": "minimap.gd",
-      "sha256": "c2c4b6e6d602e228e2418d3383cbee55afaea9a8e7b125c85269a208cd485a16"
+      "sha256": "18743052e766cee2b0ff8f67a87afa0fb4f293f84671470b46220ef2b2f1ce9c"
     },
     {
       "id": "cards",
       "source": "school.gd",
-      "sha256": "47681e4fc97c6a612f33dbfdedbf355a3a41521e35974ef34c0bf2e7875d8a63"
+      "sha256": "0f9ef6af9300faa81c543ea98f7071d9be2c1bcb01650f82cf09ca4dc2b9a8fc"
     },
     {
       "id": "robot",
@@ -70,12 +80,12 @@
     {
       "id": "block_set",
       "source": "world.gd",
-      "sha256": "a2bf1c0624b76b7b44417640ffbb77d66446fc665198bb9c337a8175f3786141"
+      "sha256": "949161e94e1266933323d539b653fbdcb4b6e8f53cbe544b659e598ee00b2a60"
     },
     {
       "id": "circuit",
       "source": "tracks.gd",
-      "sha256": "147da00136bb304c7754100d778e60d466191c50ca99b4d68a0ff89efdad026f"
+      "sha256": "4cbbb2b68fd01f8d059f12a365f4624cc7a60c4868af7301612053b39bad02bc"
     },
     {
       "id": "scenery",
@@ -85,7 +95,7 @@
     {
       "id": "transform",
       "source": "vehicle.gd",
-      "sha256": "ef44a40db9987d6b1dabf4d894b5a72cc97b55e2844778caadce3289d0628afe"
+      "sha256": "fa78dc03b0b0251051db3057f9cb1364f5cd788262e5d0e36e73afa0c41e41cb"
     },
     {
       "id": "audio",
@@ -115,17 +125,22 @@
     {
       "id": "stage_map",
       "source": "rally.gd",
-      "sha256": "13b186143348cc26fe3458cb0315d8e08567212a42a4754bf4bd56123354cae7"
+      "sha256": "ca9967036447ac5cb87033248f1a66ab1b93f78bdb595d2a93b3486e187c2307"
     },
     {
       "id": "road_letters",
       "source": "road_letters.gd",
-      "sha256": "3f6aaee330db874a0f2f486d9b53195fd401f2d87b5af841fb955d60d2f6f696"
+      "sha256": "435ef1701b25aabd912e0f5411ce06c72a23853797794f9ebc451a6696a67f6a"
+    },
+    {
+      "id": "traffic",
+      "source": "traffic.gd",
+      "sha256": "3ca7dddd224d86658a3319a338825e52596666de3f90657b3fb2126eb54e7dab"
     },
     {
       "id": "coast",
       "source": "coast.gd",
-      "sha256": "6239ad2d420a8ff04d630868a1f9ada0b2e325ffa13544ad871d49cce8616e5f"
+      "sha256": "4a85298f27874a3d44a0ab5877d6f0b6a19df57cc342beabe04a62450e5206da"
     },
     {
       "id": "island",
@@ -135,7 +150,7 @@
     {
       "id": "letters",
       "source": "core/lesson.gd",
-      "sha256": "99cc9eb95be465b93d9ba93a0a0df056b270e694c58c5be470a466c6295f94a4"
+      "sha256": "386b276c054f7abc22299aa950bb7dab0094d742bc7b3cb0f542eed3d0bb4f6d"
     },
     {
       "id": "driver_again",

@@ -4,7 +4,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 GODOT="${GODOT:-$ROOT/.tools/Godot.app/Contents/MacOS/Godot}"
 LOG="${1:-$ROOT/.tools/suite.log}"
 : > "$LOG"
-for suite in run guard rules play motion handling growth parent_flow family navigation extended audit rally coast road_letters speech; do
+for suite in run guard rules play motion handling growth parent_flow family navigation extended audit rally coast road_letters motorcycle speech; do
   # A frame limit may exit Godot successfully even if an awaited action never arrived.
   timing=(--fixed-fps 60)
   frames=12000
@@ -24,6 +24,7 @@ for suite in run guard rules play motion handling growth parent_flow family navi
     rally) expected="PASS rally complete";;
     coast) expected="PASS coast complete";;
     road_letters) expected="PASS road letters complete"; frames=40000;;
+    motorcycle) expected="PASS motorcycle complete";;
     speech) expected="PASS speech complete"; timing=(--max-fps 90);;
   esac
   echo "RUN $suite" | tee -a "$LOG"

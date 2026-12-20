@@ -37,14 +37,19 @@ func run():
 	await process_frame
 	var p=g.db.fresh()
 	var order=""
-	for i in 26:
+	for i in 78:
 		var question=g.lesson.choose(p,100)
 		if question.is_empty():break
 		order+=question.target
 		answer(p,question.target,"assisted")
 		g.lesson.action(p,"launch")
 		g.lesson.action(p,"wall")
-	check(order=="ASDFJKLGHQWERTYUIOPZXCVBNM" and Lesson.total(p)==26,"one lap covers 26 different keys "+order)
+	check(order.begins_with("ASDSDADAS") and Lesson.total(p)==26,"three interleaved finds per key "+order)
+	var cursor=0
+	for group in ["ASD","FJK","LGH","QWE","RTY","UI","OP","ZX","CV","BNM"]:
+		var block=order.substr(cursor,group.length()*3)
+		for k in group:check(block.count(k)==3 and k+k not in block,"spaced finds "+k)
+		cursor+=block.length()
 	check(Lesson.stage(p)==8 and p.coins==40,"eight stage rewards")
 	answer(p,"M","independent")
 	check(p.coins==40 and g.lesson.choose(p,100).target!="M","review does not duplicate rewards or repeat the last key")
@@ -55,6 +60,10 @@ func run():
 	g.lesson.action(p,"one")
 	g.lesson.action(p,"two")
 	check(Lesson.total(p)==0 and g.lesson.choose(p,100).target=="D","skip and demo do not unlock a stage or crowd out new keys")
+	answer(p,"D","retry")
+	check(Lesson.finds(p,"D")==0 and not Lesson.lit(p,"D"),"retry without a match has no credit")
+	p.settings.letters="QQYXW"
+	check(Lesson.groups(p)==["QY","XW"],"a longer custom set splits into distinct pairs")
 	p.settings.letters="QYX"
 	p.checkpoint={"target":"S","hint":1}
 	check(g.lesson.choose(p,100).target in "QYX","restricted set overrides an old checkpoint")
@@ -62,7 +71,10 @@ func run():
 	g.activate()
 	g.lesson=Lesson.new()
 	# Simulate a legacy profile with only persistent skills and no recent trials.
-	for c in "ASDFJ":answer(g.p,c,"independent")
+	for c in "ASDFJ":
+		answer(g.p,c,"independent")
+		g.p.skills["symbol."+c].erase("finds")
+	for i in 2:answer(g.p,"K","independent")
 	g.p.trials.clear()
 	g.p.awards.clear()
 	g.p.coins=0
@@ -70,6 +82,10 @@ func run():
 	g.save()
 	g.p=g.db.load_profile(g.p.id)
 	g.lesson=Lesson.new()
+	var broken=g.p.duplicate(true)
+	broken.skills["symbol.K"].finds=-1
+	check(g.db.validated(broken).is_empty(),"invalid find count is rejected")
+	check(Lesson.finds(g.p,"K")==2,"partial group persists without detailed trials")
 	g.open_garage()
 	check(Lesson.stage(g.p)==1 and Lesson.total(g.p)==5,"old skills survive without trial history")
 	await shot("garage")
@@ -115,7 +131,10 @@ func run():
 	g.p=g.db.fresh()
 	g.activate()
 	g.lesson=Lesson.new()
-	for c in "ASDFJKLGHQWERTYUIOPZXCVBN":answer(g.p,c,"independent")
+	for c in "ASDFJKLGHQWERTYUIOPZXCVBN":
+		for i in 3:answer(g.p,c,"independent")
+	for i in 2:answer(g.p,"M","independent")
+	g.lesson=Lesson.new()
 	g.open_garage()
 	g.play()
 	tap(KEY_M)

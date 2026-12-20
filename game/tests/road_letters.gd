@@ -52,24 +52,31 @@ func run():
 	fresh()
 	g.garage.select("track",true)
 	if DisplayServer.get_name()!="headless":
-		for c in "AS":
-			g.lesson.record(g.p,{"skill":"symbol."+c,"target":c,"at":int(Time.get_unix_time_from_system()),"day":g.clock.date,"result":"independent","hint":0,"zone":"blocks","first_key":c})
+		g.p.settings.ratio=50
 		g.voice.enabled=true
 		key(KEY_SPACE,true)
-		var target=await next_sign()
-		await g.capture("letter")
-		check(target=="D" and g.voice.speaking(),"moving car shows and voices the pending key")
 		var d=g.world.coast.distance
-		await frames(104)
-		tap(KEY_D)
-		await g.capture("passed")
-		check(g.p.awards.has("stage.1") and g.world.coast.distance>d and g.keys.down(KEY_SPACE),"stage celebration keeps moving with gas down")
-		await frames(3)
-		check(await next_sign(27)=="F","following stage appears without a click")
-		await g.capture("next")
+		var order=""
+		for i in 4:
+			var target=await next_sign(25)
+			order+=target
+			await g.capture(["letter","next","third","repeat"][i])
+			check(g.voice.speaking() and g.garage.letters.marker.visible,"moving companion shows and voices "+target)
+			await frames(82)
+			tap(target.unicode_at(0))
+			if i==0:await g.capture("passed")
+		check(order=="ASDS" and g.lesson.finds(g.p,"S")==2,"second pass repeats a letter after a different key")
+		check(g.world.coast.distance>d+190 and g.keys.down(KEY_SPACE),"repeated finds keep moving with gas down")
 		press("只开车")
 		await g.capture("quiet")
-		check(g.garage.letters.phase==Signs.Phase.QUIET,"quiet driving hides future signs")
+		check(g.garage.letters.phase==Signs.Phase.QUIET and not g.garage.letters.marker,"quiet driving hides signs and roof badges")
+		key(KEY_SPACE,false)
+		for zone in ["track","city"]:
+			fresh()
+			g.garage.select(zone)
+			await frames(39)
+			await g.capture(zone)
+			check(g.world.traffic.cars.size()==3,"other drivers in "+zone)
 		# Pause stops the motor. Give the mixer time to retire the last spoken clip.
 		g.pause_game()
 		await create_timer(.25).timeout
@@ -144,6 +151,16 @@ func run():
 		await frames(390)
 		check(g.garage.letters.phase==Signs.Phase.REST and g.p.trials.is_empty(),"no new prompt under "+restrict)
 	fresh()
+	g.p.settings.letters="JJ"
+	g.p.settings.ratio=50
+	g.garage.select("track",true)
+	var attempts=0
+	for i in 3:
+		if await next_sign(30)!="J":break
+		tap(KEY_J)
+		attempts+=1
+	check(attempts==3 and g.lesson.lit(g.p,"J") and g.lesson.total(g.p)==1,"a single chosen key can repeat safely after a break")
+	fresh()
 	g.p.checkpoint={"target":"S","skill":"symbol.S","hint":1,"zone":"blocks"}
 	g.garage.select("track",true)
 	check(await next_sign()=="S","road can continue a saved letter")
@@ -154,20 +171,46 @@ func run():
 	tap(KEY_S)
 	g.save()
 	var loaded=g.db.load_profile(g.p.id)
-	check(not loaded.checkpoint and loaded.trials.size()==1 and g.lesson.lit(loaded,"S"),"road answer clears only the matching checkpoint and survives reload")
+	check(not loaded.checkpoint and loaded.trials.size()==1 and g.lesson.finds(loaded,"S")==1 and not g.lesson.lit(loaded,"S"),"road answer clears only the matching checkpoint and survives reload")
 	fresh()
 	g.p.settings.ratio=50
 	g.garage.select("track",true)
+	key(KEY_SPACE,true)
 	var order=""
-	for i in 26:
-		var c=await next_sign(22)
+	var cues=[]
+	for i in 14:
+		var c=await next_sign(34)
 		if not c:break
 		order+=c
+		cues.append(g.garage.letters.hint)
 		tap(c.unicode_at(0))
-	check(order=="ASDFJKLGHQWERTYUIOPZXCVBNM" and g.p.trials.size()==26 and g.lesson.total(g.p)==26,"all 26 letters answered in motion without clicking")
-	check(g.p.awards.has("stage.8") and g.garage.drive.lap>0 and g.mode=="free","eight stages and a lap on the same map")
-	var review=await next_sign(27)
-	check(review!="" and review!="M","after the last stage review starts automatically")
+		if i==2:check(not g.p.awards.has("stage.1") and g.lesson.total(g.p)==0,"one pass is not a completed stage")
+		if i==8:check(g.p.awards.has("stage.1") and g.garage.letters.cleared,"last of three passes completes the stage")
+	check(order.begins_with("ASDSDADAS") and order.length()==14 and g.lesson.total(g.p)==3 and g.p.trials.all(func(t):return t.target in "ASD"),"one small set even across laps "+order)
+	check(cues.slice(0,9)==[3,3,3,2,2,2,0,0,0],"keyboard help fades on a clean third pass")
+	check(g.garage.drive.lap>0 and g.mode=="free","practice continues after the island finish line")
+	key(KEY_SPACE,false)
+	g.open_garage()
+	g.garage.select("track",true)
+	check(await next_sign()=="F","the next trip starts a new group")
+	fresh()
+	# Old fully lit profiles still get a small review group, never a 26-key queue.
+	for k in "ABCDEFGHIJKLMNOPQRSTUVWXYZ":
+		g.lesson.record(g.p,{"skill":"symbol."+k,"target":k,"at":99,"day":g.clock.date,"result":"independent","hint":0,"zone":"blocks","first_key":k})
+		g.p.skills["symbol."+k].erase("finds")
+	g.p.trials=[]
+	g.p.skills["symbol.Q"].due=1
+	g.p.settings.ratio=50
+	g.garage.select("track",true)
+	var review=""
+	for i in 4:
+		var c=await next_sign(23)
+		if not c:break
+		review+=c
+		tap(c.unicode_at(0))
+	g.save()
+	var resumed=g.db.load_profile(g.p.id)
+	check(review=="QWEW" and g.lesson.total(resumed)==26 and g.lesson.focus_group(resumed)=="QWE","old lit profile repeats within one due group after save and reload")
 	g.open_garage()
 	await process_frame
 	if not failed:print("PASS road letters complete")

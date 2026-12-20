@@ -1,19 +1,23 @@
-# 小小车库 KeyGarage · Mac 0.6.5
+# 小小车库 KeyGarage · Mac 0.6.6
 
 [0.6.2 修复和实测](docs/REVIEW-0.6.2.md) · [赛道长档对照](evidence/0.6.2/drive.txt) · [小车手童声与试听](docs/VOICE.md)
 
 在车库选「环岛长途」，沿约 3.06 公里环线穿过 8 段风景。左右键换道捡星星，前三档自动前进，按空格加速。过线后直接开下一圈。选「字母闯关」则按车手已点亮的字母继续 8 关挑战。173 条小车手童声可离线播放。仓库不分发安装包或家庭档案。
 
-驾驶中会自动出现[字母牌](evidence/0.6.5/letter.png)。直接按字母就能过关，车辆继续前进。忽略不扣分，点「只开车」可关闭本趟提示。
+在车库右侧点「骑摩托」，用「改装」挑车漆、轮毂、风挡和飞翼。切换「开汽车」会找回原来的外观。两种车都能在环岛、短赛道、城市、特技和积木场驾驶。
 
-[闯关地图](evidence/0.6.4/map.png) · [枫叶山谷](evidence/0.6.4/coast1.png) · [跨海大桥](evidence/0.6.4/coast3.png) · [回归记录](evidence/0.6.5/tests.txt)
+环岛上的[彩色伙伴车](evidence/0.6.6/letter.png)会带着目标字母领路。每趟车集中练两三个键，每个亲手找到三次。练完后留在原组巩固，下一趟再换组。忽略不扣分，点「只开车」可关闭本趟提示。已点亮的字母、徽章和家长设置保留。
+
+![骑摩托找字母](evidence/0.6.6/ride.png)
+
+[闯关地图](evidence/0.6.6/map.png) · [枫叶山谷](evidence/0.6.4/coast1.png) · [跨海大桥](evidence/0.6.4/coast3.png) · [回归记录](evidence/0.6.6/tests.txt)
 
 ![原创彗星车库实拍](evidence/home.png)
 
 在 Mac 桌面双击「小小车库」。家长首次设好本机口令并记下离线恢复码，孩子按空格进入车库。下方录屏和新旧画面对照来自 0.6.1。
 
 - [家庭使用手册](docs/家庭使用手册.html) · [孩子第一次玩](docs/儿童第一次玩.html)
-- 应用（本机构建产物） · ZIP（本机构建产物） · [SHA256](evidence/0.6.5/SHA256SUMS)
+- 应用（本机构建产物） · ZIP（本机构建产物） · [SHA256](evidence/0.6.6/SHA256SUMS)
 - [0.6.1 历史审查](docs/REVIEW-0.6.1.md) · [测试报告](TEST_REPORT.md) · [逐条验收](QA.csv) · [已知问题](BUGS.md)
 - [维护](docs/开发维护.md) · [需求追踪](REQUIREMENTS_MATRIX.md) · [素材许可](ASSET_LICENSES.md) · [后续路线](ROADMAP.md)
 

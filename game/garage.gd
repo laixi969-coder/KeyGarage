@@ -45,6 +45,7 @@ func select(z,long_route=false):
 	g.lesson.action(g.p,"visit."+z)
 	g.p.visits[z]=g.p.visits.get(z,0)+1
 	g.save()
+	g.world.style(g.p)
 	g.world.enter(z,long_route and z=="track")
 	if z=="base":
 		g.world.car.reset_parts()
@@ -84,41 +85,62 @@ func change(delta):
 	g.schedule_save()
 	g.show_mode("free",guide())
 
+func swap_vehicle():
+	if g.mode!="garage":return
+	if not g.p.has("bike"):g.p.bike={}
+	g.p.bike.selected=not g.p.bike.get("selected",false)
+	g.world.car.lift=false
+	g.world.car.spin=0.
+	prior={}
+	g.voice.fx()
+	g.save()
+	g.open_garage()
+
+func outfit():
+	return {"paint":g.p.paint,"wardrobe":g.p.wardrobe.duplicate(),"bike":g.p.get("bike",{}).duplicate()}
+
 func style():
-	draft=g.p.duplicate(true)
+	draft=outfit()
+	g.world.style(draft)
 	g.show_mode("style","试试新颜色")
 
 func alter(k,value):
-	if k=="paint":draft.paint=value
+	if k=="hat":draft.wardrobe.hat=value
+	elif g.world.car.biking:
+		if k=="default":draft.bike={"selected":true}
+		else:draft.bike[k]=value
+	elif k=="paint":draft.paint=value
 	elif k=="default":
 		draft.paint=0
 		draft.wardrobe={}
 	else:draft.wardrobe[k]=value
-	g.world.car.style(draft)
+	g.world.style(draft)
 	g.draw_ui()
+
+func apply_outfit(look):
+	g.p.paint=look.paint
+	g.p.wardrobe=look.wardrobe
+	if look.bike:g.p.bike=look.bike
+	g.save()
+	g.open_garage()
 
 func purchase():
 	var key="paint"+str(int(draft.paint))
-	if draft.paint>0 and not g.p.awards.has(key):
+	if not g.world.car.biking and draft.paint>0 and not g.p.awards.has(key):
 		if g.p.coins<10:
 			g.note="再找些零件吧"
 			g.draw_ui()
 			return
 		g.p.coins-=10
 		g.Rewards.earn(g.p,key,0)
-	prior={"paint":g.p.paint,"wardrobe":g.p.wardrobe.duplicate()}
-	g.p.paint=draft.paint
-	g.p.wardrobe=draft.wardrobe
-	g.save()
-	g.open_garage()
+	prior=outfit()
+	apply_outfit(draft)
 
 func undo():
-	if prior:
-		g.p.paint=prior.paint
-		g.p.wardrobe=prior.wardrobe
-		prior={}
-		g.save()
-	g.open_garage()
+	if not prior:return
+	var old=prior
+	prior={}
+	apply_outfit(old)
 
 func robot(action):
 	var c=g.world.car
@@ -151,7 +173,8 @@ func dashboard():
 			u.panel(57,132,1166,582,"082140ef",34,"8297aa")
 			if allowed("track"):
 				u.button("环岛长途    ▶",101,154,340,select.bind("track",true),u.SUN,29,72,"环岛长途")
-				u.text("8 段风景    ·    一路捡星星    ·    跑完接着开",475,158,675,64,25,u.WHITE,0)
+				var preview="跟小车找字母" if g.school.available("symbol") and g.clock.left>180 else "跑完接着开"
+				u.text("8 段风景    ·    "+preview+"    ·    一路捡星星",475,158,675,64,25,u.WHITE,0)
 			else:u.text("想去哪里玩",101,151,1079,72,30,u.SKY)
 			for i in 6:
 				var z=ZONES[i]
@@ -193,18 +216,27 @@ func dashboard():
 				u.button(name,27+i*175,696,164,robot.bind(["auto","step","back","slow","end","again"][i]),u.SUN if i==0 else u.WHITE,23,68,name)
 			u.button("回库",1093,696,155,g.open_garage,u.SKY)
 		"style":
+			var bike=g.world.car.biking
+			var color=draft.bike.get("paint",1) if bike else draft.paint
+			var gear=draft.bike if bike else draft.wardrobe
 			u.panel(24,159,100,459,"0c223fe0",30)
 			for i in 6:
 				var c=g.world.car.COLORS[i]
-				u.button("✓" if draft.paint==i else "",41,172+i*73,65,alter.bind("paint",i),c,31,64,"试试车漆")
-			u.button("换轮毂",1057,194,177,alter.bind("rim",(int(draft.wardrobe.get("rim",0))+1)%4),u.WHITE)
-			u.button("换尾翼",1057,281,177,alter.bind("fin",(int(draft.wardrobe.get("fin",1))+1)%3),u.WHITE)
-			u.button("伙伴装扮",1057,368,177,alter.bind("hat",(int(draft.wardrobe.get("hat",0))+1)%4),u.WHITE)
+				u.button("✓" if color==i else "",41,172+i*73,65,alter.bind("paint",i),c,31,64,"试试车漆")
+			u.button("换轮毂",1057,194,177,alter.bind("rim",(int(gear.get("rim",0))+1)%4),u.WHITE)
+			if bike:
+				u.panel(531,28,400,76,u.NAVY,25)
+				u.text("摩托车   ·   六色任选",531,28,400,76,26,u.SKY)
+				u.button("换风挡",1057,281,177,alter.bind("screen",(int(gear.get("screen",1))+1)%3),u.WHITE,25,68)
+				u.button("拆飞翼" if gear.get("wings",false) else "装飞翼",1057,376,177,alter.bind("wings",not gear.get("wings",false)),u.WHITE,25,68)
+			else:
+				u.button("换尾翼",1057,281,177,alter.bind("fin",(int(gear.get("fin",1))+1)%3),u.WHITE,25,68,"试试尾翼")
+				u.button("伙伴装扮",1057,376,177,alter.bind("hat",(int(gear.get("hat",0))+1)%4),u.WHITE,24,68,"伙伴装扮")
 			u.button("默认",32,687,144,alter.bind("default",0),u.WHITE)
 			u.button("取消",194,687,144,g.open_garage,u.WHITE)
 			if prior:u.button("撤销改装",357,687,181,undo,u.SKY)
 			u.text("金币   %d"%g.p.coins,560,689,240,65,28,u.SUN)
-			var paid=draft.paint>0 and not g.p.awards.has("paint"+str(int(draft.paint)))
+			var paid=not bike and draft.paint>0 and not g.p.awards.has("paint"+str(int(draft.paint)))
 			u.button("10 币装上" if paid else "装上",926,675,299,purchase,u.SUN,29,84)
 
 func road_info():
@@ -240,7 +272,7 @@ func request_quiz():
 			g.draw_ui()
 			return
 		question={"target":letters.target,"skill":"symbol."+letters.target,"hint":letters.hint}
-	else:question=g.lesson.choose(g.p,int(Time.get_unix_time_from_system()))
+	else:question=letters.question(g)
 	if not question:
 		g.prompt="先自由开一会儿"
 		g.draw_ui()
@@ -287,3 +319,4 @@ func tick(dt):
 		if g.world.coast:
 			road_info()
 		letters.tick(g,dt)
+		letters.follow_car(g)

@@ -425,6 +425,8 @@ func album():
 	else:u.text("变形后解锁新车",844,684,378,69,24)
 
 func switch_car():
+	g.garage.prior={}
+	if g.p.has("bike"):g.p.bike.selected=false
 	g.p.wardrobe.rally=not g.p.wardrobe.get("rally",false)
 	g.save()
 	g.open_garage()

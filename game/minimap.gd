@@ -38,7 +38,6 @@ func _draw():
 		draw_arc(MID,57,0,TAU,64,SEA,2,true)
 		draw_arc(MID,36,0,TAU,64,SEA,2,true)
 		draw_line(MID+Vector2(35,-5),MID+Vector2(56,-5),Color.WHITE,5)
-		draw_circle(point(world.road.ghost.position),5,SEA)
 	else:
 		for j in range(-2,3):
 			var end=sqrt(71*71-28*28*j*j)
@@ -47,6 +46,9 @@ func _draw():
 		for s in [-1,1]:draw_line(MID+Vector2(5*s,15),MID+Vector2(5*s,41),Color("ff9068"),2)
 		draw_circle(MID+Vector2(0,-42),11,SEA)
 		draw_string(ThemeDB.fallback_font,MID+Vector2(-9,-36),"P",HORIZONTAL_ALIGNMENT_CENTER,18,17,NAVY)
+	if world.traffic and not world.coast:
+		for car in world.traffic.cars:
+			if car.visible:draw_circle(point(car.position),4,car.paint.albedo_color)
 	if world.road and world.road.star.visible:
 		var star=world.road.star
 		var corona=PackedVector2Array()
