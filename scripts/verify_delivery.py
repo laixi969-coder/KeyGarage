@@ -11,9 +11,17 @@ subprocess.run(['codesign','--verify','--deep','--strict',str(desktop)],check=Tr
 subprocess.run(['diff','-qr',str(app),str(desktop)],check=True)
 print("Signed desktop bundle matches",version)
 digest=hashlib.sha256((folder/'KeyGarage-mac.zip').read_bytes()).hexdigest()
-assert digest==(root/'evidence/SHA256SUMS').read_text().split()[0]
+evidence=root/'evidence'/version
+assert digest==(evidence/'SHA256SUMS').read_text().split()[0]
+assert (evidence/'tests.txt').read_bytes()==(folder/'tests.txt').read_bytes()
+for filename in ('tests.txt','mac.txt'):
+    transcript=(evidence/filename).read_text()
+    assert transcript and not re.search('ERROR:|instances leaked|^FAIL',transcript,re.M)
+    for label in ('PASS rally complete','PASS coast complete','PASS speech complete'):
+        assert label in transcript,label
 print("ZIP digest matches",digest)
 assets=json.loads((root/'game/data/content.json').read_text())['assets']
+assert len(assets)==len({a['id'] for a in assets})
 for a in assets:assert hashlib.sha256((root/'game'/a['source']).read_bytes()).hexdigest()==a['sha256'],a['source']
 print("Referenced assets",len(assets))
 for doc in ['README.md','TEST_REPORT.md','docs/家庭使用手册.md','docs/儿童第一次玩.md']:

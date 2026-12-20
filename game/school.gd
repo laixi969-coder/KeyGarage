@@ -13,7 +13,7 @@ var sound_id=0
 var sound_wait=0.
 var book_page=0
 var han_draft=""
-const LABELS={"loop":"环道飞人","release":"轻轻松开","review":"复习车队","assembly":"机械口令","lamp":"点灯贴纸","wheel":"装轮达人","first_wall":"撞墙轮毂","solo":"独立寻键","lap":"风速车手","park":"泊车能手","robot":"机械伙伴","jump":"飞跃车手","startrack":"赛道之星","starcity":"城市之星","starstunt":"飞行之星","han":"汉字车站","computer":"小电脑","first_word":"单词车手","first_py":"拼音加油","home":"基准键","case":"大小写","finger":"十指练习","sound":"听音找键","symbol":"字母车牌","plan":"小任务"}
+const LABELS={"coast":"环岛车手","loop":"环道飞人","release":"轻轻松开","review":"复习车队","assembly":"机械口令","lamp":"点灯贴纸","wheel":"装轮达人","first_wall":"撞墙轮毂","solo":"独立寻键","lap":"风速车手","park":"泊车能手","robot":"机械伙伴","jump":"飞跃车手","startrack":"赛道之星","starcity":"城市之星","starstunt":"飞行之星","han":"汉字车站","computer":"小电脑","first_word":"单词车手","first_py":"拼音加油","home":"基准键","case":"大小写","finger":"十指练习","sound":"听音找键","symbol":"字母车牌","plan":"小任务"}
 var g
 var u
 var sequence=""
@@ -403,6 +403,9 @@ func album():
 	var items=[]
 	for k in g.p.awards:
 		if LABELS.has(k):items.append(LABELS[k])
+		elif k.begins_with("stage."):
+			var stage_id=int(k.get_slice(".",1))-1
+			if stage_id>=0 and stage_id<g.lesson.NAMES.size():items.append(g.lesson.NAMES[stage_id]+"徽章")
 		elif k.begins_with("week."):
 			items.append({"lamp":"探照灯","wheel":"风火轮","gate":"开门高手","wing":"飞翼","stripe":"归位条纹","visor":"护目镜","album":"七站纪念"}.get(k.get_slice(".",1),"首周小任务"))
 	for k in g.p.album:items.append(k)
@@ -417,7 +420,7 @@ func album():
 		u.text(items[page*12+i],x,y+41,232,47,22)
 	u.button("回车库",46,690,176,g.open_garage,u.WHITE)
 	if items.size()>12:u.button("翻页",252,690,175,func():page=(page+1)%ceili(items.size()/12.);g.draw_ui(),u.SKY)
-	if g.p.awards.has("lap") or g.p.awards.has("robot"):
+	if g.p.awards.has("lap") or g.p.awards.has("coast") or g.p.awards.has("robot"):
 		u.button("换车   "+("彗星" if g.p.wardrobe.get("rally",false) else "闪电"),920,681,301,switch_car,u.SUN)
 	else:u.text("变形后解锁新车",844,684,378,69,24)
 

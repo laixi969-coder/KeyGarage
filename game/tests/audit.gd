@@ -24,7 +24,7 @@ func run():
 	g.qa=true
 	root.add_child(g)
 	db=g.db
-	var tests=["erase","restore","recovery","write_failure","rest","retention","large_save","plan_skip","repeats","sound","retry_async","day_change"]
+	var tests=["erase","restore","legacy_actions","recovery","write_failure","rest","retention","large_save","plan_skip","repeats","sound","retry_async","day_change"]
 	for label in tests:
 		if not OS.get_cmdline_user_args() or label in OS.get_cmdline_user_args():
 			await call(label)
@@ -76,6 +76,25 @@ func restore():
 	db.export_profile(valid)
 	var restored=db.restore(b.id)
 	check(restored and restored.coins==3 and restored.settings.minutes==4 and restored.usage[g.clock.date].time==240 and restored.usage[g.clock.date].seen.has(60),"restore progress keeps current limit and usage")
+
+func legacy_actions():
+	# Earlier versions could append an integer key after JSON decoded the same key as a float.
+	var profile=db.fresh()
+	profile.coins=23
+	profile.actions=[float(KEY_S),float(KEY_A),KEY_S,KEY_A]
+	profile.checkpoint={"target":"F","hint":2,"skill":"symbol.F"}
+	var dir=db.root+profile.id+"/"
+	DirAccess.make_dir_recursive_absolute(dir)
+	var body=JSON.stringify(profile)
+	var raw=JSON.stringify({"version":profile.version,"body":body,"digest":body.sha256_text()})
+	put(dir+"save.json",raw)
+	var loaded=db.load_profile(profile.id)
+	check(loaded.get("coins")==23 and loaded.get("checkpoint",{}).get("target")=="F" and loaded.get("actions")==[KEY_S,KEY_A],"legacy repeated valid actions load without losing the current driver")
+	check(FileAccess.get_file_as_string(dir+"save.json")==raw,"read leaves the legacy file untouched")
+	if not loaded:return
+	check(db.commit_snapshot(loaded) and db.load_profile(profile.id).actions==[KEY_S,KEY_A] and FileAccess.get_file_as_string(dir+"save.bak")==raw,"second load keeps two unique actions and the original backup")
+	loaded.actions.append(65.5)
+	check(not db.write(dir+"export.json",loaded) and not db.preview(dir+"export.json"),"fractional actions remain invalid with valid keys")
 
 func recovery():
 	var alt=db.fresh()

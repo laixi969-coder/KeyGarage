@@ -3,6 +3,7 @@ extends Node
 const Rewards=preload("res://core/rewards.gd")
 const World=preload("res://world.gd")
 const UI=preload("res://ui.gd")
+var rally=preload("res://rally.gd").new()
 var school=preload("res://school.gd").new()
 var garage=preload("res://garage.gd").new()
 var world=World.new()
@@ -191,6 +192,9 @@ func retry_save():
 	else:draw_ui()
 
 func show_mode(value,line=""):
+	if value not in ["ask","drive"]:
+		rally.current=-1
+		rally.cleared=false
 	mode=value
 	prompt=line
 	keys.fence()
@@ -231,12 +235,15 @@ func open_garage():
 	garage.invite_return=false
 	world.car.style(p)
 	preview_paint=int(p.paint)
-	show_mode("garage","按一下键")
+	show_mode("garage","按空格出发" if rally.available(self) and lesson.total(p)>0 else "按一下键")
 
 func play():
+	rally.current=-1
+	rally.cleared=false
+	note=""
 	lesson.action(p,"launch")
 	var question={}
-	if not p.settings.get("no_class",false) and (clock.left>180 or p.checkpoint):
+	if school.available("symbol") and (clock.left>180 or p.checkpoint):
 		question=lesson.choose(p,int(Time.get_unix_time_from_system()))
 	if not garage.allowed("blocks"):
 		if question and clock.left>180:
@@ -256,6 +263,7 @@ func play():
 	begin_question()
 
 func begin_question():
+	rally.begin(self)
 	first=null
 	first_at=0
 	speech_end=0
@@ -283,7 +291,9 @@ func attempt(letter):
 
 func finish(result):
 	if mode!="ask" or not p.checkpoint:return
+	var new_key=rally.current>=0 and not lesson.lit(p,target)
 	lesson.record(p,{"skill":p.checkpoint.get("skill","symbol."+target),"day":clock.date,"shown":shown_at,"first_at":first_at,"speech_end":speech_end,"latency":int(reaction*1000),"target":target,"first_key":first,"hint":hint,"result":result,"zone":world.zone,"id":db.id(),"at":int(Time.get_unix_time_from_system())})
+	rally.cleared=new_key and lesson.complete(p,rally.current)
 	if result=="independent":Rewards.earn(p,"solo",0)
 	p.checkpoint={}
 	save()
@@ -292,7 +302,7 @@ func finish(result):
 		garage.invite_return=false
 		garage.drive.nitro=1.1 if result!="skip" else 0.
 		world.speed=garage.saved_speed
-		show_mode("free",garage.GUIDE[garage.drive.level-1])
+		show_mode("free",garage.guide())
 		return
 	world.car.lamp(true)
 	world.bypass=result=="skip" and wrong>0
@@ -305,6 +315,8 @@ func on_hit():
 	if save() and fresh: note="新轮毂   +5"
 	else: note="再来一次！"
 	voice.fx(true)
+	if rally.cleared:
+		voice.say("二十六个字母，全部点亮啦" if lesson.total(p)==26 else "闯关成功啦")
 	draw_ui()
 
 func free_key(k):
@@ -364,6 +376,8 @@ func draw_ui():
 		ui.button("退出",1146,38,100,quit,UI.NAVY,23,68,"退出")
 		var returning=p.awards.size()>0 or p.checkpoint or p.get("course",{})
 		ui.button("家长首次设置" if not qa and not guardian.guard.exists() else ("▶    继续玩" if returning else "▶    进入车库"),459,651,362,open_garage,UI.SUN,37,87,"进入车库")
+		if returning and rally.available(self) and (qa or guardian.guard.exists()):
+			ui.button("字母闯关",209,669,217,rally.open.bind(self),UI.SKY,25,68)
 		if returning:ui.button("自由开车",854,669,217,home_drive,UI.WHITE,25,68,"自由开车")
 		ui.text("空 格 键",485,750,310,30,18)
 		if not guardian.guard.exists():
@@ -372,7 +386,15 @@ func draw_ui():
 		return
 	titlebar()
 	garage.dashboard()
+	if mode=="garage" and rally.available(self):
+		var at=lesson.stage(p)
+		if at<lesson.STAGES.size():rally.hud(self,at)
+		else:
+			ui.panel(531,28,357,76,UI.NAVY,26)
+			ui.text("★  全部点亮   26 / 26",531,28,357,76,26,UI.SUN)
+	elif mode in ["ask","drive"]:rally.hud(self,rally.current)
 	match mode:
+		"rally":rally.menu(self)
 		"school":school.menu()
 		"choose_week":school.choice_wall()
 		"letters":school.letters()
@@ -383,14 +405,16 @@ func draw_ui():
 		"computer":school.computer()
 		"album":school.album()
 		"garage":
-			if clock.left>180 and not p.settings.get("no_class",false):ui.button("练习室",31,182,156,school.open,UI.SKY,24,68,"练习室")
-			if school.available("plan") and school.Plan.current(p) and clock.left>180:ui.button("小任务",31,267,156,school.do_plan,UI.SUN,24,68,"小任务")
+			if rally.available(self):ui.button("字母闯关",31,150,180,rally.open.bind(self),UI.SUN,24,68)
+			if clock.left>180 and not p.settings.get("no_class",false):ui.button("练习室",31,235,180,school.open,UI.SKY,24,68,"练习室")
+			if school.available("plan") and school.Plan.current(p) and clock.left>180:ui.button("小任务",31,320,180,school.do_plan,UI.SUN,24,68,"小任务")
 			ui.button("收藏",1090,352,156,func():school.page=0;show_mode("album","看看收藏"),UI.WHITE,26,68,"收藏")
 			ui.button("去玩",1090,182,156,garage.regions,UI.SUN,26,68,"选个地方玩")
 			ui.button("改装",1090,267,156,garage.style,UI.WHITE,26,68,"改装跑车")
 			ui.button("装轮胎",555,692,155,func():show_mode("mouse","把轮胎拖到圆圈里"),UI.SKY,23,68,"装轮胎")
 			for i in 3:
 				ui.button(["A   亮灯","S   转轮","D   尾翼"][i],34+i*167,692,154,free_key.bind([KEY_A,KEY_S,KEY_D][i]),UI.WHITE,23,68,["亮灯","转轮","尾翼"][i])
+			if garage.allowed("track"):ui.button("环岛长途",727,692,202,garage.select.bind("track",true),UI.SKY,24,68)
 			ui.button("出发   ▶",959,670,283,play,UI.SUN,34,90,"出发")
 		"ask":
 			if keys.waiting and prompt=="松开按键":return
@@ -421,7 +445,10 @@ func draw_ui():
 			pointer=ui.panel(0,0,28,28,"ffdf8077",14,"ffffff")
 		"drive":
 			ui.button("回车库",36,685,180,open_garage,UI.WHITE,24,70,"回车库")
-			if world.impact or world.bypass:ui.button("↻   再撞一次",955,670,282,play,UI.SUN,30,90,"再撞一次")
+			if world.impact or world.bypass:
+				if garage.allowed("track"):ui.button("环岛长途",518,685,244,garage.select.bind("track",true),UI.SKY,25,70)
+				if rally.current>=0 and rally.available(self):rally.result(self)
+				else:ui.button("↻   再撞一次",955,670,282,play,UI.SUN,30,90,"再撞一次")
 
 func pause_game():
 	if info:return
@@ -511,6 +538,8 @@ func _input(e):
 		match mode:
 			"home":open_garage()
 			"garage":free_key(k)
+			"rally":
+				if k==KEY_SPACE:rally.start(self)
 			"ask":
 				if k>=KEY_A and k<=KEY_Z:attempt(String.chr(k))
 			"course":

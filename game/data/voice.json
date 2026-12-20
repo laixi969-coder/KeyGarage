@@ -154,5 +154,17 @@
   "下一页": "button_50",
   "听音挑战": "button_51",
   "看字母练习": "button_52",
-  "翻页": "button_53"
+  "翻页": "button_53",
+  "字母闯关": "race_map",
+  "继续闯关": "race_go",
+  "闯关成功啦": "race_won",
+  "二十六个字母，全部点亮啦": "race_final",
+  "下一关": "race_next",
+  "下一个字母": "race_more",
+  "选一关试试": "race_pick",
+  "复习挑战": "race_review",
+  "环岛长途": "coast",
+  "左右转弯，空格加速": "coast_guide",
+  "跑完一圈啦，继续出发": "coast_win",
+  "回到路中间": "coast_center"
 }

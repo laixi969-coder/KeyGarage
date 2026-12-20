@@ -1,7 +1,11 @@
 extends RefCounted
 const DAYS=[1,3,7,14,30]
 const HINTS={"demo":3,"outline":2,"delay":0,"choice":0}
-var steps=[]
+const Rewards=preload("res://core/rewards.gd")
+# Adjacent keys, starting on the home row. The seven guided lessons stay separate.
+const STAGES=["ASD","FJK","LGH","QWE","RTY","UIOP","ZXCV","BNM"]
+const NAMES=["点火出发","双手接力","齿轮工坊","蓝天加速","弯道挑战","日落追风","飞跃跳台","冠军冲刺"]
+const COLORS=["ffb840","4bdef0","94e98c","70acff","f994ad","ffc478","be9cff","ffdb56"]
 var week=[]
 var session=Crypto.new().generate_random_bytes(12).hex_encode()
 var repeated=""
@@ -13,7 +17,33 @@ func _init():
 		assert(item.zone in ["garage","blocks"] and item.assist in HINTS and item.say!="")
 		for key in item.keys:
 			assert(key.length()==1 and key in "ABCDEFGHIJKLMNOPQRSTUVWXYZ")
-			steps.append({"key":key,"hint":HINTS[item.assist],"seed":item})
+
+# Level 2 is the first real keypress with help. A demo or skip reaches at most 1.
+# Existing saves automatically get credit, even after their detailed trials expire.
+static func lit(p,key):
+	return p.skills.get("symbol."+key,{}).get("level",0)>=2
+
+static func stage_of(key):
+	for i in STAGES.size():
+		if key in STAGES[i]:return i
+	return -1
+
+static func complete(p,i):
+	for key in STAGES[i]:
+		if not lit(p,key):return false
+	return true
+
+static func stage(p):
+	for i in STAGES.size():
+		if not complete(p,i):return i
+	return STAGES.size()
+
+static func total(p):
+	var count=0
+	for row in STAGES:
+		for key in row:
+			if lit(p,key):count+=1
+	return count
 
 static func waiting(m,now):
 	if not m.get("waiting",false) or m.actions.size()>=2 or now>=m.due:return false
@@ -21,25 +51,37 @@ static func waiting(m,now):
 	return m.get("wait_day",today)==today
 
 func choose(p,now):
-	if p.checkpoint.has("target"):return p.checkpoint
 	var pool=p.settings.get("letters","")
-	var index=int(p.get("index",0))
-	var count=pool.length() if pool else steps.size()
+	if p.checkpoint.has("target") and (not pool or p.checkpoint.target in pool):
+		return p.checkpoint
+	var current=stage(p)
+	var advancing=not pool and current<STAGES.size()
 	var candidates=[]
-	for key in review_keys(p,now):
-		candidates.append({"key":key,"hint":0})
-	for offset in count:
-		var i=(index+offset)%count
-		candidates.append({"key":pool[i],"hint":3} if pool else steps[i])
-	for candidate in candidates:
-		var key=candidate.key
+	if advancing:
+		# Let the child discover the rest of this stage before retrying a skipped key.
+		for seen in [false,true]:
+			for key in STAGES[current]:
+				if p.skills.has("symbol."+key)==seen and not lit(p,key):candidates.append(key)
+		# If the last new letter needs a break, use a familiar key before the next gate.
+		for key in STAGES[current]:
+			if lit(p,key):candidates.append(key)
+	else:
+		if not pool:pool="".join(STAGES)
+		candidates=review_keys(p,now)
+		for offset in pool.length():
+			var k=pool[(int(p.get("index",0))+offset)%pool.length()]
+			if not candidates.has(k):candidates.append(k)
+	# Prefer a different letter even when the previous one is already due.
+	if candidates.has(repeated):
+		candidates.erase(repeated)
+		candidates.append(repeated)
+	for key in candidates:
 		if consecutive>=2 and repeated==key:continue
 		var skill="symbol."+key
 		var m=p.skills.get(skill,{})
 		if waiting(m,now):continue
-		var hint=maxi(0,m.last_hint-1) if m else candidate.hint
+		var hint=maxi(0,m.last_hint-1) if m else 3
 		return {"target":key,"hint":hint,"zone":"blocks","skill":skill}
-	# A no-question drive breaks the consecutive streak, not the wait for two actions.
 	consecutive=0
 	return {}
 
@@ -48,6 +90,7 @@ func action(p,which):
 		if m.waiting and m.actions.size()<2 and not m.actions.has(which):m.actions.append(which)
 
 func record(p,t):
+	var earns_key=t.skill=="symbol."+t.target and t.result in ["independent","assisted"] and not lit(p,t.target)
 	t.session=session
 	p.trials.append(t)
 	var m=p.skills.get(t.skill,{"level":0,"history":[],"since":0,"streak":0,"due":t.at+86400,"zones":[],"waiting":false,"actions":[],"last_hint":3})
@@ -82,6 +125,9 @@ func record(p,t):
 		if t.result in ["assisted","retry"]:m.level=maxi(m.level,2)
 	consecutive=consecutive+1 if repeated==t.target else 1
 	repeated=t.target
+	if earns_key:
+		var i=stage_of(t.target)
+		if i>=0 and complete(p,i):Rewards.earn(p,"stage."+str(i+1))
 	if t.skill.begins_with("symbol.") and t.result!="skip":p.index=p.get("index",0)+1
 	p.trials=p.trials.filter(func(r):return r.at>=t.at-86400*30)
 	var streak=p.get("chain",0)

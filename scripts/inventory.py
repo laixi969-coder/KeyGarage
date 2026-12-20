@@ -14,6 +14,7 @@ assets=[
 ("transform","vehicle.gd"),("audio","core/voice.gd"),("week","data/week1.json"),
 ("keyboard","keyboard.gd"),("panel","ui.gd")]
 assets.append(("driver_lines","data/voice.json"))
+assets.extend([("stage_map","rally.gd"),("coast","coast.gd"),("island","island.gd"),("letters","core/lesson.gd")])
 lines=json.loads((game/"data/voice.json").read_text())
 assert len(lines)==len(set(lines.values())), "Each cue must have one unique recording"
 assert all("找一找 "+key in lines for key in "ABCDEFGHIJKLMNOPQRSTUVWXYZ")
@@ -21,6 +22,7 @@ assert set(lines.values())=={p.stem for p in (game/"assets/driver").glob("*.mp3"
 for clip in sorted(lines.values()):
     assert re.fullmatch("[a-z][a-z_0-9]*",clip)
     assets.append(("driver_"+clip,"assets/driver/"+clip+".mp3"))
+assert len(assets)==len(set(k for k,_ in assets)), "Asset IDs must be unique"
 inventory=[]
 with (root/"data/assets.csv").open("w") as out:
     writer=csv.writer(out,lineterminator="\n")

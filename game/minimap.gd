@@ -14,18 +14,26 @@ func _init(stage):
 	size=Vector2(170,170)
 
 func _process(_dt):
-	if is_instance_valid(world) and world.road:queue_redraw()
+	if is_instance_valid(world) and (world.road or world.coast):queue_redraw()
 
 func point(p):
+	if world.coast:return world.coast.point(p)
 	var offset=Vector2(p.x,p.z)
 	if world.zone=="track":offset=(offset+Vector2(28,0))*1.66
 	return MID+offset.limit_length(73)
 
 func _draw():
-	if not world.road:return
+	if not world.road and not world.coast:return
 	draw_circle(MID,84,NAVY)
 	draw_arc(MID,83,0,TAU,64,Color("dcfdffbd"),2,true)
-	if world.zone=="track":
+	if world.coast:
+		var trip=world.coast
+		draw_polyline(trip.map,LANE,12,true)
+		draw_polyline(trip.map,SEA,3,true)
+		for i in 8:draw_circle(trip.map[i*20],4,Color(trip.COLORS[i]))
+		var start=trip.sector()*20
+		draw_polyline(trip.map.slice(start,start+21),SUN,6,true)
+	elif world.zone=="track":
 		draw_arc(MID,46.5,0,TAU,64,LANE,21,true)
 		draw_arc(MID,57,0,TAU,64,SEA,2,true)
 		draw_arc(MID,36,0,TAU,64,SEA,2,true)
@@ -39,8 +47,8 @@ func _draw():
 		for s in [-1,1]:draw_line(MID+Vector2(5*s,15),MID+Vector2(5*s,41),Color("ff9068"),2)
 		draw_circle(MID+Vector2(0,-42),11,SEA)
 		draw_string(ThemeDB.fallback_font,MID+Vector2(-9,-36),"P",HORIZONTAL_ALIGNMENT_CENTER,18,17,NAVY)
-	var star=world.road.star
-	if star.visible:
+	if world.road and world.road.star.visible:
+		var star=world.road.star
 		var corona=PackedVector2Array()
 		for i in 10:corona.append(point(star.position)+Vector2.UP.rotated(i*PI/5)*(10 if i%2==0 else 5))
 		draw_colored_polygon(corona,SUN)

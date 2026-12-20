@@ -1,0 +1,246 @@
+RUN previous
+PASS wait for matching release
+PASS first release one trial
+PASS focus release does not score
+PASS release exercise completed
+PASS separate pinyin and English cursors
+PASS resume mid syllable
+PASS independent Han cursor
+PASS five learning steps drive complete 3D transformation
+PASS review weak key after two different actions
+PASS rolling seven local dates exclude eighth
+PASS rest setting skips learning
+PASS valid full archive parses
+PASS preview has no write
+PASS import once with new id, preserve source
+PASS reject invalid appearance even with matching digest
+PASS lock invalidates pending import
+PASS read real 0.5.2 synthetic archive
+
+RUN update
+PASS damaged active driver reaches recovery
+PASS test-only parent created
+PASS authenticated choice keeps bad original
+PASS settings preview plays the local driver
+PASS parent mute interrupts the preview
+PASS entered wash after parent ended play
+PASS pause is active during wash
+PASS early rest blocks pause shortcut
+PASS silent mode offers visual learning
+PASS early guess ignored until utterance ends
+PASS replay completes on Mandarin voice
+PASS audible question can count
+PASS interrupted audio has no score
+PASS retry after blocked close
+MAC CHECK COMPLETE
+DRIVE records=0 mode=free speed=18.94943241699 normal_count=479 normal_median_ms=16.666 p95_ms=17.245 autosave_intervals_ms=[16.857, 16.149, 16.672, 16.856]
+DRIVE records=3000 mode=free speed=18.8084914813563 normal_count=479 normal_median_ms=16.653 p95_ms=17.523 autosave_intervals_ms=[21.28, 19.0, 19.142, 20.757]
+DRIVE records=0 mode=free speed=18.8084914813563 normal_count=479 normal_median_ms=16.663 p95_ms=17.391 autosave_intervals_ms=[17.384, 17.157, 16.067, 16.895]
+DRIVE COMPLETE
+
+RUN clean
+PASS first visit opens parent setup under isolated temporary home
+PASS second normal instance refused before loading profiles
+PASS normal restart reads original progress and no new password prompt
+
+RUN app-rally
+PASS one lap covers 26 different keys ASDFJKLGHQWERTYUIOPZXCVBNM
+PASS eight stage rewards
+PASS review does not duplicate rewards or repeat the last key
+PASS skip and demo do not unlock a stage or crowd out new keys
+PASS restricted set overrides an old checkpoint
+PASS old skills survive without trial history
+PASS garage opens the stage map
+PASS legacy player gets K instead of another A or S
+PASS wrong key never advances the route
+PASS correct after help advances the stage
+PASS cleared stage reaches the collision and saves a badge
+PASS space moves to the new stage
+PASS saved progress resumes the pending new key
+PASS current stage button resumes exact target
+PASS unlocked stage can be revisited
+PASS free play retains no-class setting
+PASS custom pool never displays default stages
+PASS last stage celebration
+PASS final stage opens review without repeating M
+PASS rally complete
+
+RUN app-speech
+PASS bundled prompts decode and fit the playback window
+PASS A to Z are playable without a system voice
+PASS welcome reaches the audio mixer
+PASS repeat starts playback
+PASS mute stops a live recording
+PASS early input cannot score
+PASS replay waits for its own completion
+PASS pause cancels the question
+PASS resume plays a complete question
+PASS completed recording scores once
+PASS interrupted audio cannot score
+PASS missing recording and no system voice offer visual practice
+PASS missing recording uses system speech on Mac
+PASS parent can select a system speaker
+PASS parent can switch back to the driver
+PASS speech complete
+
+RUN app-coast
+PASS track restriction also closes the island
+PASS long drive from the map respects the family gear lock
+COAST length_m=3059.82299804688
+PASS youngest driver cruises without holding a key
+PASS left input steers inside the guardrail
+PASS recenter does not restart the trip
+PASS space boosts and a star can be collected
+PASS voluntary roadside question waits for throttle release
+PASS answer resumes the same road
+PASS pause freezes mileage
+COAST from_m=3023.82299804688 to_m=3098.20862135719 frames=186 largest_step_m=0.45021092891693 stars=2
+PASS lap seam passes without a position jump
+PASS a full lap continues at speed and earns the badge once
+PASS manual gear brakes before reversing
+PASS reverse crosses the finish line
+PASS crosses the line forward again
+PASS reversing over the line cannot repeat the reward
+PASS exit frees the route
+PASS garage shortcut respects free-play-only mode
+PASS family rest time still ends a long drive
+PASS coast complete
+
+RUN app-full
+PASS track restriction also closes the island
+PASS long drive from the map respects the family gear lock
+COAST length_m=3059.82299804688
+PASS youngest driver cruises without holding a key
+PASS left input steers inside the guardrail
+PASS recenter does not restart the trip
+PASS space boosts and a star can be collected
+PASS voluntary roadside question waits for throttle release
+PASS answer resumes the same road
+PASS pause freezes mileage
+COAST from_m=98.6586366033502 to_m=3098.01295922303 frames=7549 largest_step_m=0.45026391744614 stars=25
+PASS lap seam passes without a position jump
+COAST continuous_ms=125810
+PASS crosses all eight districts
+PASS a full lap continues at speed and earns the badge once
+PASS manual gear brakes before reversing
+PASS reverse crosses the finish line
+PASS crosses the line forward again
+PASS reversing over the line cannot repeat the reward
+PASS exit frees the route
+PASS garage shortcut respects free-play-only mode
+PASS family rest time still ends a long drive
+PASS coast complete
+
+RUN final-installed-audit
+PASS extra directory leaves all snapshots intact
+PASS hidden file blocks deletion before changes
+PASS erase only selected driver
+PASS interrupted deletion finishes on restart
+PASS reject invalid wardrobe before write
+PASS reject invalid home_index before write
+PASS reject invalid course before write
+PASS reject invalid settings before write
+PASS reject invalid usage before write
+PASS reject invalid actions before write
+PASS restore progress keeps current limit and usage
+PASS legacy repeated valid actions load without losing the current driver
+PASS read leaves the legacy file untouched
+PASS second load keeps two unique actions and the original backup
+PASS fractional actions remain invalid with valid keys
+PASS another driver opens without overwriting the broken one
+PASS play and relock after recovery
+PASS failed save never claims success
+PASS failed close waits for decision
+PASS retry persists work and rewards exactly once
+PASS end today immediately closes allowance
+PASS pause during wash cannot resume
+PASS rest survives reload
+PASS explicit extension grants five minutes only
+PASS expire details on inactive managed copies only
+PASS expired records cannot reappear via save or export
+PASS switch waits for newest snapshot and all trials
+PASS background write reaches disk before any synchronous save
+PASS new driver cannot overwrite previous driver
+PASS skip stays unpracticed and deferred
+PASS wrong then skip is not a scored attempt
+PASS skip survives restart
+PASS only a completed key advances plan
+PASS skip rotates default target ["A", "S", "D"]
+PASS one waiting key gives uninterrupted drive
+PASS different actions allow a waiting key again
+PASS after break the next request can ask a second time
+PASS two consecutive answers take a free-drive break
+PASS child can request the same letter
+PASS short session with closed blocks offers another region
+PASS muted challenge cannot score an unheard letter
+PASS visual alternative scores symbol only
+PASS missing voice offers visual choice
+PASS failed autosave keeps old disk snapshot
+PASS write error freezes daily usage
+PASS retry saves newest in-memory state
+PASS overlapping requests coalesce to newest state
+PASS new calendar day clears rest without changing history
+PASS next day releases deferred key even before 24 hours
+PASS garage replacement clears pending road question
+PASS audit complete
+
+RUN final-installed-rally
+PASS one lap covers 26 different keys ASDFJKLGHQWERTYUIOPZXCVBNM
+PASS eight stage rewards
+PASS review does not duplicate rewards or repeat the last key
+PASS skip and demo do not unlock a stage or crowd out new keys
+PASS restricted set overrides an old checkpoint
+PASS old skills survive without trial history
+PASS garage opens the stage map
+PASS legacy player gets K instead of another A or S
+PASS wrong key never advances the route
+PASS correct after help advances the stage
+PASS cleared stage reaches the collision and saves a badge
+PASS space moves to the new stage
+PASS saved progress resumes the pending new key
+PASS current stage button resumes exact target
+PASS unlocked stage can be revisited
+PASS free play retains no-class setting
+PASS custom pool never displays default stages
+PASS last stage celebration
+PASS final stage opens review without repeating M
+PASS rally complete
+
+RUN final-installed-coast
+PASS track restriction also closes the island
+PASS long drive from the map respects the family gear lock
+COAST length_m=3059.82299804688
+PASS youngest driver cruises without holding a key
+PASS left input steers inside the guardrail
+PASS recenter does not restart the trip
+PASS space boosts and a star can be collected
+PASS voluntary roadside question waits for throttle release
+PASS answer resumes the same road
+PASS pause freezes mileage
+COAST from_m=98.6586366033502 to_m=3098.01295922303 frames=7549 largest_step_m=0.45026391744614 stars=25
+PASS lap seam passes without a position jump
+PASS crosses all eight districts
+PASS a full lap continues at speed and earns the badge once
+PASS manual gear brakes before reversing
+PASS reverse crosses the finish line
+PASS crosses the line forward again
+PASS reversing over the line cannot repeat the reward
+PASS exit frees the route
+PASS garage shortcut respects free-play-only mode
+PASS family rest time still ends a long drive
+PASS coast complete
+
+RUN final-installed-speech
+PASS bundled prompts decode and fit the playback window
+PASS A to Z are playable without a system voice
+PASS welcome reaches the audio mixer
+PASS repeat starts playback
+PASS mute stops a live recording
+PASS early input cannot score
+PASS replay waits for its own completion
+PASS pause cancels the question
+PASS resume plays a complete question
+PASS completed recording scores once
+PASS interrupted audio cannot score
+PASS missing recording and no system voice offer visual practice
+PASS speech complete

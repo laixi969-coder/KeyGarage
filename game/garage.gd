@@ -16,6 +16,9 @@ var cooldown=0.
 var slogan=""
 var saved_speed=0.
 var meter
+var stretch
+var mileage
+var score
 
 func setup(game):
 	g=game
@@ -30,7 +33,11 @@ func regions():
 	g.note=""
 	g.show_mode("regions","想去哪里玩")
 
-func select(z):
+func guide():
+	if g.world.coast and drive.level<=3:return "左右转弯，空格加速"
+	return GUIDE[drive.level-1]
+
+func select(z,long_route=false):
 	if not allowed(z):return
 	if z=="garage":g.open_garage();return
 	if z=="base" and g.p.get("actions",[]).size()<3:
@@ -41,7 +48,7 @@ func select(z):
 	g.lesson.action(g.p,"visit."+z)
 	g.p.visits[z]=g.p.visits.get(z,0)+1
 	g.save()
-	g.world.enter(z)
+	g.world.enter(z,long_route and z=="track")
 	if z=="base":
 		g.world.car.reset_parts()
 		g.world.orbit=2.85
@@ -51,9 +58,16 @@ func select(z):
 		elapsed=0.
 		next_invite=55.
 		invite=false
-		g.show_mode("free",GUIDE[drive.level-1])
+		g.show_mode("free",guide())
 
 func on_event(key):
+	if key=="pickup":
+		g.voice.fx()
+		return
+	if key=="coast":
+		if g.Rewards.earn(g.p,"coast"):g.schedule_save()
+		if not g.reminder:g.voice.say("跑完一圈啦，继续出发")
+		return
 	if key=="bump":
 		if cooldown<=0:g.voice.fx(true)
 		cooldown=.66
@@ -72,7 +86,7 @@ func change(delta):
 	g.p.level=drive.level
 	g.keys.clear()
 	g.schedule_save()
-	g.show_mode("free",GUIDE[drive.level-1])
+	g.show_mode("free",guide())
 
 func style():
 	draft=g.p.duplicate(true)
@@ -138,11 +152,15 @@ func robot(action):
 func dashboard():
 	match g.mode:
 		"regions":
-			u.panel(57,162,1166,555,"082140ef",34,"8297aa")
+			u.panel(57,132,1166,582,"082140ef",34,"8297aa")
+			if allowed("track"):
+				u.button("环岛长途    ▶",101,154,340,select.bind("track",true),u.SUN,29,72,"环岛长途")
+				u.text("8 段风景    ·    一路捡星星    ·    跑完接着开",475,158,675,64,25,u.WHITE,0)
+			else:u.text("想去哪里玩",101,151,1079,72,30,u.SKY)
 			for i in 6:
 				var z=ZONES[i]
 				var x=101+i%3*368
-				var y=202+int(i/3)*242
+				var y=242+int(i/3)*226
 				var label=NAMES[i] if allowed(z) else "今天休息"
 				u.button("",x,y,343,select.bind(z),"214366",28,207,label)
 				var badge=preload("res://zone_badge.gd").new(i)
@@ -153,12 +171,20 @@ func dashboard():
 		"free":
 			if g.world.zone in ["track","city"]:u.add_child(preload("res://minimap.gd").new(g.world))
 			u.button("回车库",32,692,154,g.open_garage,u.WHITE,24,68,"回车库")
-			u.button("复位",204,692,122,reset,u.WHITE,24,68,"重新开始")
+			if g.world.coast:
+				u.button("回正",204,692,122,reset,u.WHITE,24,68,"回到路中间")
+				u.panel(523,28,400,76,u.NAVY,23)
+				stretch=u.text("",534,32,378,37,23,u.SKY)
+				mileage=u.text("",534,66,378,32,18,u.WHITE)
+				u.panel(945,32,217,66,u.NAVY,22)
+				score=u.text("",945,32,217,66,25,u.SUN)
+				road_info()
+			else:u.button("复位",204,692,122,reset,u.WHITE,24,68,"重新开始")
 			if not g.p.settings.get("lock",0):
 				u.button("−",452,693,70,change.bind(-1),u.NAVY,35,68,"简单一点")
 				u.button("＋",718,693,70,change.bind(1),u.NAVY,35,68,"试试下一档")
 			u.panel(535,693,170,68,u.NAVY)
-			meter=u.text("",535,693,170,68,24)
+			meter=u.text("L%d   %d km/h"%[drive.level,abs(g.world.speed)*3.6],535,693,170,68,24)
 			if g.clock.left>180 and g.school.available("symbol"):u.button("找字母",1061,692,182,request_quiz,u.SUN if invite else u.WHITE,24,68,"找字母")
 			if invite:u.button("继续开",1061,607,182,decline,u.SKY,23)
 			if drive.level==5:u.text("Shift  加速",839,695,178,66,22)
@@ -186,7 +212,18 @@ func dashboard():
 			var paid=draft.paint>0 and not g.p.awards.has("paint"+str(int(draft.paint)))
 			u.button("10 币装上" if paid else "装上",926,675,299,purchase,u.SUN,29,84)
 
+func road_info():
+	var trip=g.world.coast
+	var i=trip.sector()
+	stretch.text="第 %d 圈完成！"%(drive.lap) if trip.finish>0 else "%02d / 08    %s"%[i+1,trip.STOPS[i]]
+	mileage.text="第 %d 圈    %.2f / %.2f 公里"%[floori(trip.distance/trip.length)+1,fposmod(trip.distance,trip.length)/1000.,trip.length/1000.]
+	score.text="★  %d   ·   %d 米"%[trip.score,int(trip.distance)]
+
 func reset():
+	if g.world.coast:
+		g.keys.clear()
+		drive.reset()
+		return
 	var v=g.p.visits
 	v[g.world.zone]=v.get(g.world.zone,0)+1
 	g.world.enter(g.world.zone)
@@ -196,7 +233,7 @@ func reset():
 
 func request_quiz():
 	if not g.school.available("symbol"):return
-	if g.clock.left<=180 or drive.in_air or (g.world.road and g.world.road.loop_view>0) or (abs(drive.steer)>.4 and abs(g.world.speed)>9) or abs(g.world.speed)>16:
+	if g.clock.left<=180 or (not g.world.coast and (drive.in_air or (g.world.road and g.world.road.loop_view>0) or (abs(drive.steer)>.4 and abs(g.world.speed)>9) or abs(g.world.speed)>16)):
 		g.prompt="慢下来再试"
 		g.draw_ui()
 		return
@@ -224,7 +261,7 @@ func request_quiz():
 func decline():
 	invite=false
 	next_invite=elapsed+75
-	g.prompt=GUIDE[drive.level-1]
+	g.prompt=guide()
 	g.draw_ui()
 
 func tick(dt):
@@ -249,6 +286,9 @@ func tick(dt):
 		drive.step(dt)
 		g.voice.rev(g.world.speed)
 		meter.text="L%d   %d km/h"%[drive.level,abs(g.world.speed)*3.6]
+		if g.world.coast:
+			road_info()
+			return
 		if elapsed>=next_invite and g.school.available("symbol") and not invite and not drive.in_air and abs(drive.steer)<.4 and g.clock.left>180:
 			var stats=g.lesson.usage(g.p,g.clock.date)
 			next_invite=elapsed+55

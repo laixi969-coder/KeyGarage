@@ -151,7 +151,7 @@ func controls():
 	ui.button("试听",351,338,155,func():game.voice.say("你好，一起去车库吧"),ui.SKY,22,60)
 	ui.button("低动态  "+("开" if s.get("low",false) else "关"),519,338,260,toggle.bind("low",false),ui.WHITE,22,60)
 	ui.button("提示等待  %d 秒"%s.get("wait",6),792,338,340,cycle.bind("wait",[6,10,15,4]),ui.WHITE,22,60)
-	var letters=ui.field("练习字母，如 ASDFJ，留空用首周",120,434,519)
+	var letters=ui.field("自选字母，留空开启 26 字母闯关",120,434,519)
 	letters.text=s.get("letters","")
 	letters.max_length=26
 	ui.button("应用",659,434,135,func():
@@ -161,6 +161,7 @@ func controls():
 				msg="请输入英文字母"
 				page(0)
 				return
+		if value and game.p.checkpoint.get("target","") not in value:game.p.checkpoint={}
 		s.letters=value
 		write(),ui.SUN,21,56)
 	var ratio=s.get("ratio",0)

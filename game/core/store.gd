@@ -234,10 +234,12 @@ func validated(p):
 	for k in ["rim","hat","fin"]:
 		if not whole(p.wardrobe.get(k,0),0,3):return {}
 	if not p.get("actions",[]) is Array or not p.get("transfer",{}) is Dictionary:return {}
+	# Legacy saves can contain a key twice after a JSON round trip. Each action counts once.
 	var actions=[]
 	for code in p.get("actions",[]):
-		if not whole(code) or int(code) not in [KEY_A,KEY_S,KEY_D] or int(code) in actions:return {}
-		actions.append(int(code))
+		if not whole(code) or int(code) not in [KEY_A,KEY_S,KEY_D]:return {}
+		var key=int(code)
+		if key not in actions:actions.append(key)
 	if p.has("actions"):p.actions=actions
 	for v in p.get("transfer",{}).values():
 		if not v is Array or v.size()!=2 or not v[0] is String or not v[1] is String:return {}

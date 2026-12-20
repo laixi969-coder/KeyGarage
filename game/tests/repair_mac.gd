@@ -47,12 +47,25 @@ func run():
 	check(g.mode=="error" and not g.qa and g.bad_key==bad.id,"damaged active driver reaches recovery")
 	var pin=db.id().left(9)
 	check(g.guardian.guard.create(pin),"test-only parent created")
-	# Wait for macOS to finish activating the window before opening a focus-locked page.
-	await create_timer(.75).timeout
+	# Parent space locks on focus loss. Wait for actual window activation, not a fixed delay.
+	DisplayServer.window_move_to_foreground()
+	var stable=0
+	for frame in 360:
+		await process_frame
+		stable=stable+1 if DisplayServer.window_is_focused() else 0
+		if stable>=45:break
+	if stable<45:
+		check(false,"test window did not gain focus")
+		quit(1)
+		return
 	press("家长恢复")
 	pin_entry(pin)
 	press("进入")
 	await g.capture("recovery")
+	if not g.guardian.unlocked:
+		check(false,"parent form closed during recovery")
+		quit(1)
+		return
 	press("恢复原档")
 	pin_entry(pin)
 	press("确认恢复")

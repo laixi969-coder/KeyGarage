@@ -45,12 +45,12 @@
     {
       "id": "map",
       "source": "minimap.gd",
-      "sha256": "aea6c53d841db543921937dbf130b5282c97e412aea7686435857d1cf44032d1"
+      "sha256": "c2c4b6e6d602e228e2418d3383cbee55afaea9a8e7b125c85269a208cd485a16"
     },
     {
       "id": "cards",
       "source": "school.gd",
-      "sha256": "534c5881e62957b5d7a3d2f309a39a9fe19ba97503246b379cb2fce960acd639"
+      "sha256": "47681e4fc97c6a612f33dbfdedbf355a3a41521e35974ef34c0bf2e7875d8a63"
     },
     {
       "id": "robot",
@@ -70,7 +70,7 @@
     {
       "id": "block_set",
       "source": "world.gd",
-      "sha256": "68afa456d8d2e7a8c208506a2dea6817137e3949c1139fa752a4e80236a7046b"
+      "sha256": "a2bf1c0624b76b7b44417640ffbb77d66446fc665198bb9c337a8175f3786141"
     },
     {
       "id": "circuit",
@@ -110,7 +110,27 @@
     {
       "id": "driver_lines",
       "source": "data/voice.json",
-      "sha256": "359df58e44d24e2e5e772b017eca28086013e4fad7bab3ecf85bcc767c182359"
+      "sha256": "7a6986ce81e239c807b60ef1a16a9bc1f3ca51fd5385c8e39a006424a2f1f40c"
+    },
+    {
+      "id": "stage_map",
+      "source": "rally.gd",
+      "sha256": "13b186143348cc26fe3458cb0315d8e08567212a42a4754bf4bd56123354cae7"
+    },
+    {
+      "id": "coast",
+      "source": "coast.gd",
+      "sha256": "6239ad2d420a8ff04d630868a1f9ada0b2e325ffa13544ad871d49cce8616e5f"
+    },
+    {
+      "id": "island",
+      "source": "island.gd",
+      "sha256": "dfaa29b2779976911af07e0f3fcc098a37400f852465d8b80c804fb9d9b7aa4e"
+    },
+    {
+      "id": "letters",
+      "source": "core/lesson.gd",
+      "sha256": "4dffe48a9f9eaeff2eb6a1605d76d8d3c8f7ed941f75ee32687307e5282de2e5"
     },
     {
       "id": "driver_again",
@@ -443,6 +463,26 @@
       "sha256": "8d5a5c4ec85a3ee870d2a3904e2480bd09fc70f276e70e1b382e9063f9b8831d"
     },
     {
+      "id": "driver_coast",
+      "source": "assets/driver/coast.mp3",
+      "sha256": "0053725945236a67a2374e4c4f34c0d68d575c3c7dbb7e3ba606ee803322b410"
+    },
+    {
+      "id": "driver_coast_center",
+      "source": "assets/driver/coast_center.mp3",
+      "sha256": "21bdd94156cea9504c636f1e888e8ee47d52d89529eeb82d912cb4d49cb3ce35"
+    },
+    {
+      "id": "driver_coast_guide",
+      "source": "assets/driver/coast_guide.mp3",
+      "sha256": "ca1cf82e7dcf3c1bc32db8fb49df6b7eee2d86e9d2b775b3ed79fe4f87a363fc"
+    },
+    {
+      "id": "driver_coast_win",
+      "source": "assets/driver/coast_win.mp3",
+      "sha256": "27914393c776eaf30d5650445193602f28d205aa79d094fa06c7005afbb5c082"
+    },
+    {
       "id": "driver_colors",
       "source": "assets/driver/colors.mp3",
       "sha256": "849f7ac6c501b3a48b09fbb949721945697d4274bc62ccc202ab75893a10a0e5"
@@ -681,6 +721,46 @@
       "id": "driver_preview",
       "source": "assets/driver/preview.mp3",
       "sha256": "1dcdd95a6b1f023bda930971ad89ce6200f72d410f32480f8c3ee3354336ea82"
+    },
+    {
+      "id": "driver_race_final",
+      "source": "assets/driver/race_final.mp3",
+      "sha256": "767db3548167230a69177975188567550d6705325dcaec64f89476d97634b91d"
+    },
+    {
+      "id": "driver_race_go",
+      "source": "assets/driver/race_go.mp3",
+      "sha256": "a1913d6f17cb92a90f02a409238175544589dd841dd95632dd88625a00d777e1"
+    },
+    {
+      "id": "driver_race_map",
+      "source": "assets/driver/race_map.mp3",
+      "sha256": "0c88586250108fcad5b848e766799280a847e3cf3c8b522d63aaecb19c77388d"
+    },
+    {
+      "id": "driver_race_more",
+      "source": "assets/driver/race_more.mp3",
+      "sha256": "d116ff1e683ad2bc89bb16331509f46db48aeb2ddd634062321b4ddf93523db9"
+    },
+    {
+      "id": "driver_race_next",
+      "source": "assets/driver/race_next.mp3",
+      "sha256": "06f40a770e23cc1eb771d84bb4db997565d2d5fee1ad5e72baae54f403330d02"
+    },
+    {
+      "id": "driver_race_pick",
+      "source": "assets/driver/race_pick.mp3",
+      "sha256": "09f2d0ad59a1d6bf9a6fdb5fbafc98475f4a01f69ca12b3044e9b4d931dfeacb"
+    },
+    {
+      "id": "driver_race_review",
+      "source": "assets/driver/race_review.mp3",
+      "sha256": "0343115ebb9ac98ea411d1b537ee59a2d8f08628dbc591d55ce0d0ea1b151b1d"
+    },
+    {
+      "id": "driver_race_won",
+      "source": "assets/driver/race_won.mp3",
+      "sha256": "c42da7f27c27d0ea006f80ac13fa66027e2d7e261357e0451b7223561f8e5667"
     },
     {
       "id": "driver_release",

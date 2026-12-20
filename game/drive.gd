@@ -42,7 +42,8 @@ func press(k):
 		in_air=true
 
 func reset():
-	w.driver.transform=safe
+	if w.coast:w.coast.recenter(w)
+	else:w.driver.transform=safe
 	w.driver.velocity=Vector3.ZERO
 	w.speed=0.
 	w.car.position.y=0.
@@ -90,6 +91,8 @@ func schedule_speed(dt,gas,brake,jet):
 			else:
 				reverse_hold=0.
 				if gas:wanted=21.
+	if w.coast and level<=3:
+		wanted=22. if keys.down(KEY_SPACE) or pulse>0 else 13.
 	if parked and level<=2:
 		if (level==1 and pulse>0) or (level==2 and keys.down(KEY_SPACE)):parked=false
 		else:wanted=0.
@@ -200,6 +203,17 @@ func ground(dt,p):
 func step(dt):
 	var d=w.driver
 	var pos=d.position
+	if w.coast:
+		pulse=maxf(0,pulse-dt)
+		nitro=maxf(0,nitro-dt)
+		var throttle=keys.down(KEY_UP) or keys.down(KEY_W)
+		var stop=level>=4 and (keys.down(KEY_DOWN) or keys.down(KEY_S))
+		var boost=nitro>0 or (level==5 and keys.down(KEY_SHIFT))
+		schedule_speed(dt,throttle,stop,boost)
+		var left=keys.down(KEY_LEFT) or (level>=4 and keys.down(KEY_A))
+		var right=keys.down(KEY_RIGHT) or (level>=4 and keys.down(KEY_D))
+		w.coast.advance(w,self,dt,float(left)-float(right))
+		return
 	if abs(pos.x)>69 or abs(pos.z)>69 or pos.y< -1 or d.basis.y.y<.55 or stalled>1.7:
 		reset()
 		return

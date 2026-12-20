@@ -1,0 +1,284 @@
+RUN run
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+PASS create profile
+PASS restore paint
+PASS recover backup
+PASS future protected
+RUN guard
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+Guard create, verify, reject, throttle true
+Single use recovery true
+Exclusive write lease and release true
+RUN rules
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+PASS 3/4 + skip
+PASS notices once and pause
+PASS short session
+PASS one session cannot master
+PASS week plus independent in another zone
+RUN play
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+PASS edge only
+PASS next press
+PASS free keys
+PASS command ignored
+PASS demo and no loss
+PASS all 38 props back at rest, driver at start
+PASS 20 impacts, 5 coins
+PASS hold cleared
+PASS reloaded assisted runs
+RUN motion
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+PASS all posed joints inside ground and head limits across 101 samples
+PASS 10 complete reversible cycles and snaps
+PASS L2 circuit lap
+PASS L5
+PASS L1
+PASS rescue
+PASS take off
+PASS wait for steering release
+PASS return to free
+RUN handling
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+loop peak and max displacement 16.2797203063965 0.36044898629189
+PASS ramp to full vertical loop at cruise
+PASS loop collected
+loop peak and max displacement 16.2797985076904 0.39131224155426
+PASS ramp to full vertical loop at boost
+PASS loop collected
+bridge 3.67499995231628 (0.000004, 0.079016, 43.11708) 21.0
+PASS bridge deck up and down
+stop (0.000005, 0.075, 53.44208) 0.0
+PASS brake first
+PASS reverse after stop
+PASS slip angle and tyre marks
+PASS grip restored on release
+PASS guided parking stops at bay
+RUN growth
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+PASS wait for matching release
+PASS first release one trial
+PASS focus release does not score
+PASS release exercise completed
+PASS separate pinyin and English cursors
+PASS resume mid syllable
+PASS independent Han cursor
+PASS five learning steps drive complete 3D transformation
+PASS review weak key after two different actions
+PASS rolling seven local dates exclude eighth
+PASS rest setting skips learning
+PASS valid full archive parses
+PASS preview has no write
+PASS import once with new id, preserve source
+PASS reject invalid appearance even with matching digest
+PASS lock invalidates pending import
+RUN parent_flow
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+PASS set guardian password from login form
+PASS recovery key shown only on issue
+PASS reset from original form
+PASS child course visibility and hint setting
+PASS local chooser opens
+PASS guardian previews then imports a copy
+PASS report range selected
+PASS automatic relock
+RUN family
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+PASS profiles isolated
+PASS preview and approve tomorrow
+PASS revoke and reject
+PASS restore export
+PASS delete synthetic only
+PASS print card
+PASS home row
+PASS word
+PASS pinyin
+PASS text outside teaching input
+PASS committed han
+PASS early release
+PASS fitted
+PASS double click no duplicate
+PASS week 1
+PASS week 2
+PASS week 3
+PASS week 4
+PASS week 5
+PASS week 6
+PASS week 7
+PASS optional bypass
+PASS ritual preserves pending task
+RUN navigation
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+PASS home click
+PASS regions via UI
+PASS zone 1
+PASS exit from 1
+PASS zone 2
+PASS exit from 2
+PASS zone 3
+PASS exit from 3
+PASS zone 4
+PASS exit from 4
+PASS zone 5
+PASS transform by space
+PASS exit from 5
+PASS style
+PASS cancel free preview
+PASS stage map opens from garage
+PASS stage map returns to garage
+PASS school
+PASS alphabet
+PASS answer and exit
+PASS letter room progress carries over to the rally
+PASS driving
+PASS escape pause
+PASS pause back to garage
+PASS album
+PASS parent lock
+PASS close parent
+RUN extended
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+PASS 3 simulated seconds single action
+PASS release rearms
+PASS 26 physical codes mapped
+PASS distinct case evidence
+PASS assisted review, coins and paint after reload
+PASS focus-out notification freezes clock and clears throttle
+PASS no stuck throttle after resume
+PASS rollover recovery
+PASS 10 normal + 10 slow forward and reverse poses
+PASS new profile excludes all first profile progress
+PASS profile switch returns progress
+PASS locked area redirects lesson
+PASS reopen retains daily limit
+PASS parent extra time
+RUN audit
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+PASS extra directory leaves all snapshots intact
+PASS hidden file blocks deletion before changes
+PASS erase only selected driver
+PASS interrupted deletion finishes on restart
+PASS reject invalid wardrobe before write
+PASS reject invalid home_index before write
+PASS reject invalid course before write
+PASS reject invalid settings before write
+PASS reject invalid usage before write
+PASS reject invalid actions before write
+PASS restore progress keeps current limit and usage
+PASS legacy repeated valid actions load without losing the current driver
+PASS read leaves the legacy file untouched
+PASS second load keeps two unique actions and the original backup
+PASS fractional actions remain invalid with valid keys
+PASS another driver opens without overwriting the broken one
+PASS play and relock after recovery
+PASS failed save never claims success
+PASS failed close waits for decision
+PASS retry persists work and rewards exactly once
+PASS end today immediately closes allowance
+PASS pause during wash cannot resume
+PASS rest survives reload
+PASS explicit extension grants five minutes only
+PASS expire details on inactive managed copies only
+PASS expired records cannot reappear via save or export
+DRIVE scheduling milliseconds 1.846
+PASS switch waits for newest snapshot and all trials
+PASS background write reaches disk before any synchronous save
+PASS new driver cannot overwrite previous driver
+PASS skip stays unpracticed and deferred
+PASS wrong then skip is not a scored attempt
+PASS skip survives restart
+PASS only a completed key advances plan
+PASS skip rotates default target ["A", "S", "D"]
+PASS one waiting key gives uninterrupted drive
+PASS different actions allow a waiting key again
+PASS after break the next request can ask a second time
+PASS two consecutive answers take a free-drive break
+PASS child can request the same letter
+PASS short session with closed blocks offers another region
+PASS muted challenge cannot score an unheard letter
+PASS visual alternative scores symbol only
+PASS missing voice offers visual choice
+PASS failed autosave keeps old disk snapshot
+PASS write error freezes daily usage
+PASS retry saves newest in-memory state
+PASS overlapping requests coalesce to newest state
+PASS new calendar day clears rest without changing history
+PASS next day releases deferred key even before 24 hours
+PASS garage replacement clears pending road question
+PASS audit complete
+RUN rally
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+PASS one lap covers 26 different keys ASDFJKLGHQWERTYUIOPZXCVBNM
+PASS eight stage rewards
+PASS review does not duplicate rewards or repeat the last key
+PASS skip and demo do not unlock a stage or crowd out new keys
+PASS restricted set overrides an old checkpoint
+PASS old skills survive without trial history
+PASS garage opens the stage map
+PASS legacy player gets K instead of another A or S
+PASS wrong key never advances the route
+PASS correct after help advances the stage
+PASS cleared stage reaches the collision and saves a badge
+PASS space moves to the new stage
+PASS saved progress resumes the pending new key
+PASS current stage button resumes exact target
+PASS unlocked stage can be revisited
+PASS free play retains no-class setting
+PASS custom pool never displays default stages
+PASS last stage celebration
+PASS final stage opens review without repeating M
+PASS rally complete
+RUN coast
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+PASS track restriction also closes the island
+PASS long drive from the map respects the family gear lock
+COAST length_m=3059.82299804688
+PASS youngest driver cruises without holding a key
+PASS left input steers inside the guardrail
+PASS recenter does not restart the trip
+PASS space boosts and a star can be collected
+PASS voluntary roadside question waits for throttle release
+PASS answer resumes the same road
+PASS pause freezes mileage
+COAST from_m=98.6586366033502 to_m=3098.01295922303 frames=7549 largest_step_m=0.45026391744614 stars=25
+PASS lap seam passes without a position jump
+PASS crosses all eight districts
+PASS a full lap continues at speed and earns the badge once
+PASS manual gear brakes before reversing
+PASS reverse crosses the finish line
+PASS crosses the line forward again
+PASS reversing over the line cannot repeat the reward
+PASS exit frees the route
+PASS garage shortcut respects free-play-only mode
+PASS family rest time still ends a long drive
+PASS coast complete
+RUN speech
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+PASS bundled prompts decode and fit the playback window
+PASS A to Z are playable without a system voice
+PASS welcome reaches the audio mixer
+PASS repeat starts playback
+PASS mute stops a live recording
+PASS early input cannot score
+PASS replay waits for its own completion
+PASS pause cancels the question
+PASS resume plays a complete question
+PASS completed recording scores once
+PASS interrupted audio cannot score
+PASS missing recording and no system voice offer visual practice
+PASS speech complete

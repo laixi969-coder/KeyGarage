@@ -25,7 +25,7 @@ for title,kid,shots in [('儿童第一次玩',True,{}),('家庭使用手册',Fal
             block=tag
         if not line:continue
         if line.startswith('!['):
-            parts.append(image(pathlib.Path(line.split('(')[-1][:-1]).stem))
+            parts.append(image(str(pathlib.Path(line.split('(')[-1][:-1]).relative_to('../evidence').with_suffix(''))))
             continue
         content=html.escape(line)
         content=re.sub(r'\*\*(.*?)\*\*',r'<strong>\1</strong>',content)

@@ -5,6 +5,7 @@ var driver = CharacterBody3D.new()
 var cam = Camera3D.new()
 var scenery = Node3D.new()
 var props = []
+var bricks: Array[MeshInstance3D] = []
 var spawn_points: Array[Vector3] = []
 var sparks: CPUParticles3D
 var zone := ""
@@ -19,6 +20,7 @@ var bypass=false
 var auto_run := false
 var low := false
 var road
+var coast
 var elapsed := 0.0
 var sky=ProceduralSkyMaterial.new()
 var sun=DirectionalLight3D.new()
@@ -137,8 +139,9 @@ func horizon():
 			for k in range(3):
 				make(scenery,loc+Vector3(k*5,24+k%2*2,0),Vector3(16,5+k%2*3,10),"e5f7ff","ball")
 
-func enter(which):
+func enter(which,long_route=false):
 	road=null
+	coast=null
 	if car.mech:car.pose(0)
 	car.destination=0
 	car.rotation=Vector3.ZERO
@@ -156,6 +159,7 @@ func enter(which):
 	car.doors=false
 	target.hide()
 	if which=="blocks" and zone==which and props:
+		wall_colors(0)
 		# Move the player out of the wall before restoring its dormant rigid bodies.
 		if is_instance_valid(sparks):sparks.free()
 		for i in props.size():
@@ -171,6 +175,7 @@ func enter(which):
 	scenery.free()
 	scenery=Node3D.new()
 	add_child(scenery)
+	bricks.clear()
 	props.clear()
 	spawn_points.clear()
 	zone=which
@@ -192,8 +197,13 @@ func enter(which):
 	env.ambient_light_energy=.86 if zone in ["garage","base"] else .68
 	env.fog_enabled=zone not in ["base","garage"] and not low
 	env.fog_light_color=Color(palette[1])
-	env.fog_density=.0021
+	env.fog_density=.0017 if long_route else .0021
 	env.fog_sky_affect=.11
+	if long_route:
+		coast=preload("res://coast.gd").new()
+		coast.build(self)
+		coast.camera(self,0.)
+		return
 	if zone!="base":horizon()
 	if zone in ["garage","base"]:
 		var hangar=(preload("res://assets/comet/launch.glb") if zone=="base" else preload("res://assets/comet/hangar.glb")).instantiate()
@@ -284,10 +294,25 @@ func prop(pos,i):
 		else:
 			var toy=preload("res://assets/comet/snap.glb").instantiate()
 			obj.add_child(toy)
-			toy.get_child(0).material_override=mat(color)
+			var brick=toy.get_child(0)
+			brick.material_override=mat(color)
+			bricks.append(brick)
 	scenery.add_child(obj)
 	props.append(obj)
 	spawn_points.append(pos)
+
+# Vary the wall without rebuilding any rigid bodies.
+const PALETTES=[
+	["ff5846","ffc329","0bbbe4","8e68ed","24dea6"],["155cc1","00b8cb","acfff0"],
+	["ff7635","ffe051","e63758"],["50caff","f3ffff","436be0"],["cb3875","ff9eac","8545d4"],
+	["ffad39","fe5946","563ea1"],["9d6dff","503fbd","4decca"],["ffc329","152f57","fff7da"]]
+func wall_colors(stage):
+	var palette=PALETTES[stage]
+	for i in bricks.size():
+		var row=int(i/6)
+		var col=i%6
+		var pattern=[i+row*2,col+row,abs(5-col*2)+row,row,col,abs(5-col*2)-row,col-row,(col+row)%2+int(row==3)]
+		bricks[i].material_override=mat(palette[posmod(pattern[stage],palette.size())])
 
 func drive(dt,axis=0.0):
 	elapsed+=dt
@@ -319,6 +344,9 @@ func props_step():
 			hit.emit()
 
 func camera_step(dt=0.):
+	if coast:
+		coast.camera(self,dt)
+		return
 	var center=driver.position
 	if zone in ["garage","base"]:
 		var t=car.fraction
