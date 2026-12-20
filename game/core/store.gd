@@ -1,6 +1,8 @@
 extends RefCounted
 
 const VERSION = 1
+const UNREADABLE="存档无法读取，已保留原文件"
+const MAX_BYTES = 12*1024*1024
 var root := "user://profiles/"
 var error := ""
 
@@ -22,22 +24,31 @@ func ids() -> PackedStringArray:
 func legal(key:String) -> bool:
 	return key.length()==32 and key.is_valid_hex_number(false) and not key.begins_with("-") and not key.begins_with("+")
 
-func read(path:String, key:String) -> Dictionary:
+func read(path:String, key:String, expected_body="") -> Dictionary:
 	if not FileAccess.file_exists(path): return {}
-	var doc = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var file=FileAccess.open(path,FileAccess.READ)
+	if not file or file.get_length()>MAX_BYTES:
+		error="无法打开档案或文件超过 12 MiB"
+		return {}
+	var json=JSON.new()
+	if json.parse(file.get_as_text())!=OK:return {}
+	var doc=json.data
 	if not doc is Dictionary or not number(doc.get("version",0)): return {}
-	if int(doc.get("version",0))>VERSION:
+	if doc.get("version",0)>VERSION:
 		error = "此档案需要新版小小车库"
 		return {}
+	if doc.get("version")!=VERSION:return {}
 	var body = doc.get("body","")
 	if not body is String or body.sha256_text()!=doc.get("digest"): return {}
-	var data = JSON.parse_string(body)
+	if expected_body!="" and body!=expected_body:return {}
+	if json.parse(body)!=OK:return {}
+	var data=json.data
 	if not data is Dictionary or not data.get("id") is String or not legal(data.id) or (key!="" and data.id!=key) or data.get("version")!=VERSION: return {}
 	var template = fresh()
 	for field in template:
 		var kind = typeof(data.get(field))
 		if kind != typeof(template[field]) and not (kind==TYPE_FLOAT and typeof(template[field])==TYPE_INT): return {}
-	return data
+	return validated(data)
 
 func load_profile(key:String) -> Dictionary:
 	error = ""
@@ -46,7 +57,7 @@ func load_profile(key:String) -> Dictionary:
 		var p = read(root+key+"/save."+suffix,key)
 		if error!="": return {}
 		if not p.is_empty(): return p
-	error="存档无法读取，已保留原文件"
+	error=UNREADABLE
 	return {}
 
 func write(path:String, p:Dictionary) -> bool:
@@ -55,8 +66,7 @@ func write(path:String, p:Dictionary) -> bool:
 	if not f: return false
 	f.store_string(JSON.stringify({"version":VERSION,"body":body,"digest":body.sha256_text()}))
 	f.close()
-	var confirmed=read(path,p.id)
-	return not confirmed.is_empty() and JSON.stringify(confirmed)==JSON.stringify(JSON.parse_string(body))
+	return not read(path,p.id,body).is_empty()
 
 func commit_snapshot(p:Dictionary) -> bool:
 	error=""
@@ -89,19 +99,51 @@ func restore(key):
 	var current=load_profile(key)
 	if current:
 		data.usage=current.usage
+		data.settings=current.settings
+	elif error!=UNREADABLE:return {}
 	if not commit_snapshot(data):return {}
 	return data
 
+const OWNED_FILES=["save.json","save.bak","save.tmp","prior.tmp","archive.tmp","export.json","certificate.html"]
+const REMOVING="removing-"
+var cleanup_pending=false
+
+func checked_files(name):
+	var base=DirAccess.open(root)
+	if not base or base.is_link(name):return null
+	var dir=DirAccess.open(root+name)
+	if not dir:return null
+	dir.include_hidden=true
+	if dir.get_directories().size()>0:return null
+	var files=dir.get_files()
+	for file in files:
+		if dir.is_link(file):return null
+		if file not in OWNED_FILES and not (file.begins_with("damaged-") and legal(file.trim_prefix("damaged-"))):
+			return null
+	return files
+
+func finish_removal(name):
+	var files=checked_files(name)
+	if files==null:return false
+	for file in files:
+		if DirAccess.remove_absolute(root+name+"/"+file)!=OK:return false
+	return DirAccess.remove_absolute(root+name)==OK
+
+func retry_removals():
+	cleanup_pending=false
+	if not DirAccess.dir_exists_absolute(root):return
+	for name in DirAccess.get_directories_at(root):
+		if name.begins_with(REMOVING) and legal(name.trim_prefix(REMOVING)):
+			if not finish_removal(name):cleanup_pending=true
+
 func erase_profile(key):
-	if not legal(key):return false
-	var dir=root+key+"/"
-	var files=DirAccess.get_files_at(dir)
-	for name in files:
-		if name not in ["save.json","save.bak","save.tmp","prior.tmp","archive.tmp","export.json","certificate.html"] and not name.begins_with("damaged-"):
-			return false
-	for name in files:
-		if DirAccess.remove_absolute(dir+name)!=OK:return false
-	return DirAccess.remove_absolute(root+key)==OK
+	if not legal(key) or checked_files(key)==null:return false
+	var pending=REMOVING+key
+	if DirAccess.dir_exists_absolute(root+pending):return false
+	# This rename is the commit point. Never expose a half-deleted active driver.
+	if DirAccess.rename_absolute(root+key,root+pending)!=OK:return false
+	if not finish_removal(pending):cleanup_pending=true
+	return true
 
 func number(n,lo=0,hi=100000000000):
 	return (n is float or n is int) and is_finite(n) and n>=lo and n<=hi
@@ -115,28 +157,48 @@ func alphabet(s,limit):
 # Treat a selected backup as untrusted input. Never use the incoming path or ID to write.
 func preview(path):
 	error=""
-	var f=FileAccess.open(path,FileAccess.READ)
-	if not f or f.get_length()>12*1024*1024:return {}
-	f.close()
-	var p=read(path,"")
+	return read(path,"")
+
+func whole(n,lo=0,hi=100000000000):
+	return number(n,lo,hi) and floor(n)==n
+
+func validated(p):
 	if not p or p.theme!="comet" or p.nickname.length()>10:return {}
 	var s=p.settings
-	for k in ["index","week","finger_index","word_index","pinyin_index","han_index","ratio","coins"]:
-		if not number(p.get(k,0)):return {}
+	for k in p:
+		if k in ["index","week","coins"] or k.ends_with("_index"):
+			if not whole(p[k]):return {}
+	if not whole(p.get("ratio",0),0,50):return {}
+	for k in ["low","quiet","voice","no_class"]:
+		if not s.get(k,false) is bool:return {}
+	if not p.wardrobe.get("rally",false) is bool:return {}
+	for k in ["opened","redeemed"]:
+		if not p.get(k,false) is bool:return {}
+	for value in p.awards.values():
+		if not number(value):return {}
 	for k in ["paint","work_paint"]:
-		if not number(p.get(k,0),0,5):return {}
-	if not number(p.get("chain",0),-2,2) or not number(p.get("level",1),1,5):return {}
-	if not number(s.get("minutes",15),1,180) or not number(s.get("ratio",0),0,50):return {}
-	if not number(s.get("wait",6),1,60) or not number(s.get("lock",0),0,5) or not number(s.get("guide",0),0,3):return {}
+		if not whole(p.get(k,0),0,5):return {}
+	if not whole(p.get("chain",0),-2,2) or not whole(p.get("level",1),1,5):return {}
+	if not whole(s.get("minutes",15),1,180) or not whole(s.get("ratio",0),0,50):return {}
+	if not whole(s.get("wait",6),1,60) or not whole(s.get("lock",0),0,5) or not whole(s.get("guide",0),0,3):return {}
 	if not s.get("speaker","") is String or not s.get("off",[]) is Array or not s.get("hidden",[]) is Array:return {}
+	for zone in s.get("off",[]):
+		if zone not in ["blocks","city","track","stunt","base"]:return {}
+	for kind in s.get("hidden",[]):
+		if not kind is String:return {}
 	if s.get("letters","")!="" and not alphabet(s.letters,26):return {}
 	for k in ["rim","hat","fin"]:
-		if not number(p.wardrobe.get(k,0),0,3):return {}
+		if not whole(p.wardrobe.get(k,0),0,3):return {}
 	if not p.get("actions",[]) is Array or not p.get("transfer",{}) is Dictionary:return {}
+	var actions=[]
+	for code in p.get("actions",[]):
+		if not whole(code) or int(code) not in [KEY_A,KEY_S,KEY_D] or int(code) in actions:return {}
+		actions.append(int(code))
+	if p.has("actions"):p.actions=actions
 	for v in p.get("transfer",{}).values():
 		if not v is Array or v.size()!=2 or not v[0] is String or not v[1] is String:return {}
 	for v in p.visits.values():
-		if not number(v):return {}
+		if not whole(v):return {}
 	for k in ["gift","work"]:
 		if not p.get(k,"") is String:return {}
 	for k in p.album:
@@ -145,31 +207,37 @@ func preview(path):
 	if not c is Dictionary:return {}
 	if c:
 		if c.get("kind") not in ["word","case","home","pinyin","symbol","finger","sound","week","plan","review","assembly","release"]:return {}
-		if not alphabet(c.get("sequence"),26) or not number(c.get("pos"),0,c.sequence.length()-1) or not number(c.get("index"),0,25):return {}
+		if not alphabet(c.get("sequence"),26) or not whole(c.get("pos"),0,c.sequence.length()-1) or not whole(c.get("index"),0,25):return {}
 		if c.kind=="assembly" and c.sequence!="ASDFJ":return {}
 	if p.checkpoint:
-		if not alphabet(p.checkpoint.get("target"),1) or not number(p.checkpoint.get("hint",0),0,3):return {}
+		if not alphabet(p.checkpoint.get("target"),1) or not whole(p.checkpoint.get("hint",0),0,3):return {}
 		if not p.checkpoint.get("skill","") is String:return {}
 	for plan in p.plans:
-		if not plan is Dictionary or not plan.get("targets") is Array or plan.targets.size()>4:return {}
+		if not plan is Dictionary or not plan.get("targets") is Array or plan.targets.is_empty() or plan.targets.size()>4:return {}
 		if plan.get("zone") not in ["garage","blocks","track","city"] or not plan.get("label") is String:return {}
-		if not plan.get("when") is String or not number(plan.get("progress"),0,plan.targets.size()):return {}
+		if not plan.get("when") is String or not whole(plan.get("progress"),0,plan.targets.size()):return {}
 		for k in plan.targets:
 			if not alphabet(k,1):return {}
 	for day in p.usage.values():
-		if not day is Dictionary or not number(day.get("time")) or not number(day.get("learn")) or not day.get("seen") is Array or not number(day.get("extra",0)):return {}
+		if not day is Dictionary or not day.get("ended",false) is bool or not number(day.get("cap",0)) or not number(day.get("time")) or not number(day.get("learn")) or not day.get("seen") is Array or not whole(day.get("extra",0)):return {}
+		for n in day.seen:
+			if not whole(n) or int(n) not in [0,60,180,300]:return {}
+		day.seen=day.seen.map(func(value):return int(value))
 	for k in p.skills:
 		var m=p.skills[k]
-		if not m is Dictionary or not m.has("waiting") or not number(m.get("level"),0,5) or not number(m.get("last_hint"),0,3):return {}
+		if not m is Dictionary or not m.get("waiting") is bool or not whole(m.get("level"),0,5) or not whole(m.get("last_hint"),0,3):return {}
 		if k.begins_with("symbol.") and not alphabet(k.trim_prefix("symbol."),1):return {}
 		for field in ["since","streak","due"]:
-			if not number(m.get(field)):return {}
+			if not whole(m.get(field)):return {}
 		for field in ["actions","zones","history"]:
 			if not m.get(field) is Array:return {}
+		for field in ["actions","zones"]:
+			for label in m[field]:
+				if not label is String:return {}
 		for row in m.history:
-			if not row is Array or row.size()!=2 or not row[0] is String:return {}
+			if not row is Array or row.size()!=2 or not row[0] is String or not row[1] is bool:return {}
 	for t in p.trials:
-		if not t is Dictionary or not alphabet(t.get("target"),1) or not number(t.get("at")) or not number(t.get("hint"),0,3):return {}
+		if not t is Dictionary or not alphabet(t.get("target"),1) or not whole(t.get("at")) or not whole(t.get("hint"),0,3):return {}
 		if not t.has("first_key") or (t.first_key!=null and not alphabet(t.first_key,1)):return {}
-		if not t.get("result") is String or not t.get("day") is String or not t.get("skill") is String or not number(t.get("latency",0)):return {}
+		if t.get("result") not in ["independent","assisted","demo","skip","retry"] or not t.get("day") is String or not t.get("skill") is String or not whole(t.get("latency",0)):return {}
 	return p

@@ -40,8 +40,10 @@ var ritual=0.
 var step=-1
 var preview_paint=0
 var info=""
+var closing=false
 
 func _ready():
+	get_tree().auto_accept_quit=false
 	qa_restart="--recovery-test" in OS.get_cmdline_user_args()
 	qa=qa or qa_restart or "--qa" in OS.get_cmdline_user_args() or DisplayServer.get_name()=="headless"
 	if qa:
@@ -64,6 +66,7 @@ func _ready():
 			return
 	world.hit.connect(on_hit)
 	world.enter("garage")
+	db.retry_removals()
 	var available=db.ids()
 	if not qa and FileAccess.file_exists("user://active"):
 		var last=FileAccess.get_file_as_string("user://active")
@@ -106,18 +109,57 @@ func _exit_tree():
 
 func save():
 	if not p:return false
-	if not db.commit_snapshot(p):
-		info="保存遇到了问题，请家长检查磁盘"
-		return false
-	info=""
-	return true
+	if db.commit_snapshot(p):
+		info=""
+		return true
+	save_error(db.error)
+	return false
+
+func save_error(reason):
+	info=reason if reason else "请检查磁盘空间和存档目录的写入权限"
+	voice.stop()
+	keys.clear()
+	guardian.unlocked=false
+	guardian.family.pending={}
+	# The caller may finish rebuilding its own controls before this frame ends.
+	show_failure.call_deferred()
+
+func show_failure(confirm=false):
+	if not info:return
+	ui.clear()
+	ui.panel(120,160,1040,480,UI.NAVY,32)
+	ui.text("放弃这次未保存的进度？" if confirm else "进度还没保存",144,206,990,74,36,UI.SUN)
+	ui.text(info,150,303,980,60,24)
+	ui.text("退出后只能回到上次保存的位置" if confirm else "进度暂时留在本次游戏里，请家长帮忙",145,372,990,52,22,UI.SKY)
+	if confirm:
+		ui.button("返回",255,488,290,show_failure,UI.WHITE)
+		ui.button("放弃进度并退出",625,488,398,get_tree().quit,"8a3944")
+		return
+	ui.button("重试保存",199,488,271,retry_save,UI.SUN)
+	if closing:
+		ui.button("暂不退出",489,488,261,func():closing=false;show_failure(),UI.WHITE)
+		ui.button("不保存退出",772,488,292,show_failure.bind(true),UI.WHITE)
+	else:
+		ui.button("退出选项",746,488,300,func():closing=true;show_failure(),UI.WHITE)
+
+func retry_save():
+	if not save():return
+	if closing:
+		get_tree().quit()
+		return
+	if mode=="parent":
+		guardian.exit_page()
+	elif mode=="wash":
+		step=-1
+		draw_ui()
+	else:draw_ui()
 
 func show_mode(value,line=""):
 	mode=value
 	prompt=line
 	keys.fence()
 	draw_ui()
-	if line: voice.say(line)
+	if line and not info: voice.say(line)
 
 func activate():
 	var cutoff=int(Time.get_unix_time_from_system())-30*86400
@@ -259,12 +301,12 @@ func titlebar():
 	if reminder:
 		ui.panel(434,119,412,59,UI.SUN)
 		ui.text(reminder,434,119,412,59,23,UI.INK)
-	elif info:ui.text(info,0,115,1280,40,22,UI.SUN)
 	elif note:
 		ui.panel(945,32,217,66,"102544ea")
 		ui.text(note,945,32,217,66,23,UI.SUN)
 
 func draw_ui():
+	if info:show_failure();return
 	ui.clear()
 	if paused:
 		ui.panel(0,0,1280,800,"05162caa",0)
@@ -344,6 +386,7 @@ func draw_ui():
 			if world.impact or world.bypass:ui.button("↻   再撞一次",955,670,282,play,UI.SUN,30,90,"再撞一次")
 
 func pause_game():
+	if info:return
 	if mode=="parent":
 		if bad_key:recovery()
 		else:guardian.exit_page()
@@ -369,7 +412,8 @@ func fullscreen():
 	window.mode=Window.MODE_FULLSCREEN if window.mode==Window.MODE_WINDOWED else Window.MODE_WINDOWED
 
 func quit():
-	if not p.is_empty() and not bad_key:save()
+	closing=true
+	if not p.is_empty() and not bad_key and not save():return
 	voice.stop()
 	get_tree().quit()
 
@@ -378,6 +422,7 @@ func _notification(what):
 	if what==NOTIFICATION_WM_CLOSE_REQUEST and is_node_ready():quit()
 
 func _input(e):
+	if info:return
 	if mode in ["error","review","wash"]:return
 	if mode=="parent":
 		if e is InputEventMouseButton or e is InputEventKey:guardian.idle=0.
@@ -461,7 +506,7 @@ func _input(e):
 		if e.pressed and e.button_index in [4,5]:world.zoom=clampf(world.zoom+(.38 if e.button_index==5 else -.38),5,7.95)
 
 func _physics_process(dt):
-	if paused:return
+	if paused or info:return
 	if mode=="parent":
 		guardian.idle+=dt
 		if guardian.idle>90:guardian.exit_page()

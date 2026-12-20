@@ -359,8 +359,7 @@ func save_item():
 	g.p.work="彗星 07"
 	g.p.work_paint=g.p.paint
 	g.Rewards.earn(g.p,"computer")
-	g.save()
-	g.note="作品已保存"
+	if g.save():g.note="作品已保存"
 	g.open_garage()
 
 func album():

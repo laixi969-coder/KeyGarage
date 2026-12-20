@@ -4,7 +4,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 GODOT="${GODOT:-$ROOT/.tools/Godot.app/Contents/MacOS/Godot}"
 LOG="${1:-$ROOT/.tools/suite.log}"
 : > "$LOG"
-for suite in run guard rules play motion handling growth parent_flow family navigation extended; do
+for suite in run guard rules play motion handling growth parent_flow family navigation extended audit; do
   # A frame limit may exit Godot successfully even if an awaited action never arrived.
   case "$suite" in
     run) expected="PASS future protected";;
@@ -18,6 +18,7 @@ for suite in run guard rules play motion handling growth parent_flow family navi
     family) expected="PASS ritual preserves pending task";;
     navigation) expected="PASS close parent";;
     extended) expected="PASS parent extra time";;
+    audit) expected="PASS audit complete";;
   esac
   echo "RUN $suite" | tee -a "$LOG"
   "$GODOT" --headless --path "$ROOT/game" --fixed-fps 60 --quit-after 6000 --script "res://tests/$suite.gd" 2>&1 | tee -a "$LOG"

@@ -92,28 +92,31 @@ func describe(item):
 	return item.when+"    "+item.label+"    "+"、".join(item.targets)+"    已练 %d / %d"%[item.progress,item.targets.size()]
 
 func profiles():
+	if g.db.cleanup_pending:parent.msg="车手已移除，部分文件待清理。重启时会重试"
 	var ids=g.db.ids()
 	for i in mini(ids.size(),6):
 		var key=ids[i]
 		var data=g.db.load_profile(key)
-		var name=data.get("nickname","待恢复")
+		var name=data.get("nickname","恢复原档" if key==g.bad_key else "待恢复")
 		u.button(name,114+i%3*350,251+int(i/3)*76,329,func():
 			if data:select(data)
-			else:confirm("restore",key),u.SKY if g.p.id==key else u.WHITE,21,60)
+			else:confirm("restore",key),u.SKY if g.p.get("id")==key else u.WHITE,21,60)
 	if ids.size()<6:u.button("新建档案",114,423,245,func():
 		var data=g.db.fresh()
 		data.nickname="车手 "+str(ids.size()+1)
-		if g.db.commit_snapshot(data):select(data),u.SUN,21,60)
-	u.button("备份并导出",374,423,244,func():
-		if g.db.export_profile(g.p):
-			if not g.qa:OS.shell_open(ProjectSettings.globalize_path(g.db.root+g.p.id))
-			feedback("已写入此档案的 export.json，请另存副本以便迁移")
-		else:feedback("导出失败"),u.WHITE,21,60)
-	u.button("恢复备份",634,423,244,confirm.bind("restore",g.p.id),u.WHITE,21,60)
-	u.button("删除本档",894,423,242,confirm.bind("erase",g.p.id),"8a3944",21,60)
+		if g.db.commit_snapshot(data):select(data)
+		else:feedback("无法创建车手，请检查磁盘空间和权限"),u.SUN,21,60)
+	if not g.bad_key:
+		u.button("备份并导出",374,423,244,func():
+			if g.db.export_profile(g.p):
+				if not g.qa:OS.shell_open(ProjectSettings.globalize_path(g.db.root+g.p.id))
+				feedback("已写入此档案的 export.json，请另存副本以便迁移")
+			else:feedback("导出失败"),u.WHITE,21,60)
+		u.button("恢复备份",634,423,244,confirm.bind("restore",g.p.id),u.WHITE,21,60)
+		u.button("删除本档",894,423,242,confirm.bind("erase",g.p.id),"8a3944",21,60)
 	u.button("修改口令 / 恢复码",114,514,478,parent.password,u.SKY,21,57)
 	if ids.size()<6:u.button("导入其他档案副本",609,514,528,pick_import,u.WHITE,21,57)
-	u.text("导出含当前昵称和学习记录，不含家长口令。恢复保留现有时长记录。",114,594,1040,59,21,u.SKY,0)
+	u.text("导出含当前昵称和学习记录，不含家长口令。恢复保留可读的当前设置和时长。",114,594,1040,59,21,u.SKY,0)
 
 func pick_import():
 	if not parent.unlocked:return
@@ -174,7 +177,7 @@ func confirm(action,key):
 	parent.shell("确认操作")
 	var erase=action=="erase"
 	u.text("删除后无法撤销" if erase else "用 export.json 恢复档案",125,189,1010,61,29,u.SUN)
-	u.text("将删除当前档案、记录、成就、本地备份和成长卡。" if erase else "将替换此车手当前的记录和设置。",118,269,1044,60,23)
+	u.text("将删除当前档案、记录、成就、本地备份和成长卡。" if erase else "恢复学习与奖励记录。保留能读取的本机设置和已用时间。",118,269,1044,60,23)
 	var pin=u.field("再次输入家长口令",380,361,520,true)
 	var label=u.text("",220,436,838,57,21,u.SUN)
 	u.button("取消",356,525,255,parent.page.bind(4),u.WHITE)
@@ -184,7 +187,7 @@ func confirm(action,key):
 			pin.clear()
 			return
 		if erase:
-			if not g.db.erase_profile(key):label.text="未能删除";return
+			if not g.db.erase_profile(key):label.text="无法安全移除，请检查目录内的额外文件和权限";return
 			for id in g.db.ids():
 				var data=g.db.load_profile(id)
 				if data:select(data);return
@@ -211,8 +214,3 @@ func history():
 	u.text("主动进入及重玩    "+"    ".join(visits),115,542,1050,52,20,u.SKY,0)
 	u.button("较新",116,613,214,func():row=maxi(0,row-5);parent.page(5),u.WHITE,20,52)
 	u.button("较早",346,613,214,func():row+=5 if row+5<n else 0;parent.page(5),u.WHITE,20,52)
-
-func show_recovery(panel):
-	g=panel.game
-	u=panel.ui
-	confirm("restore",g.bad_key)

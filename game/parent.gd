@@ -45,8 +45,7 @@ func login():
 			return
 		if guard.create(entry.text) if create else guard.verify(entry.text):
 			unlocked=true
-			if game.bad_key:family.show_recovery(self)
-			else:page(0)
+			page(4 if game.bad_key else 0)
 		else:
 			error.text="请检查口令，稍后再试"
 			entry.clear()
@@ -79,8 +78,7 @@ func password(rescue=false):
 			return
 		unlocked=true
 		msg="口令已更新，请重新生成恢复码"
-		if game.bad_key:family.show_recovery(self)
-		else:page(4),ui.SUN,21,58)
+		page(4),ui.SUN,21,58)
 	if not rescue:
 		ui.button("生成新恢复码",388,626,504,func():
 			if not unlocked or not guard.verify(old.text):
@@ -109,11 +107,16 @@ func exit_page():
 
 func page(which):
 	if not unlocked:return
+	idle=0.
 	if game.bad_key:
-		game.recovery()
+		tab=4
+		shell("家长恢复")
+		ui.text("原档已保留。可选择其他车手、新建或从副本导入。",113,152,1050,66,24,ui.SKY)
+		family.show(self)
+		ui.text(msg,110,679,1060,47,19,ui.SUN)
+		msg=""
 		return
 	tab=which
-	idle=0.
 	shell("家长空间   /   "+game.p.nickname)
 	for i in tabs().size():
 		ui.button(tabs()[i],118+173*i,158,159,page.bind(i),ui.SKY if tab==i else ui.NAVY,21,54)
@@ -141,6 +144,7 @@ func controls():
 	ui.button("保存时长",900,248,232,func():
 		if mins.text.is_valid_int() and int(mins.text) in range(1,181):
 			s.minutes=int(mins.text)
+			game.p.usage[game.clock.date].erase("cap")
 			write(),ui.SUN,21,55)
 	ui.button("语音  "+("开" if s.get("voice",true) else "关"),120,338,218,toggle.bind("voice",true),ui.WHITE,23,60)
 	ui.button("试听",351,338,155,func():game.voice.say("你好，一起去车库吧"),ui.SKY,22,60)
@@ -161,11 +165,10 @@ func controls():
 	var ratio=s.get("ratio",0)
 	ui.button("学习邀请  "+("自适应" if ratio==0 else str(int(ratio))+"%"),812,434,320,cycle.bind("ratio",[0,10,20,30,40,50]),ui.WHITE,21,56)
 	ui.button("今天加 5 分钟",120,529,262,func():
-		game.p.usage[game.clock.date].ended=false
-		game.p.usage[game.clock.date].extra=game.p.usage[game.clock.date].get("extra",0)+300
+		game.clock.grant_five(game.p)
 		write(),ui.SKY,21,60)
 	ui.button("今天提前休息",399,529,261,func():
-		game.p.usage[game.clock.date].ended=true
+		game.clock.end_early(game.p)
 		unlocked=false
 		game.end_day(),ui.WHITE,21,60)
 	ui.button("打开本地存档目录",677,529,455,func():OS.shell_open(OS.get_user_data_dir()),ui.WHITE,21,60)
