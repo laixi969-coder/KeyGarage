@@ -38,6 +38,7 @@ func select(z):
 		g.open_garage()
 		return
 	g.note=""
+	g.lesson.action(g.p,"visit."+z)
 	g.p.visits[z]=g.p.visits.get(z,0)+1
 	g.save()
 	g.world.enter(z)
@@ -60,7 +61,7 @@ func on_event(key):
 	if key=="park" and g.p.awards.has("park"):return
 	var name=key+g.world.zone if key=="star" else key
 	if g.Rewards.earn(g.p,name):
-		g.save()
+		g.schedule_save()
 		g.voice.fx()
 	g.note={"loop":"翻了一圈！","park":"停得真好","lap":"第 %d 圈"%drive.lap,"jump":"飞起来啦","star":"星星零件"}[key]
 	g.draw_ui()
@@ -70,7 +71,7 @@ func change(delta):
 	drive.level=clampi(drive.level+delta,1,5)
 	g.p.level=drive.level
 	g.keys.clear()
-	g.save()
+	g.schedule_save()
 	g.show_mode("free",GUIDE[drive.level-1])
 
 func style():
@@ -200,11 +201,16 @@ func request_quiz():
 		g.draw_ui()
 		return
 	decline()
+	var question=g.lesson.choose(g.p,int(Time.get_unix_time_from_system()))
+	if not question:
+		g.prompt="先自由开一会儿"
+		g.draw_ui()
+		return
 	invite_return=true
 	saved_speed=g.world.speed
 	g.world.speed=0.
 	g.voice.rev(0)
-	g.p.checkpoint=g.lesson.choose(g.p,int(Time.get_unix_time_from_system()))
+	g.p.checkpoint=question
 	g.p.checkpoint.zone=g.world.zone
 	g.target=g.p.checkpoint.target
 	g.save()

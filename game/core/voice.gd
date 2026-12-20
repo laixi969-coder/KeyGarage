@@ -19,18 +19,47 @@ func _ready():
 	add_child(notes)
 	if enabled:notes.stream=chord()
 
-func say(line, en=false):
-	last=line
-	english=en
-	if not enabled or not voices or not line: return
-	DisplayServer.tts_stop()
-	var choice = ""
+var ticket=0
+var finished=0
+var canceled=0
+
+func speaker(en=false):
+	if not enabled:return ""
+	var choice=""
 	for v in voices:
 		var lang=v.language.to_lower().replace("_","-")
 		if (lang.begins_with("en-us") if en else lang in ["zh-cn","zh-hans","zh-hans-cn"]):
 			choice=v.id
-			if v.id==selected or (not selected and "tingting" in v.id.to_lower()) or (en and "samantha" in v.id.to_lower()): break
-	if choice!="": DisplayServer.tts_speak(line,choice,82,1.06,.93,0,true)
+			if v.id==selected or (not selected and "tingting" in v.id.to_lower()) or (en and "samantha" in v.id.to_lower()):break
+	return choice
+
+func say(line,en=false):
+	last=line
+	english=en
+	var choice=speaker(en)
+	if choice and line:DisplayServer.tts_speak(line,choice,82,1.06,.93,0,true)
+
+func listen(letter):
+	var choice=speaker()
+	if not choice:return 0
+	ticket+=1
+	DisplayServer.tts_set_utterance_callback(DisplayServer.TTS_UTTERANCE_ENDED,on_finished)
+	DisplayServer.tts_set_utterance_callback(DisplayServer.TTS_UTTERANCE_CANCELED,on_canceled)
+	last="找一找 "+letter
+	english=false
+	DisplayServer.tts_speak(last,choice,82,1.06,.93,ticket,true)
+	return ticket
+
+func on_finished(id):
+	if id==ticket:finished=id
+
+func on_canceled(id):
+	if id==ticket:canceled=id
+
+func _exit_tree():
+	if ticket:
+		DisplayServer.tts_set_utterance_callback(DisplayServer.TTS_UTTERANCE_ENDED,Callable())
+		DisplayServer.tts_set_utterance_callback(DisplayServer.TTS_UTTERANCE_CANCELED,Callable())
 
 func repeat():
 	say(last,english)

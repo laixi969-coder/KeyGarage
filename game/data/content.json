@@ -50,7 +50,7 @@
     {
       "id": "cards",
       "source": "school.gd",
-      "sha256": "269f25cf89e7ec6ce91225929a274703819b634480e81ffadeb8c76434018db1"
+      "sha256": "3d855c648410dc9e3c002e19b103ba2d415deedb238e469fa6c86428aaff11d8"
     },
     {
       "id": "robot",
@@ -90,7 +90,7 @@
     {
       "id": "audio",
       "source": "core/voice.gd",
-      "sha256": "c38c56129914c7fe5091ac6ad76dc1283da709cd12c41eb81793e0dafa3f9145"
+      "sha256": "cf50700c5754cd460a0d789e9f26136b1bc9f145962cf543e4bf09cb2cdab1a7"
     },
     {
       "id": "week",

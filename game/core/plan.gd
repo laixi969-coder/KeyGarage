@@ -24,7 +24,9 @@ static func approve(p,plan):
 	return true
 
 static func current(p):
+	var today=Time.get_date_string_from_system()
 	for item in p.plans:
-		if item.progress>=item.targets.size() or item.when>Time.get_date_string_from_system():continue
+		if item.get("skipped_on","")==today:continue
+		if item.progress>=item.targets.size() or item.when>today:continue
 		if item.zone not in p.settings.get("off",[]):return item
 	return {}

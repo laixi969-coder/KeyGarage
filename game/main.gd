@@ -34,6 +34,9 @@ var shown_at=0
 var reminder=""
 var remind_time=0.
 var auto_save=0.
+var writer=db.get_script().new()
+var saving:Thread
+var save_again=false
 var wheel_drag=null
 var pointer=null
 var ritual=0.
@@ -67,6 +70,7 @@ func _ready():
 	world.hit.connect(on_hit)
 	world.enter("garage")
 	db.retry_removals()
+	db.expire_details()
 	var available=db.ids()
 	if not qa and FileAccess.file_exists("user://active"):
 		var last=FileAccess.get_file_as_string("user://active")
@@ -105,10 +109,39 @@ func _ready():
 			print("Recovery checkpoint ",p.coins," ",p.trials.size()," ",p.checkpoint.has("target"))
 
 func _exit_tree():
+	if saving:saving.wait_to_finish()
 	guardian.guard.release()
+
+# Only one writer can own save.tmp. A synchronous boundary always writes
+# the newest state, superseding any queued or failed older snapshot.
+func schedule_save():
+	if saving:
+		save_again=true
+		return
+	writer.root=db.root
+	var snapshot=p.duplicate(true)
+	saving=Thread.new()
+	if saving.start(writer.commit_snapshot.bind(snapshot),Thread.PRIORITY_LOW)!=OK:
+		saving=null
+		save()
+
+func finish_save():
+	if not saving:return
+	var ok=saving.wait_to_finish()
+	saving=null
+	if not ok:
+		save_again=false
+		save_error(writer.error)
+	elif save_again:
+		save_again=false
+		schedule_save()
 
 func save():
 	if not p:return false
+	if saving:
+		saving.wait_to_finish()
+		saving=null
+		save_again=false
 	if db.commit_snapshot(p):
 		info=""
 		return true
@@ -159,11 +192,13 @@ func show_mode(value,line=""):
 	prompt=line
 	keys.fence()
 	draw_ui()
-	if line and not info: voice.say(line)
+	if line and not info and not (mode=="course" and school.kind=="sound"):voice.say(line)
 
 func activate():
-	var cutoff=int(Time.get_unix_time_from_system())-30*86400
-	p.trials=p.trials.filter(func(row):return row.get("at",0)>=cutoff)
+	if clock.date and clock.date!=Time.get_date_string_from_system():
+		if saving and not save():return
+		db.expire_details()
+	db.trim(p)
 	if not qa:
 		var active=FileAccess.open("user://active",FileAccess.WRITE)
 		if active:active.store_string(p.id)
@@ -196,26 +231,24 @@ func open_garage():
 	show_mode("garage","按一下键")
 
 func play():
-	if p.settings.get("no_class",false):
-		if garage.allowed("blocks"):
-			world.enter("blocks")
-			world.auto_run=true
-			show_mode("drive","自由试车")
+	lesson.action(p,"launch")
+	var question={}
+	if not p.settings.get("no_class",false) and (clock.left>180 or p.checkpoint):
+		question=lesson.choose(p,int(Time.get_unix_time_from_system()))
+	if not garage.allowed("blocks"):
+		if question and clock.left>180:
+			# The replacement course now owns this question's resume point.
+			p.checkpoint={}
+			school.start("symbol",question.target)
 		else:garage.regions()
 		return
-	if clock.left<=180 and not garage.allowed("blocks"):return
-	if not garage.allowed("blocks"):
-		if clock.left>180:school.start("symbol",lesson.choose(p,int(Time.get_unix_time_from_system())).target)
-		else:open_garage()
-		return
-	if clock.left<=180 and not p.checkpoint:
-		world.enter("blocks")
+	world.enter("blocks")
+	if not question:
 		world.auto_run=true
 		show_mode("drive","自由试车")
 		return
-	world.enter("blocks")
-	p.checkpoint=lesson.choose(p,int(Time.get_unix_time_from_system()))
-	target=p.checkpoint.target
+	p.checkpoint=question
+	target=question.target
 	save()
 	begin_question()
 
@@ -246,6 +279,7 @@ func attempt(letter):
 		voice.say("看看这里")
 
 func finish(result):
+	if mode!="ask" or not p.checkpoint:return
 	lesson.record(p,{"skill":p.checkpoint.get("skill","symbol."+target),"day":clock.date,"shown":shown_at,"first_at":first_at,"speech_end":speech_end,"latency":int(reaction*1000),"target":target,"first_key":first,"hint":hint,"result":result,"zone":world.zone,"id":db.id(),"at":int(Time.get_unix_time_from_system())})
 	if result=="independent":Rewards.earn(p,"solo",0)
 	p.checkpoint={}
@@ -271,7 +305,7 @@ func on_hit():
 	draw_ui()
 
 func free_key(k):
-	lesson.action(p,str(k))
+	if k!=KEY_SPACE:lesson.action(p,str(k))
 	if not p.has("actions"):p.actions=[]
 	if k in [KEY_A,KEY_S,KEY_D] and not p.actions.has(k):
 		p.actions.append(k)
@@ -341,6 +375,7 @@ func draw_ui():
 		"letters":school.letters()
 		"library":school.book()
 		"course":school.course()
+		"sound_fallback":school.sound_fallback()
 		"han":school.han()
 		"computer":school.computer()
 		"album":school.album()
@@ -406,6 +441,7 @@ func resume():
 	world.process_mode=Node.PROCESS_MODE_INHERIT
 	keys.clear()
 	draw_ui()
+	if mode=="course" and school.kind=="sound":school.listen()
 
 func fullscreen():
 	var window=get_window()
@@ -506,6 +542,7 @@ func _input(e):
 		if e.pressed and e.button_index in [4,5]:world.zoom=clampf(world.zoom+(.38 if e.button_index==5 else -.38),5,7.95)
 
 func _physics_process(dt):
+	if saving and not saving.is_alive():finish_save()
 	if paused or info:return
 	if mode=="parent":
 		guardian.idle+=dt
@@ -532,6 +569,7 @@ func _physics_process(dt):
 			world.car.morph(dt)
 			world.camera_step()
 		if mode=="course" and school.releasing:return
+		if mode=="course" and school.kind=="sound" and school.waiting_for_sound(dt):return
 		if not keys.waiting and not (voice.voices and DisplayServer.tts_is_speaking()):
 			if not speech_end:speech_end=int(Time.get_unix_time_from_system())
 			timer+=dt
@@ -584,14 +622,14 @@ func help():
 	draw_ui()
 
 func tick(dt):
-	if clock.date!=Time.get_date_string_from_system():clock.start(p)
+	if clock.date!=Time.get_date_string_from_system():activate()
 	var today=p.usage[clock.date]
 	today.time+=dt
 	if mode in ["ask","course","han","computer"]:today.learn+=dt
 	auto_save+=dt
 	if auto_save>=2:
 		auto_save=0
-		save()
+		schedule_save()
 	remind_time-=dt
 	if reminder and remind_time<0:
 		reminder=""
@@ -602,7 +640,7 @@ func tick(dt):
 		remind_time=4
 		draw_ui()
 		voice.say(reminder)
-		save()
+		schedule_save()
 	if clock.left<=0:end_day()
 
 func end_day():
@@ -629,7 +667,8 @@ func board():
 	ui.add_child(kb)
 
 func repeat_instruction():
-	if mode=="course" and school.kind in ["sound","week"]:voice.say("找一找 "+target)
+	if mode=="course" and school.kind=="sound":school.listen()
+	elif mode=="course" and school.kind=="week":voice.say("找一找 "+target)
 	elif mode=="course" and school.kind=="word":voice.say(school.sequence.to_lower(),true)
 	else:voice.say(prompt)
 

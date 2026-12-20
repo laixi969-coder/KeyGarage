@@ -9,6 +9,8 @@ const PINYIN=["CHE","MA","LU","SHAN","YUN","QIAO","SHU","HE","DENG","FEI","FENG"
 const HAN=["车","马","路","山","云","桥","树","河","灯","飞","风","雨","天","水","木","门","花","星","月","船","红","蓝","跑","火","人","手"]
 const TONES=["chē","mǎ","lù","shān","yún","qiáo","shù","hé","dēng","fēi","fēng","yǔ","tiān","shuǐ","mù","mén","huā","xīng","yuè","chuán","hóng","lán","pǎo","huǒ","rén","shǒu"]
 var releasing=false
+var sound_id=0
+var sound_wait=0.
 var book_page=0
 var han_draft=""
 const LABELS={"loop":"环道飞人","release":"轻轻松开","review":"复习车队","assembly":"机械口令","lamp":"点灯贴纸","wheel":"装轮达人","first_wall":"撞墙轮毂","solo":"独立寻键","lap":"风速车手","park":"泊车能手","robot":"机械伙伴","jump":"飞跃车手","startrack":"赛道之星","starcity":"城市之星","starstunt":"飞行之星","han":"汉字车站","computer":"小电脑","first_word":"单词车手","first_py":"拼音加油","home":"基准键","case":"大小写","finger":"十指练习","sound":"听音找键","symbol":"字母车牌","plan":"小任务"}
@@ -142,9 +144,33 @@ func letters():
 func random_sound():
 	start("sound",LETTERS[randi()%26])
 
+func listen():
+	sound_wait=0.
+	sound_id=g.voice.listen(g.target)
+	if not sound_id:g.show_mode("sound_fallback","看字母也能练")
+
+func heard():
+	return sound_id>0 and g.voice.finished==sound_id and g.voice.canceled!=sound_id
+
+func waiting_for_sound(dt):
+	if heard():return false
+	sound_wait+=dt
+	if g.voice.canceled==sound_id or sound_wait>=6.0:
+		g.voice.stop()
+		g.show_mode("sound_fallback","看字母也能练")
+	return true
+
+func sound_fallback():
+	u.panel(215,206,850,367,u.NAVY,32)
+	u.text("这次没有完整听到字母",240,248,800,68,34,u.SUN)
+	u.text("可以看着字母找键，这次不计听音成绩。",240,324,800,57,23)
+	u.button("回车库",298,423,269,g.open_garage,u.WHITE)
+	u.button("看字母练习",619,423,353,start.bind("symbol",g.target),u.SUN)
+
 func do_plan():
 	var item=Plan.current(g.p)
 	if not item or g.clock.left<=180 or not available("plan"):return
+	mission=item
 	g.world.enter(item.zone)
 	start("plan",item.targets[int(item.progress)])
 
@@ -174,6 +200,11 @@ func start(skill,letters_text,offset=0):
 func advance():
 	releasing=false
 	var k=sequence[pos]
+	if kind=="sound" and not g.voice.speaker():
+		g.target=k
+		sound_id=0
+		g.show_mode("sound_fallback","看字母也能练")
+		return
 	var id=("symbol" if kind in ["week","plan","review","assembly"] else kind)+"."+k
 	if kind in ["word","pinyin"]:id=kind+"."+sequence+"."+str(pos)
 	g.p.course={"kind":kind,"sequence":sequence,"pos":pos,"index":index}
@@ -208,7 +239,7 @@ func advance():
 	g.show_mode("course",line)
 	if kind=="week" and g.hint<=1: g.voice.say("找一找 "+k)
 	if kind=="word":g.voice.say(sequence.to_lower(),true)
-	elif kind=="sound":g.voice.say("找一找 "+k)
+	elif kind=="sound" and not g.info:listen()
 
 func course():
 	if kind=="assembly":
@@ -242,7 +273,7 @@ func course():
 	u.button("跳过",1054,423,181,record.bind("skip"),u.SKY)
 
 func key(letter):
-	if releasing:return
+	if g.mode!="course" or releasing or (kind=="sound" and not heard()):return
 	if g.first==null:g.first=letter;g.reaction=g.timer;g.first_at=int(Time.get_unix_time_from_system())
 	if letter!=g.target:
 		g.wrong+=1
@@ -261,12 +292,17 @@ func release_key(code):
 		record("independent" if not g.hint else "assisted")
 
 func record(result):
+	if g.mode!="course" or (kind=="sound" and result!="skip" and not heard()):return
 	var key_id=("symbol" if kind in ["week","plan","review","assembly"] else kind)+"."+g.target
 	if kind in ["word","pinyin"]:key_id=kind+"."+sequence+"."+str(pos)
 	g.lesson.record(g.p,{"skill":key_id,"target":g.target,"first_key":g.first,"day":g.clock.date,"hint":g.hint,"latency":int(1000*g.reaction),"result":result,"shown":g.shown_at,"speech_end":g.speech_end,"first_at":g.first_at,"zone":g.world.zone,"id":g.db.id(),"at":int(Time.get_unix_time_from_system())})
 	if kind=="plan":
-		var item=Plan.current(g.p)
-		if item:item.progress+=1
+		if result=="skip":
+			mission.skips=mission.get("skips",0)+1
+			mission.skipped_on=g.clock.date
+		else:
+			mission.progress+=1
+			mission.erase("skipped_on")
 	if result!="skip":
 		g.world.car.lamp(true)
 		g.voice.fx()

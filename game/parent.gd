@@ -15,6 +15,7 @@ func setup(host):
 	if game.qa:guard.file=game.db.root+"guardian.json"
 
 func enter():
+	if game.p and not game.bad_key and not game.save():return
 	calibration=""
 	game.voice.stop()
 	game.keys.clear()
@@ -202,11 +203,11 @@ func report():
 	var today=p.trials.filter(func(t):return t.get("day") in period)
 	var stats=game.lesson.usage(p,game.clock.date,days)
 	var r=game.lesson.summary(today)
-	ui.text("玩了 %d 分钟    独立 %d    辅助 %d    跳过 %d    有输入 %d"%[stats.total/60,r.independent,r.assisted,r.skip,r.valid],115,235,716,48,21,ui.WHITE,0)
+	ui.text("玩了 %d 分钟    独立 %d    辅助 %d    跳过 %d    计分 %d"%[stats.total/60,r.independent,r.assisted,r.skip,r.valid],115,235,716,48,21,ui.WHITE,0)
 	for i in 3:
 		var span=[1,7,30][i]
 		ui.button(["今天","7 天","30 天"][i],827+i*108,234,99,func():days=span;page(1),ui.SUN if days==span else ui.WHITE,18,46)
-	var caption="尚无记录" if r.valid==0 else "少于五题，暂只列次数"
+	var caption="尚无计分练习" if r.valid==0 else "少于五题，暂只列次数"
 	if r.valid>=5:caption="首次准确率 %.0f%%    独立率 %.0f%%    提示占比 %.0f%%    反应中位 %d ms"%[100.*r.correct/r.valid,100.*r.independent/r.valid,100.*r.help/r.valid,r.median]
 	ui.text(caption,115,286,1020,48,22,ui.SKY,0)
 	ui.text("字母掌握等级    0 未见  ·  1 示范  ·  2 帮助  ·  3 独立  ·  4 稳定  ·  5 跨场景",115,349,1060,44,21,ui.WHITE,0)

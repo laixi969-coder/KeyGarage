@@ -43,6 +43,9 @@ func read(path:String, key:String, expected_body="") -> Dictionary:
 	if expected_body!="" and body!=expected_body:return {}
 	if json.parse(body)!=OK:return {}
 	var data=json.data
+	if data is Dictionary and number(data.get("version")) and data.version>VERSION:
+		error="此档案需要新版小小车库"
+		return {}
 	if not data is Dictionary or not data.get("id") is String or not legal(data.id) or (key!="" and data.id!=key) or data.get("version")!=VERSION: return {}
 	var template = fresh()
 	for field in template:
@@ -60,7 +63,43 @@ func load_profile(key:String) -> Dictionary:
 	error=UNREADABLE
 	return {}
 
+const DETAIL_DAYS=30
+var retention_warning=false
+
+static func trim(p):
+	var cutoff=int(Time.get_unix_time_from_system())-DETAIL_DAYS*86400
+	var current=p.trials.filter(func(t):return t.at>=cutoff)
+	if current.size()==p.trials.size():return false
+	p.trials=current
+	return true
+
+# Only handle this application's snapshots. Unknown files and unreadable
+# originals are never removed or rewritten.
+func expire_details():
+	retention_warning=false
+	for key in ids():
+		var folder=root+key+"/"
+		var dir=DirAccess.open(folder)
+		if not dir or DirAccess.open(root).is_link(key) or dir.is_link("trim.tmp"):
+			retention_warning=true
+			continue
+		for name in dir.get_files():
+			if name in ["certificate.html","trim.tmp"] or not owned(name):continue
+			if dir.is_link(name):
+				retention_warning=true
+				continue
+			var data=read(folder+name,key)
+			if not data:
+				retention_warning=true
+				continue
+			if not trim(data):continue
+			var temp=folder+"trim.tmp"
+			if not write(temp,data) or DirAccess.rename_absolute(temp,folder+name)!=OK:
+				retention_warning=true
+	error=""
+
 func write(path:String, p:Dictionary) -> bool:
+	trim(p)
 	var body = JSON.stringify(p)
 	var f = FileAccess.open(path,FileAccess.WRITE)
 	if not f: return false
@@ -78,7 +117,9 @@ func commit_snapshot(p:Dictionary) -> bool:
 	if error!="": return false
 	if not write(dir+"save.tmp",p): return false
 	if not previous.is_empty():
-		if DirAccess.copy_absolute(dest,dir+"prior.tmp")!=OK: return false
+		if trim(previous):
+			if not write(dir+"prior.tmp",previous):return false
+		elif DirAccess.copy_absolute(dest,dir+"prior.tmp")!=OK:return false
 		if DirAccess.rename_absolute(dir+"prior.tmp",dir+"save.bak")!=OK: return false
 	elif FileAccess.file_exists(dest):
 		if DirAccess.copy_absolute(dest,dir+"damaged-"+id())!=OK: return false
@@ -104,9 +145,12 @@ func restore(key):
 	if not commit_snapshot(data):return {}
 	return data
 
-const OWNED_FILES=["save.json","save.bak","save.tmp","prior.tmp","archive.tmp","export.json","certificate.html"]
+const OWNED_FILES=["save.json","save.bak","save.tmp","prior.tmp","archive.tmp","export.json","certificate.html","trim.tmp"]
 const REMOVING="removing-"
 var cleanup_pending=false
+
+func owned(name):
+	return name in OWNED_FILES or (name.begins_with("damaged-") and legal(name.trim_prefix("damaged-")))
 
 func checked_files(name):
 	var base=DirAccess.open(root)
@@ -118,7 +162,7 @@ func checked_files(name):
 	var files=dir.get_files()
 	for file in files:
 		if dir.is_link(file):return null
-		if file not in OWNED_FILES and not (file.begins_with("damaged-") and legal(file.trim_prefix("damaged-"))):
+		if not owned(file):
 			return null
 	return files
 
@@ -214,6 +258,7 @@ func validated(p):
 		if not p.checkpoint.get("skill","") is String:return {}
 	for plan in p.plans:
 		if not plan is Dictionary or not plan.get("targets") is Array or plan.targets.is_empty() or plan.targets.size()>4:return {}
+		if not whole(plan.get("skips",0)) or not plan.get("skipped_on","") is String:return {}
 		if plan.get("zone") not in ["garage","blocks","track","city"] or not plan.get("label") is String:return {}
 		if not plan.get("when") is String or not whole(plan.get("progress"),0,plan.targets.size()):return {}
 		for k in plan.targets:
@@ -225,7 +270,7 @@ func validated(p):
 		day.seen=day.seen.map(func(value):return int(value))
 	for k in p.skills:
 		var m=p.skills[k]
-		if not m is Dictionary or not m.get("waiting") is bool or not whole(m.get("level"),0,5) or not whole(m.get("last_hint"),0,3):return {}
+		if not m is Dictionary or not m.get("wait_day","") is String or not m.get("waiting") is bool or not whole(m.get("level"),0,5) or not whole(m.get("last_hint"),0,3):return {}
 		if k.begins_with("symbol.") and not alphabet(k.trim_prefix("symbol."),1):return {}
 		for field in ["since","streak","due"]:
 			if not whole(m.get(field)):return {}

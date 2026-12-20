@@ -15,20 +15,33 @@ func _init():
 			assert(key.length()==1 and key in "ABCDEFGHIJKLMNOPQRSTUVWXYZ")
 			steps.append({"key":key,"hint":HINTS[item.assist],"seed":item})
 
+static func waiting(m,now):
+	if not m.get("waiting",false) or m.actions.size()>=2 or now>=m.due:return false
+	var today=Time.get_date_string_from_system()
+	return m.get("wait_day",today)==today
+
 func choose(p,now):
 	if p.checkpoint.has("target"):return p.checkpoint
 	var pool=p.settings.get("letters","")
-	var choices=review_keys(p,now)
 	var index=int(p.get("index",0))
-	var next=steps[index%steps.size()]
-	if pool!="":next={"key":pool[index%pool.length()],"hint":3}
-	if consecutive>=2:choices.erase(repeated)
-	if choices:next={"key":choices[0],"hint":0}
-	var key=next.key
-	var hint=next.hint
-	if p.skills.has("symbol."+key):
-		hint=maxi(0,p.skills["symbol."+key].last_hint-1)
-	return {"target":key,"hint":hint,"zone":"blocks","skill":"symbol."+key}
+	var count=pool.length() if pool else steps.size()
+	var candidates=[]
+	for key in review_keys(p,now):
+		candidates.append({"key":key,"hint":0})
+	for offset in count:
+		var i=(index+offset)%count
+		candidates.append({"key":pool[i],"hint":3} if pool else steps[i])
+	for candidate in candidates:
+		var key=candidate.key
+		if consecutive>=2 and repeated==key:continue
+		var skill="symbol."+key
+		var m=p.skills.get(skill,{})
+		if waiting(m,now):continue
+		var hint=maxi(0,m.last_hint-1) if m else candidate.hint
+		return {"target":key,"hint":hint,"zone":"blocks","skill":skill}
+	# A no-question drive breaks the consecutive streak, not the wait for two actions.
+	consecutive=0
+	return {}
 
 func action(p,which):
 	for m in p.skills.values():
@@ -41,7 +54,7 @@ func record(p,t):
 	p.skills[t.skill]=m
 	m.last_hint=t.hint
 	if t.hint==3 or t.result=="demo":m.level=maxi(1,m.level)
-	if t.first_key!=null:
+	if t.first_key!=null and t.result not in ["skip","demo"]:
 		m.history.append([session,t.result=="independent"])
 		if m.history.size()>5:m.history.pop_front()
 	if t.result=="independent":
@@ -63,6 +76,7 @@ func record(p,t):
 	else:
 		m.streak=0
 		m.waiting=true
+		m.wait_day=t.get("day",Time.get_date_string_from_system())
 		m.actions=[]
 		m.due=t.at+86400
 		if t.result in ["assisted","retry"]:m.level=maxi(m.level,2)
@@ -84,7 +98,10 @@ static func summary(trials):
 	var r={"valid":0,"independent":0,"assisted":0,"skip":0,"correct":0,"help":0,"median":0,"errors":0}
 	var times=[]
 	for t in trials:
-		if t.result=="skip":r.skip+=1
+		if t.result=="skip":
+			r.skip+=1
+			continue
+		if t.result=="demo":continue
 		if t.result=="assisted":r.assisted+=1
 		if t.first_key==null:continue
 		r.valid+=1
@@ -107,7 +124,7 @@ static func review_keys(p,now,limit=4):
 		var k=skill.get_slice(".",1)
 		if pool and k not in pool:continue
 		var m=p.skills[skill]
-		if m.waiting and m.actions.size()<2 and now<m.due:continue
+		if waiting(m,now):continue
 		if m.due<=now or m.waiting:
 			items.append({"k":k,"priority":m.level*1e11+m.due})
 	items.sort_custom(func(a,b):return a.priority<b.priority)

@@ -89,9 +89,13 @@ func plans():
 	u.text("孩子可在车库点「小任务」，每次一个键，可随时跳过。",117,595,1022,47,21,u.WHITE,0)
 
 func describe(item):
-	return item.when+"    "+item.label+"    "+"、".join(item.targets)+"    已练 %d / %d"%[item.progress,item.targets.size()]
+	var detail="已练 %d / %d"%[item.progress,item.targets.size()]
+	if item.get("skips",0):detail+="  跳过 %d 次"%item.skips
+	if item.get("skipped_on","")==Time.get_date_string_from_system():detail+="  明天继续"
+	return item.when+"  "+item.label+"  "+"、".join(item.targets)+"  "+detail
 
 func profiles():
+	if g.db.retention_warning:parent.msg="部分副本无法安全清理，已保留原件。请检查档案目录"
 	if g.db.cleanup_pending:parent.msg="车手已移除，部分文件待清理。重启时会重试"
 	var ids=g.db.ids()
 	for i in mini(ids.size(),6):
@@ -116,7 +120,7 @@ func profiles():
 		u.button("删除本档",894,423,242,confirm.bind("erase",g.p.id),"8a3944",21,60)
 	u.button("修改口令 / 恢复码",114,514,478,parent.password,u.SKY,21,57)
 	if ids.size()<6:u.button("导入其他档案副本",609,514,528,pick_import,u.WHITE,21,57)
-	u.text("导出含当前昵称和学习记录，不含家长口令。恢复保留可读的当前设置和时长。",114,594,1040,59,21,u.SKY,0)
+	u.text("目录内导出保留 30 天练习明细，不含口令。另存副本由家长保管。",114,594,1040,59,21,u.SKY,0)
 
 func pick_import():
 	if not parent.unlocked:return
