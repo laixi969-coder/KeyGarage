@@ -74,3 +74,13 @@ BENCH n=0 bytes=374 min_ms=0.496 median_ms=0.515 max_ms=1.267
 BENCH n=300 bytes=94873 min_ms=7.874 median_ms=8.349 max_ms=11.719
 BENCH n=3000 bytes=945373 min_ms=71.763 median_ms=73.166 max_ms=73.75
 BENCH n=0 bytes=374 min_ms=0.483 median_ms=0.523 max_ms=0.594
+
+【原导出应用 · 赛道 L2，自动保存所在帧的间隔与非保存帧对照】
+DRIVE records=0 mode=free speed=18.94943241699 normal_count=478 normal_median_ms=16.674 p95_ms=17.132 autosave_intervals_ms=[22.222, 17.678, 17.41, 20.968]
+DRIVE records=3000 mode=free speed=18.94943241699 normal_count=471 normal_median_ms=16.663 p95_ms=17.095 autosave_intervals_ms=[111.588, 88.034, 87.474, 92.552]
+DRIVE records=0 mode=free speed=18.8084914813563 normal_count=479 normal_median_ms=16.662 p95_ms=16.859 autosave_intervals_ms=[20.11, 17.732, 17.371, 17.459]
+
+【公开快照重建应用 · 赛道 L2，自动保存所在帧的间隔与非保存帧对照】
+DRIVE records=0 mode=free speed=18.94943241699 normal_count=478 normal_median_ms=16.66 p95_ms=17.162 autosave_intervals_ms=[17.712, 17.368, 17.91, 17.386]
+DRIVE records=3000 mode=free speed=18.8084914813563 normal_count=470 normal_median_ms=16.664 p95_ms=17.236 autosave_intervals_ms=[87.561, 115.63, 87.097, 108.789]
+DRIVE records=0 mode=free speed=18.8084914813563 normal_count=480 normal_median_ms=16.661 p95_ms=17.003 autosave_intervals_ms=[18.326, 17.897, 17.352, 18.011]
