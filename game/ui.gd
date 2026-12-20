@@ -11,9 +11,7 @@ var delay=0.
 func _process(dt):
 	if hover_text:
 		delay-=dt
-		if delay<=0:
-			speak.call(hover_text)
-			hover_text=""
+		if delay<=0 and speak.call(hover_text):hover_text=""
 
 func _init():
 	font.font_names=["PingFang SC","Heiti SC","Arial"]

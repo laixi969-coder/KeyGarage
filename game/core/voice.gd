@@ -1,63 +1,127 @@
 extends Node
-var voices = []
+const BANK="res://assets/driver/"
+var clips:Dictionary={}
+var voices=[]
 var last := ""
 var quiet=false
-var enabled := true
+var enabled := true:
+	set(value):
+		if not value:stop_speech()
+		enabled=value
 var english := false
-var selected := ""
+var selected := "":
+	set(value):
+		if selected!=value:stop_speech()
+		selected=value
 var soft=false
 var notes = AudioStreamPlayer.new()
 var motor = AudioStreamPlayer.new()
 var effects = AudioStreamPlayer.new()
+var narration=AudioStreamPlayer.new()
+
+# Only a completed listening question may unlock scoring. Menu speech and old
+# callbacks have their own IDs so they cannot complete or revoke that question.
+var ticket=0
+var active=0
+var question=0
+var finished=0
+var canceled=0
 
 func _ready():
-	if DisplayServer.get_name()!="headless": voices=DisplayServer.tts_get_voices()
+	if FileAccess.file_exists("res://data/voice.json"):
+		var data=JSON.parse_string(FileAccess.get_file_as_string("res://data/voice.json"))
+		if data is Dictionary:clips=data
+	if DisplayServer.get_name()!="headless":voices=DisplayServer.tts_get_voices()
+	if voices:
+		DisplayServer.tts_set_utterance_callback(DisplayServer.TTS_UTTERANCE_ENDED,on_finished)
+		DisplayServer.tts_set_utterance_callback(DisplayServer.TTS_UTTERANCE_CANCELED,on_canceled)
 	motor.stream=wave(51,1.0,0,true)
 	effects.max_polyphony=3
 	add_child(motor)
 	add_child(effects)
 	add_child(notes)
+	add_child(narration)
 	if enabled:notes.stream=chord()
 
-var ticket=0
-var finished=0
-var canceled=0
+func mandarin():
+	return voices.filter(func(v):return v.language.to_lower().replace("_","-") in ["zh-cn","zh-hans","zh-hans-cn"])
 
 func speaker(en=false):
 	if not enabled:return ""
 	var choice=""
-	for v in voices:
-		var lang=v.language.to_lower().replace("_","-")
-		if (lang.begins_with("en-us") if en else lang in ["zh-cn","zh-hans","zh-hans-cn"]):
-			choice=v.id
-			if v.id==selected or (not selected and "tingting" in v.id.to_lower()) or (en and "samantha" in v.id.to_lower()):break
+	for v in voices if en else mandarin():
+		if en and not v.language.to_lower().replace("_","-").begins_with("en-us"):continue
+		if not en and v.id==selected:return v.id
+		if not choice or ("samantha" if en else "tingting") in v.id.to_lower():choice=v.id
 	return choice
 
+func recording(line):
+	if not enabled or not clips.has(line):return null
+	if selected and speaker()==selected:return null
+	var name_id=clips[line]
+	if not name_id is String or not name_id.is_valid_identifier():return null
+	var path=BANK+name_id+".mp3"
+	if not ResourceLoader.exists(path):return null
+	var audio=load(path)
+	if audio is AudioStreamMP3 and not audio.loop and audio.get_length()>0.:return audio
+	return null
+
+func can_listen(letter):
+	return recording("找一找 "+letter)!=null or speaker()!=""
+
+func speaking():
+	return active!=0 or narration.playing
+
 func say(line,en=false):
-	last=line
-	english=en
-	var choice=speaker(en)
-	if choice and line:DisplayServer.tts_speak(line,choice,82,1.06,.93,0,true)
+	speak(line,en,false)
 
 func listen(letter):
-	var choice=speaker()
-	if not choice:return 0
+	return speak("找一找 "+letter,false,true)
+
+func speak(line,en,test):
+	stop_speech()
+	last=line
+	english=en
+	if not enabled or not line:return 0
 	ticket+=1
-	DisplayServer.tts_set_utterance_callback(DisplayServer.TTS_UTTERANCE_ENDED,on_finished)
-	DisplayServer.tts_set_utterance_callback(DisplayServer.TTS_UTTERANCE_CANCELED,on_canceled)
-	last="找一找 "+letter
-	english=false
-	DisplayServer.tts_speak(last,choice,82,1.06,.93,ticket,true)
-	return ticket
+	active=ticket
+	if test:question=ticket
+	var audio=null if en else recording(line)
+	if audio:
+		narration.stream=audio
+		narration.finished.connect(on_finished.bind(ticket),CONNECT_ONE_SHOT)
+		narration.play()
+		if narration.playing:return ticket
+		narration.finished.disconnect(on_finished.bind(ticket))
+	var choice=speaker(en)
+	if choice:
+		DisplayServer.tts_speak(line,choice,82,1.06,.93,ticket,true)
+		return ticket
+	on_canceled(ticket)
+	return 0
 
 func on_finished(id):
-	if id==ticket:finished=id
+	if not id or id!=active:return
+	if id==question:finished=id
+	active=0
 
 func on_canceled(id):
-	if id==ticket:canceled=id
+	if not id or id!=active:return
+	if id==question:canceled=id
+	active=0
+
+func stop_speech():
+	if not active:return
+	var id=active
+	on_canceled(id)
+	if narration.finished.is_connected(on_finished.bind(id)):
+		narration.finished.disconnect(on_finished.bind(id))
+		narration.stop()
+	elif voices:
+		DisplayServer.tts_stop()
 
 func _exit_tree():
-	if ticket:
+	if voices:
 		DisplayServer.tts_set_utterance_callback(DisplayServer.TTS_UTTERANCE_ENDED,Callable())
 		DisplayServer.tts_set_utterance_callback(DisplayServer.TTS_UTTERANCE_CANCELED,Callable())
 
@@ -65,7 +129,7 @@ func repeat():
 	say(last,english)
 
 func stop():
-	if voices: DisplayServer.tts_stop()
+	stop_speech()
 	motor.stop()
 	effects.stop()
 	notes.stop()
@@ -100,7 +164,7 @@ func rev(speed):
 	if quiet or not enabled or abs(speed)<.2:
 		motor.stop()
 		return
-	motor.volume_db=-24 if voices and DisplayServer.tts_is_speaking() else -16
+	motor.volume_db=-24 if speaking() else -16
 	motor.pitch_scale=1+minf(2.6,abs(speed)*.088)
 	if not motor.playing: motor.play()
 

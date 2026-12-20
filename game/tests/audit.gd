@@ -291,6 +291,7 @@ func sound():
 	check(g.p.trials.size()==1 and g.p.trials.back().skill.begins_with("symbol."),"visual alternative scores symbol only")
 	g.voice.enabled=true
 	g.voice.voices=[]
+	g.voice.clips.erase("找一找 B")
 	g.school.start("sound","B")
 	check(g.mode=="sound_fallback" and g.p.trials.size()==1,"missing voice offers visual choice")
 	g.voice.enabled=false

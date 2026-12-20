@@ -200,7 +200,7 @@ func start(skill,letters_text,offset=0):
 func advance():
 	releasing=false
 	var k=sequence[pos]
-	if kind=="sound" and not g.voice.speaker():
+	if kind=="sound" and not g.voice.can_listen(k):
 		g.target=k
 		sound_id=0
 		g.show_mode("sound_fallback","看字母也能练")

@@ -1,0 +1,56 @@
+Godot 4.5.1 / macOS / isolated synthetic profile
+
+RUN mac3
+PASS damaged active driver reaches recovery
+PASS test-only parent created
+PASS authenticated choice keeps bad original
+PASS settings preview plays the local driver
+PASS parent mute interrupts the preview
+PASS entered wash after parent ended play
+PASS pause is active during wash
+PASS early rest blocks pause shortcut
+PASS silent mode offers visual learning
+PASS early guess ignored until utterance ends
+PASS replay completes on Mandarin voice
+PASS audible question can count
+PASS interrupted audio has no score
+PASS retry after blocked close
+MAC CHECK COMPLETE
+
+RUN voiceMac2
+PASS bundled prompts decode and fit the playback window
+PASS A to Z are playable without a system voice
+PASS welcome reaches the audio mixer
+PASS repeat starts playback
+PASS mute stops a live recording
+PASS early input cannot score
+PASS replay waits for its own completion
+PASS pause cancels the question
+PASS resume plays a complete question
+PASS completed recording scores once
+PASS interrupted audio cannot score
+PASS missing recording and no system voice offer visual practice
+PASS missing recording uses system speech on Mac
+PASS parent can select a system speaker
+PASS parent can switch back to the driver
+PASS speech complete
+
+RUN pack-test
+PASS bundled prompts decode and fit the playback window
+PASS A to Z are playable without a system voice
+PASS welcome reaches the audio mixer
+PASS repeat starts playback
+PASS mute stops a live recording
+PASS early input cannot score
+PASS replay waits for its own completion
+PASS pause cancels the question
+PASS resume plays a complete question
+PASS completed recording scores once
+PASS interrupted audio cannot score
+PASS missing recording and no system voice offer visual practice
+PASS speech complete
+
+Asset hashes verified 178
+Mono 24kHz MP3s 156 bytes 1397448
+Peak 0.7627 seconds 185.12
+Return sequence duration in seconds [('back', 1.195), ('wash', 1.055), ('charge', 0.92), ('saved', 1.165)]

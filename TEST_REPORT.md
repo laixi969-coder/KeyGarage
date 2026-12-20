@@ -1,3 +1,7 @@
+# 0.6.3 离线童声
+
+[13 组回归](evidence/0.6.3/tests.txt)和 [Mac 及独立资源包](evidence/0.6.3/voice.txt)已通过。[家长页实测](evidence/0.6.3/driver.png)使用临时合成档案。测试覆盖重播、暂停、静音、评分门控、系统语音回退与混音输出。未发布安装包，未验证实际儿童听辨。
+
 # 0.6.2 回归
 
 [十项修复和赛道实测](docs/REVIEW-0.6.2.md) · [12 组回归日志](evidence/0.6.2/tests.txt) · [Mac 图形测试](evidence/0.6.2/mac.txt)。以下保留 0.6.1 历史记录。

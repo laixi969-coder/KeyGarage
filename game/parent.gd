@@ -173,12 +173,15 @@ func controls():
 		unlocked=false
 		game.end_day(),ui.WHITE,21,60)
 	ui.button("打开本地存档目录",677,529,455,func():OS.shell_open(OS.get_user_data_dir()),ui.WHITE,21,60)
-	var available=game.voice.voices.filter(func(v):return v.language.replace("_","-")=="zh-CN")
-	if available:
-		var ids=available.map(func(v):return v.id)
-		var n=maxi(0,ids.find(s.get("speaker","")))
-		ui.button("普通话  ·  "+available[n].name,121,614,332,func():s.speaker=ids[(n+1)%ids.size()];write(),ui.WHITE,20,51)
-	else:ui.text("本机缺少普通话语音，保留图示",121,614,343,50,19,ui.SUN)
+	var ids=[""]
+	var names=["小车手童声"]
+	for v in game.voice.mandarin():
+		ids.append(v.id)
+		names.append(v.name)
+	var n=maxi(0,ids.find(s.get("speaker","")))
+	if ids.size()>1:
+		ui.button("普通话  ·  "+names[n],121,614,332,func():s.speaker=ids[(n+1)%ids.size()];write(),ui.WHITE,20,51)
+	else:ui.text("普通话  ·  小车手童声",121,614,343,50,19,ui.SUN)
 	ui.button("检查 A / F / J",483,614,271,calibrate,ui.WHITE,20,51)
 	ui.button("观察记录",784,614,348,observe,ui.WHITE,20,51)
 

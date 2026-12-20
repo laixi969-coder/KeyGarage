@@ -47,6 +47,8 @@ func run():
 	check(g.mode=="error" and not g.qa and g.bad_key==bad.id,"damaged active driver reaches recovery")
 	var pin=db.id().left(9)
 	check(g.guardian.guard.create(pin),"test-only parent created")
+	# Wait for macOS to finish activating the window before opening a focus-locked page.
+	await create_timer(.75).timeout
 	press("家长恢复")
 	pin_entry(pin)
 	press("进入")
@@ -58,6 +60,13 @@ func run():
 	press("蓝鲸")
 	check(g.p.get("id")==good.id and FileAccess.get_file_as_string(db.root+bad.id+"/save.json")=="{}","authenticated choice keeps bad original")
 	press("游戏设置")
+	press("语音  关")
+	press("试听")
+	await create_timer(.15).timeout
+	check(g.voice.speaking() and not DisplayServer.tts_is_speaking(),"settings preview plays the local driver")
+	await g.capture("driver")
+	press("语音  开")
+	check(not g.voice.speaking() and not g.voice.enabled,"parent mute interrupts the preview")
 	press("今天提前休息")
 	await create_timer(.32).timeout
 	check(g.mode=="wash","entered wash after parent ended play")
@@ -79,7 +88,7 @@ func run():
 	press("看字母练习")
 	g.school.key(g.target)
 	g.voice.enabled=true
-	if g.voice.speaker():
+	if g.voice.can_listen("A"):
 		g.school.start("sound","A")
 		var count=g.p.trials.size()
 		g.school.key("A")

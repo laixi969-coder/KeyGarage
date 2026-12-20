@@ -58,7 +58,10 @@ func _ready():
 	add_child(layer)
 	layer.add_child(ui)
 	ui.speak=func(t): 
-		if mode not in ["ask","course","parent","wash","review"]: voice.say(t)
+		if mode in ["ask","course","parent","wash","review"]:return true
+		if voice.speaking():return false
+		voice.say(t)
+		return true
 	if not qa:
 		var status=guardian.guard.claim("user://garage.lock")
 		if status!="locked":
@@ -570,7 +573,7 @@ func _physics_process(dt):
 			world.camera_step()
 		if mode=="course" and school.releasing:return
 		if mode=="course" and school.kind=="sound" and school.waiting_for_sound(dt):return
-		if not keys.waiting and not (voice.voices and DisplayServer.tts_is_speaking()):
+		if not keys.waiting and not voice.speaking():
 			if not speech_end:speech_end=int(Time.get_unix_time_from_system())
 			timer+=dt
 			if hint<3 and timer>=p.settings.get("wait",6)*(hint+1):help()

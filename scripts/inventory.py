@@ -13,6 +13,14 @@ assets=[
 ("block_set","world.gd"),("circuit","tracks.gd"),("scenery","detail.gd"),
 ("transform","vehicle.gd"),("audio","core/voice.gd"),("week","data/week1.json"),
 ("keyboard","keyboard.gd"),("panel","ui.gd")]
+assets.append(("driver_lines","data/voice.json"))
+lines=json.loads((game/"data/voice.json").read_text())
+assert len(lines)==len(set(lines.values())), "Each cue must have one unique recording"
+assert all("找一找 "+key in lines for key in "ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+assert set(lines.values())=={p.stem for p in (game/"assets/driver").glob("*.mp3")}
+for clip in sorted(lines.values()):
+    assert re.fullmatch("[a-z][a-z_0-9]*",clip)
+    assets.append(("driver_"+clip,"assets/driver/"+clip+".mp3"))
 inventory=[]
 with (root/"data/assets.csv").open("w") as out:
     writer=csv.writer(out,lineterminator="\n")
@@ -21,6 +29,8 @@ with (root/"data/assets.csv").open("w") as out:
         path=game/asset
         digest=hashlib.sha256(path.read_bytes()).hexdigest()
         inventory.append(dict(id=key,source=asset,sha256=digest))
-        writer.writerow((key,path.suffix[1:],"game/"+asset,"project-original" if key!="week" else "project-supplied","KeyGarage",version,0,digest,"included"))
-    writer.writerow(("voice_find_key","system-tts","macOS","system-only","Apple","host",0,"","runtime-only"))
+        origin="project-supplied" if key=="week" else "project-original"
+        if path.suffix==".mp3":origin="project-ai-voice"
+        writer.writerow((key,path.suffix[1:],"game/"+asset,origin,"KeyGarage",version,0,digest,"included"))
+    writer.writerow(("voice_fallback","system-tts","macOS","system-only","Apple","host",0,"","runtime-only"))
 (game/"data/content.json").write_text(json.dumps(dict(theme="comet",version=1,assets=inventory),indent=2)+"\n")
