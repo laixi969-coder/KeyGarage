@@ -1,0 +1,74 @@
+RUN road_letters
+PASS moving car shows and voices the pending key
+PASS stage celebration keeps moving with gas down
+PASS following stage appears without a click
+PASS quiet driving hides future signs
+PASS road letters complete
+
+RUN coast
+PASS track restriction also closes the island
+PASS long drive from the map respects the family gear lock
+COAST length_m=3059.82299804688
+PASS youngest driver cruises without holding a key
+PASS left input steers inside the guardrail
+PASS recenter does not restart the trip
+PASS space boosts and a star can be collected
+PASS first letter appears automatically during the drive
+PASS answer keeps the same road and never releases the throttle
+PASS pause freezes mileage
+COAST from_m=3023.82299804688 to_m=3097.87028802385 frames=184 largest_step_m=0.45023134350777 stars=2
+PASS lap seam passes without a position jump
+PASS a full lap continues at speed and earns the badge once
+PASS manual gear brakes before reversing
+PASS reverse crosses the finish line
+PASS crosses the line forward again
+PASS reversing over the line cannot repeat the reward
+PASS exit frees the route
+PASS garage shortcut respects free-play-only mode
+PASS family rest time still ends a long drive
+PASS coast complete
+
+RUN rally
+PASS one lap covers 26 different keys ASDFJKLGHQWERTYUIOPZXCVBNM
+PASS eight stage rewards
+PASS review does not duplicate rewards or repeat the last key
+PASS skip and demo do not unlock a stage or crowd out new keys
+PASS restricted set overrides an old checkpoint
+PASS old skills survive without trial history
+PASS garage opens the stage map
+PASS legacy player gets K instead of another A or S
+PASS wrong key never advances the route
+PASS correct after help advances the stage
+PASS cleared stage reaches the collision and saves a badge
+PASS space moves to the new stage
+PASS saved progress resumes the pending new key
+PASS current stage button resumes exact target
+PASS unlocked stage can be revisited
+PASS free play retains no-class setting
+PASS custom pool never displays default stages
+PASS last stage celebration
+PASS final stage opens review without repeating M
+PASS rally complete
+
+RUN speech
+PASS bundled prompts decode and fit the playback window
+PASS A to Z are playable without a system voice
+PASS welcome reaches the audio mixer
+PASS repeat starts playback
+PASS mute stops a live recording
+PASS early input cannot score
+PASS replay waits for its own completion
+PASS pause cancels the question
+PASS resume plays a complete question
+PASS completed recording scores once
+PASS interrupted audio cannot score
+PASS missing recording and no system voice offer visual practice
+PASS missing recording uses system speech on Mac
+PASS parent can select a system speaker
+PASS parent can switch back to the driver
+PASS speech complete
+
+RUN clean
+PASS first visit opens parent setup under isolated temporary home
+PASS second normal instance refused before loading profiles
+PASS normal restart reads original progress and no new password prompt

@@ -21,5 +21,9 @@ func press(e:InputEventKey) -> int:
 	if waiting or k==KEY_SHIFT or e.shift_pressed: return 0
 	return k
 
+# A consumed key is still physically held, but cannot become a steering input.
+func consume(k):
+	if held.has(k):held[k]=false
+
 func down(k):
-	return not waiting and held.has(k)
+	return not waiting and held.get(k,false)

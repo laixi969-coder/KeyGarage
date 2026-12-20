@@ -472,6 +472,7 @@ func resume():
 	keys.clear()
 	draw_ui()
 	if mode=="course" and school.kind=="sound":school.listen()
+	if mode=="free" and garage.letters.phase==garage.Letters.Phase.FIND:garage.letters.repeat(self)
 
 func fullscreen():
 	var window=get_window()
@@ -544,7 +545,9 @@ func _input(e):
 				if k>=KEY_A and k<=KEY_Z:attempt(String.chr(k))
 			"course":
 				if k>=KEY_A and k<=KEY_Z:school.key(String.chr(k))
-			"free":garage.drive.press(k)
+			"free":
+				if garage.letters.key(self,k):keys.consume(k)
+				else:garage.drive.press(k)
 			"robot":
 				if k==KEY_SPACE:garage.robot("auto")
 				elif k in [KEY_A,KEY_S,KEY_D,KEY_F,KEY_J]:garage.robot("step")
@@ -699,7 +702,8 @@ func board():
 	ui.add_child(kb)
 
 func repeat_instruction():
-	if mode=="course" and school.kind=="sound":school.listen()
+	if mode=="free" and garage.letters.phase==garage.Letters.Phase.FIND:garage.letters.repeat(self)
+	elif mode=="course" and school.kind=="sound":school.listen()
 	elif mode=="course" and school.kind=="week":voice.say("找一找 "+target)
 	elif mode=="course" and school.kind=="word":voice.say(school.sequence.to_lower(),true)
 	else:voice.say(prompt)

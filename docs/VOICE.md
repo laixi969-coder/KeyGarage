@@ -1,4 +1,4 @@
-# 小车手童声 · 0.6.4
+# 小车手童声 · 0.6.5
 
 首页的「按一下空格，打开车库」取自选定的 AI 小车手样音。其他台词以同一段合成音频为参考，在开发机上预先生成。没有录制、上传或模仿真实孩子的声音。
 
@@ -10,8 +10,8 @@
 
 ## 收录范围
 
-- 一套共 168 个单声道 MP3 文件，采样率 24 kHz、码率 56 kbps。源音频合计 1,530,816 字节。模型、开发环境和试听母带均不进入游戏。
-- [核心台词](voice-lines.csv)包括 16 条常用提示和 26 条完整的 A–Z 找键指令。另有 126 条闯关、长途驾驶、六个场景、首周课程、家长试听和菜单提示。完整对应关系见[语音表](../game/data/voice.json)，文件位于 [assets/driver](../game/assets/driver)。
+- 一套共 173 个单声道 MP3 文件，采样率 24 kHz、码率 56 kbps。源音频合计 1,591,636 字节。模型、开发环境和试听母带均不进入游戏。
+- [核心台词](voice-lines.csv)包括 16 条常用提示和 26 条完整的 A–Z 找键指令。另有 131 条闯关、长途驾驶、六个场景、首周课程、家长试听和菜单提示。完整对应关系见[语音表](../game/data/voice.json)，文件位于 [assets/driver](../game/assets/driver)。
 - 英语单词使用本机英语语音。没有预录的文字，例如部分动态拼音、大小写提示和单个字母的悬停读音，仍使用系统语音。找键练习只在当前整句播放完成后才接受答案。中断、超时或两种音源均不可用时，可切换为字形练习，不记录听音成绩。
 
 ## 实现与复测
@@ -20,4 +20,4 @@
 
 开发时使用 [Qwen3-TTS VoiceDesign](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign) 和 [MLX 四位量化版](https://huggingface.co/mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit)，版本见[依赖清单](../ASSET_LICENSES.md)。先设计虚构声线，然后在本机以合成样音和对应台词作上下文生成各句。逐句试听、修正易混淆字母、裁去多余静音，统一音量后转码。新录音需同步更新语音表，运行 `python3 scripts/inventory.py` 校验文件并重建哈希清单。
 
-首次检出先按[开发说明](开发维护.md)准备 Godot 和 KeyLock，并用 Godot 导入资源。运行 `bash scripts/test.sh`，其中 speech 组按真实时间等待音频混音。Mac 图形模式另跑 `res://tests/speech.gd` 与 `res://tests/repair_mac.gd`，使用独立临时 HOME 和同值的 KEYGARAGE_TEMP。测试记录见[回归日志](../evidence/0.6.4/tests.txt)与[实机及资源包检查](../evidence/0.6.4/mac.txt)。仍待家庭实际使用检验声线接受度和字母听辨。
+首次检出先按[开发说明](开发维护.md)准备 Godot 和 KeyLock，并用 Godot 导入资源。运行 `bash scripts/test.sh`，其中 speech 组按真实时间等待音频混音。Mac 图形模式另跑 `res://tests/speech.gd` 与 `res://tests/repair_mac.gd`，使用独立临时 HOME 和同值的 KEYGARAGE_TEMP。测试记录见[回归日志](../evidence/0.6.5/tests.txt)与[实机及资源包检查](../evidence/0.6.5/mac.txt)。仍待家庭实际使用检验声线接受度和字母听辨。

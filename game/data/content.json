@@ -110,12 +110,17 @@
     {
       "id": "driver_lines",
       "source": "data/voice.json",
-      "sha256": "7a6986ce81e239c807b60ef1a16a9bc1f3ca51fd5385c8e39a006424a2f1f40c"
+      "sha256": "5fe864ec53f4b6a6382e553d97091ddf0e62c95e4a3c4b7848cd8fc7e9fa9d85"
     },
     {
       "id": "stage_map",
       "source": "rally.gd",
       "sha256": "13b186143348cc26fe3458cb0315d8e08567212a42a4754bf4bd56123354cae7"
+    },
+    {
+      "id": "road_letters",
+      "source": "road_letters.gd",
+      "sha256": "3f6aaee330db874a0f2f486d9b53195fd401f2d87b5af841fb955d60d2f6f696"
     },
     {
       "id": "coast",
@@ -130,7 +135,7 @@
     {
       "id": "letters",
       "source": "core/lesson.gd",
-      "sha256": "4dffe48a9f9eaeff2eb6a1605d76d8d3c8f7ed941f75ee32687307e5282de2e5"
+      "sha256": "99cc9eb95be465b93d9ba93a0a0df056b270e694c58c5be470a466c6295f94a4"
     },
     {
       "id": "driver_again",
@@ -781,6 +786,31 @@
       "id": "driver_rest",
       "source": "assets/driver/rest.mp3",
       "sha256": "0b920042f6271554f002fe12dcaad2fd257fd8336b304ab48c6881a9b21bf00c"
+    },
+    {
+      "id": "driver_road_arrows",
+      "source": "assets/driver/road_arrows.mp3",
+      "sha256": "d25e27d98c03ea335b982b873ac6d917da0ea3e25d443b6d03e7959472621a8f"
+    },
+    {
+      "id": "driver_road_begin",
+      "source": "assets/driver/road_begin.mp3",
+      "sha256": "6e2c36d3d1920a5b405b732076180e340c98d3bcc6cc17f585dad06d3f4c81f3"
+    },
+    {
+      "id": "driver_road_bonus",
+      "source": "assets/driver/road_bonus.mp3",
+      "sha256": "b35fce5a20922a08d694f0cf8313bc1772f3f6fb94f6e12f34482618c5a56cf9"
+    },
+    {
+      "id": "driver_road_free",
+      "source": "assets/driver/road_free.mp3",
+      "sha256": "c2273d92ec7b37b8e5beca11776262169d0c1a019e41d892c1865d3130449aa0"
+    },
+    {
+      "id": "driver_road_ok",
+      "source": "assets/driver/road_ok.mp3",
+      "sha256": "7e3add03aaf9622518769d4da88be6cbb7f2e458a5fc94f9f3002c15ff894486"
     },
     {
       "id": "driver_room_01",

@@ -166,5 +166,10 @@
   "环岛长途": "coast",
   "左右转弯，空格加速": "coast_guide",
   "跑完一圈啦，继续出发": "coast_win",
-  "回到路中间": "coast_center"
+  "回到路中间": "coast_center",
+  "只开车": "road_free",
+  "边开边学": "road_begin",
+  "找对啦": "road_ok",
+  "用方向键开车，再找字母": "road_arrows",
+  "太棒啦，继续开": "road_bonus"
 }

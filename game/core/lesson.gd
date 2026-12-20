@@ -50,9 +50,9 @@ static func waiting(m,now):
 	var today=Time.get_date_string_from_system()
 	return m.get("wait_day",today)==today
 
-func choose(p,now):
+func choose(p,now,postponed=[]):
 	var pool=p.settings.get("letters","")
-	if p.checkpoint.has("target") and (not pool or p.checkpoint.target in pool):
+	if p.checkpoint.has("target") and p.checkpoint.target not in postponed and (not pool or p.checkpoint.target in pool):
 		return p.checkpoint
 	var current=stage(p)
 	var advancing=not pool and current<STAGES.size()
@@ -75,6 +75,11 @@ func choose(p,now):
 	if candidates.has(repeated):
 		candidates.erase(repeated)
 		candidates.append(repeated)
+	# On the road, rotate past unanswered letters before repeating a prompt.
+	for key in postponed:
+		if key in candidates:
+			candidates.erase(key)
+			candidates.append(key)
 	for key in candidates:
 		if consecutive>=2 and repeated==key:continue
 		var skill="symbol."+key

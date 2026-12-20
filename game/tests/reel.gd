@@ -25,13 +25,11 @@ func run():
 	await hold(67)
 	g.garage.select("track")
 	g.garage.drive.level=2
-	g.garage.decline()
 	g.keys.held[KEY_SPACE]=true
 	await hold(133)
 	g.keys.clear()
 	g.garage.select("city")
 	g.garage.drive.level=4
-	g.garage.decline()
 	w.driver.rotation.y=PI
 	w.camera_step()
 	g.keys.held[KEY_W]=true
@@ -39,7 +37,6 @@ func run():
 	g.keys.clear()
 	g.garage.select("stunt")
 	g.garage.drive.level=2
-	g.garage.decline()
 	g.keys.held[KEY_SPACE]=true
 	await hold(166)
 	g.keys.clear()

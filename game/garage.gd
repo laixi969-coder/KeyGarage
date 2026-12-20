@@ -7,13 +7,10 @@ var u
 var draft={}
 var drive=preload("res://drive.gd").new()
 var prior={}
-var ratio=0
-var elapsed=0.
-var next_invite=55.
-var invite=false
+const Letters=preload("res://road_letters.gd")
+var letters=Letters.new()
 var invite_return=false
 var cooldown=0.
-var slogan=""
 var saved_speed=0.
 var meter
 var stretch
@@ -55,12 +52,11 @@ func select(z,long_route=false):
 		g.show_mode("robot","按空格变身")
 	else:
 		drive.start(g.world,g.keys,int(g.p.settings.get("lock",0)) if g.p.settings.get("lock",0)>0 else int(g.p.get("level",1)))
-		elapsed=0.
-		next_invite=55.
-		invite=false
+		letters=Letters.new()
 		g.show_mode("free",guide())
 
 func on_event(key):
+	if key!="bump":g.lesson.action(g.p,"drive."+key)
 	if key=="pickup":
 		g.voice.fx()
 		return
@@ -185,8 +181,7 @@ func dashboard():
 				u.button("＋",718,693,70,change.bind(1),u.NAVY,35,68,"试试下一档")
 			u.panel(535,693,170,68,u.NAVY)
 			meter=u.text("L%d   %d km/h"%[drive.level,abs(g.world.speed)*3.6],535,693,170,68,24)
-			if g.clock.left>180 and g.school.available("symbol"):u.button("找字母",1061,692,182,request_quiz,u.SUN if invite else u.WHITE,24,68,"找字母")
-			if invite:u.button("继续开",1061,607,182,decline,u.SKY,23)
+			letters.panel(g)
 			if drive.level==5:u.text("Shift  加速",839,695,178,66,22)
 		"robot":
 			var c=g.world.car
@@ -232,17 +227,27 @@ func reset():
 	g.draw_ui()
 
 func request_quiz():
-	if not g.school.available("symbol"):return
-	if g.clock.left<=180 or (not g.world.coast and (drive.in_air or (g.world.road and g.world.road.loop_view>0) or (abs(drive.steer)>.4 and abs(g.world.speed)>9) or abs(g.world.speed)>16)):
+	if not letters.allowed(g):return
+	if not g.world.coast and (not letters.ready_road(g) or abs(g.world.speed)>16):
 		g.prompt="慢下来再试"
 		g.draw_ui()
 		return
-	decline()
-	var question=g.lesson.choose(g.p,int(Time.get_unix_time_from_system()))
+	var question
+	if letters.phase==Letters.Phase.FIND:
+		if g.p.checkpoint and g.p.checkpoint.target!=letters.target:
+			letters.hint=3
+			letters.repeat(g)
+			g.draw_ui()
+			return
+		question={"target":letters.target,"skill":"symbol."+letters.target,"hint":letters.hint}
+	else:question=g.lesson.choose(g.p,int(Time.get_unix_time_from_system()))
 	if not question:
 		g.prompt="先自由开一会儿"
 		g.draw_ui()
 		return
+	letters.phase=Letters.Phase.REST
+	letters.remaining=10.
+	letters.passed.clear()
 	invite_return=true
 	saved_speed=g.world.speed
 	g.world.speed=0.
@@ -257,12 +262,6 @@ func request_quiz():
 		g.prompt="松开按键"
 		g.draw_ui()
 		g.voice.say("车自己开啦，松开按键")
-
-func decline():
-	invite=false
-	next_invite=elapsed+75
-	g.prompt=guide()
-	g.draw_ui()
 
 func tick(dt):
 	if g.mode=="robot":
@@ -281,20 +280,10 @@ func tick(dt):
 			g.draw_ui()
 		g.world.camera_step()
 	else:
-		elapsed+=dt
 		cooldown-=dt
 		drive.step(dt)
 		g.voice.rev(g.world.speed)
 		meter.text="L%d   %d km/h"%[drive.level,abs(g.world.speed)*3.6]
 		if g.world.coast:
 			road_info()
-			return
-		if elapsed>=next_invite and g.school.available("symbol") and not invite and not drive.in_air and abs(drive.steer)<.4 and g.clock.left>180:
-			var stats=g.lesson.usage(g.p,g.clock.date)
-			next_invite=elapsed+55
-			ratio=g.p.settings.get("ratio",0)
-			if ratio==0:ratio=g.p.get("ratio",10)
-			if stats.percent<ratio:
-				invite=true
-				g.prompt="想找字母吗"
-				g.draw_ui()
+		letters.tick(g,dt)

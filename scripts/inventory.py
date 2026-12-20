@@ -14,7 +14,7 @@ assets=[
 ("transform","vehicle.gd"),("audio","core/voice.gd"),("week","data/week1.json"),
 ("keyboard","keyboard.gd"),("panel","ui.gd")]
 assets.append(("driver_lines","data/voice.json"))
-assets.extend([("stage_map","rally.gd"),("coast","coast.gd"),("island","island.gd"),("letters","core/lesson.gd")])
+assets.extend([("stage_map","rally.gd"),("road_letters","road_letters.gd"),("coast","coast.gd"),("island","island.gd"),("letters","core/lesson.gd")])
 lines=json.loads((game/"data/voice.json").read_text())
 assert len(lines)==len(set(lines.values())), "Each cue must have one unique recording"
 assert all("找一找 "+key in lines for key in "ABCDEFGHIJKLMNOPQRSTUVWXYZ")

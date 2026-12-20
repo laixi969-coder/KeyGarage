@@ -51,12 +51,15 @@ func run():
 	key(KEY_SPACE,true)
 	for i in 158:await physics_frame
 	check(w.speed>=21 and trip.score>=1,"space boosts and a star can be collected")
-	button("找字母").pressed.emit()
-	check(g.mode=="ask" and g.keys.waiting,"voluntary roadside question waits for throttle release")
+	var lesson=g.garage.letters
+	check(g.mode=="free" and lesson.target=="A" and g.p.trials.is_empty(),"first letter appears automatically during the drive")
+	d=trip.distance
+	key(KEY_A,true)
+	key(KEY_A,false)
+	for i in 6:await physics_frame
+	check(g.mode=="free" and w.coast==trip and trip.distance>d and g.keys.down(KEY_SPACE) and g.p.trials.size()==1,"answer keeps the same road and never releases the throttle")
 	key(KEY_SPACE,false)
 	d=trip.distance
-	g.attempt(g.target)
-	check(g.mode=="free" and w.coast==trip and trip.distance==d,"answer resumes the same road")
 	g.pause_game()
 	for i in 4:await physics_frame
 	check(d==trip.distance,"pause freezes mileage")
@@ -86,7 +89,7 @@ func run():
 		frames+=1
 		biggest=maxf(biggest,prev.distance_to(w.driver.position))
 		prev=w.driver.position
-		smooth=smooth and w.speed>12 and g.mode=="free" and w.coast==trip and not g.garage.invite
+		smooth=smooth and w.speed>12 and g.mode=="free" and w.coast==trip
 		visited[trip.sector()]=true
 		if trip.distance>trip.length+38:break
 	print("COAST from_m=",start," to_m=",trip.distance," frames=",frames," largest_step_m=",biggest," stars=",trip.score)
@@ -114,7 +117,7 @@ func run():
 	check(w.zone=="garage" and not w.coast,"exit frees the route")
 	g.p.settings.no_class=true
 	button("环岛长途").pressed.emit()
-	check(w.coast!=null and not button("找字母"),"garage shortcut respects free-play-only mode")
+	check(w.coast!=null and not button("只开车"),"garage shortcut respects free-play-only mode")
 	g.clock.left=.06
 	for i in 10:await physics_frame
 	check(g.mode=="wash" and not w.coast,"family rest time still ends a long drive")
