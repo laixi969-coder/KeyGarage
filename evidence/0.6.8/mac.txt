@@ -1,0 +1,227 @@
+RUN road_letters
+PASS moving companion shows and voices A
+PASS moving companion shows and voices S
+PASS moving companion shows and voices D
+PASS moving companion shows and voices S
+PASS second pass repeats a letter after a different key
+PASS repeated finds keep moving with gas down
+PASS quiet driving hides signs and roof badges
+PASS other drivers in track
+PASS other drivers in city
+PASS road letters complete
+
+RUN coast
+PASS track restriction also closes the island
+PASS long drive from the map respects the family gear lock
+PASS three distinct companions without collision bodies
+COAST length_m=3059.82299804688
+PASS youngest driver cruises without holding a key
+PASS left input steers inside the guardrail
+PASS recenter does not restart the trip
+PASS space boosts and a star can be collected
+PASS first letter appears automatically during the drive
+PASS answer keeps the same road and never releases the throttle
+PASS pause freezes mileage
+COAST from_m=3023.82299804688 to_m=3097.87028802385 frames=184 largest_step_m=0.45023134350777 stars=2
+COAST traffic_gap_m=11.809289932251 largest_traffic_step_m=0.46896409988403
+PASS companions keep a safe gap and pass the lap seam smoothly
+PASS lap seam passes without a position jump
+PASS a full lap continues at speed and earns the badge once
+PASS manual gear brakes before reversing
+PASS reverse crosses the finish line
+PASS crosses the line forward again
+PASS reversing over the line cannot repeat the reward
+PASS exit frees the route
+PASS garage shortcut respects free-play-only mode
+PASS family rest time still ends a long drive
+PASS coast complete
+
+RUN rally
+PASS three interleaved finds per key ASDSDADASFJKJKFKFJLGHGHLHLGQWEWEQEQWRTYTYRYRTUIUIUIOPOPOPZXZXZXCVCVCVBNMNMBMBN
+PASS spaced finds A
+PASS spaced finds S
+PASS spaced finds D
+PASS spaced finds F
+PASS spaced finds J
+PASS spaced finds K
+PASS spaced finds L
+PASS spaced finds G
+PASS spaced finds H
+PASS spaced finds Q
+PASS spaced finds W
+PASS spaced finds E
+PASS spaced finds R
+PASS spaced finds T
+PASS spaced finds Y
+PASS spaced finds U
+PASS spaced finds I
+PASS spaced finds O
+PASS spaced finds P
+PASS spaced finds Z
+PASS spaced finds X
+PASS spaced finds C
+PASS spaced finds V
+PASS spaced finds B
+PASS spaced finds N
+PASS spaced finds M
+PASS eight stage rewards
+PASS review does not duplicate rewards or repeat the last key
+PASS skip and demo do not unlock a stage or crowd out new keys
+PASS retry without a match has no credit
+PASS a longer custom set splits into distinct pairs
+PASS restricted set overrides an old checkpoint
+PASS invalid find count is rejected
+PASS partial group persists without detailed trials
+PASS old skills survive without trial history
+PASS garage opens the stage map
+PASS legacy player gets K instead of another A or S
+PASS wrong key never advances the route
+PASS correct after help advances the stage
+PASS cleared stage reaches the collision and saves a badge
+PASS space moves to the new stage
+PASS saved progress resumes the pending new key
+PASS current stage button resumes exact target
+PASS unlocked stage can be revisited
+PASS free play retains no-class setting
+PASS custom pool never displays default stages
+PASS last stage celebration
+PASS final stage opens review without repeating M
+PASS rally complete
+
+RUN motorcycle
+PASS legacy profile starts with original car
+PASS garage selects two wheels without car parts
+PASS preview separate paint and high screen
+PASS cancel clears preview
+PASS motorcycle loadout saved and restored without charging coins
+PASS reject invalid bike option { "paint": 6 }
+PASS reject invalid bike option { "wings": 3 }
+PASS reject invalid bike option { "rim": -1 }
+PASS reject invalid bike option { "screen": 2.1 }
+PASS reject invalid bike option { "selected": "yes" }
+PASS reject invalid bike option []
+PASS undo restores only bike upgrades
+PASS car paint rims and body preserved
+PASS selected bike carries the rider onto the island
+PASS bike and letter companion travel together
+PASS answer while accelerating and banking left
+PASS boost stays attached to the leaning exhaust
+PASS bike straightens after releasing steering
+PASS bike rides in city
+PASS bike rides in track
+PASS bike rides in blocks
+PASS bike rides in stunt
+PASS bike completes the vertical loop
+PASS wall lesson keeps the selected rider
+PASS motorcycle can launch through the wall
+PASS bike arrives in base without car or pilot
+PASS front and rear swing to different shoulders
+PASS motorcycle gets its own robot helmet and armour
+PASS original wheels lights and optional wings mount on the robot
+PASS restores every fitted bike part after a full cycle
+PASS slow motion stops on the first joint
+PASS backward step returns to motorcycle
+PASS skipping to the end cannot double a reward
+PASS returns from robot to saved bike
+PASS resume assembly with the current motorcycle
+PASS five-key course finishes the bike robot
+PASS switching back restores original car robot
+PASS switching back again leaves no car body
+PASS fresh profile never inherits the last rider
+PASS motorcycle complete
+
+RUN palace
+PASS girls entrance creates an independent profile with family limits
+PASS paused castle ignores input
+PASS mistake does not place a piece
+PASS nine steps finish the castle with three interleaved letters ASDSDADAS
+PASS switching rooms cannot erase a first attempt
+PASS gown hair and tiara change on separate turns
+PASS blue gown and flower crown
+PASS blush lip colour and painted stars
+PASS serve selected cake
+PASS dining and building count as distinct practice settings
+PASS two bites finish the meal
+PASS lights out stops lessons
+PASS garage profile retains bike coins and learning
+PASS another letter cannot replace a needed correction
+PASS backspace and return complete one corrected line
+PASS next level introduces a real space
+PASS third line submitted with space
+PASS two saves only and castle resumes asleep
+PASS each item in the castle survives switching profiles
+PASS wake up to play again
+PASS direct actions without learning do not score
+PASS new visit advances the group with continuous typing disabled
+PASS return to same room without storing incomplete typing
+PASS no-class survives reopening
+PASS out-of-range room state rejected
+PASS castle respects time limit
+PASS palace complete
+
+RUN speech
+PASS bundled prompts decode and fit the playback window
+PASS A to Z are playable without a system voice
+PASS welcome reaches the audio mixer
+PASS repeat starts playback
+PASS mute stops a live recording
+PASS early input cannot score
+PASS replay waits for its own completion
+PASS pause cancels the question
+PASS resume plays a complete question
+PASS completed recording scores once
+PASS interrupted audio cannot score
+PASS missing recording and no system voice offer visual practice
+PASS missing recording uses system speech on Mac
+PASS parent can select a system speaker
+PASS parent can switch back to the driver
+PASS speech complete
+
+RUN rest
+PASS isolated guardian ready
+PASS second profile has its own allowance
+PASS spent garage stays at rest after profile switch
+PASS rest explains the daily allowance
+PASS parked motorcycle cannot drive or score
+PASS parked car can be selected
+PASS castle has no vehicle or shared allowance
+PASS return keeps vehicle, both styles, time and rewards
+PASS time request waits for parent verification
+PASS cancelling does not grant time
+PASS verified five minutes resume selected motorcycle with parent controls locked
+PASS car available after extension
+PASS motorcycle reaches island after extension
+PASS reopening keeps the extension and does not increase the daily limit
+PASS extra time ends even when all original reminders were already shown
+PASS reloaded expired extension cannot drive or overcharge the last frame
+PASS early rest has a separate explanation
+PASS castle rest has no driving options
+PASS wrong PIN cannot grant extra time
+PASS rest survives rejected time request
+PASS new day releases rest without starting play
+PASS rest complete
+
+RUN clean
+PASS first visit opens parent setup under isolated temporary home
+PASS second normal instance refused before loading profiles
+PASS normal restart reads original progress and no new password prompt
+PASS full restart retains a separate castle, tower count and sleep
+
+RUN previous
+PASS wait for matching release
+PASS first release one trial
+PASS focus release does not score
+PASS release exercise completed
+PASS separate pinyin and English cursors
+PASS resume mid syllable
+PASS independent Han cursor
+PASS five learning steps drive complete 3D transformation
+PASS review weak key after two different actions
+PASS rolling seven local dates exclude eighth
+PASS rest setting skips learning
+PASS valid full archive parses
+PASS preview has no write
+PASS import once with new id, preserve source
+PASS reject invalid appearance even with matching digest
+PASS lock invalidates pending import
+PASS read real 0.5.2 synthetic archive

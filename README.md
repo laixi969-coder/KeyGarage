@@ -1,8 +1,10 @@
-# 小小车库 KeyGarage · Mac 0.6.7
+# 小小车库 KeyGarage · Mac 0.6.8
 
 [0.6.2 修复和实测](docs/REVIEW-0.6.2.md) · [赛道长档对照](evidence/0.6.2/drive.txt) · [小车手童声与试听](docs/VOICE.md)
 
 首页选「男孩 · 小小车库」或「女孩 · 星光城堡」。车库继续原档。城堡第一次进入时单独建档，沿用当前家长设置，之后各自保存进度。左右键可直接选择，空格继续上次玩的档案。
+
+当天时间用完后，车库会显示原因和已玩时长。可以在休息页选好下次用的[汽车](evidence/0.6.8/parkcar.png)或[摩托车](evidence/0.6.8/parkbike.png)。想继续玩时，请家长点「家长加时」，在本机输入口令，点「确认加 5 分钟」。只延长当前档案今天的时间。
 
 ![两个世界](evidence/0.6.7/choose.png)
 
@@ -18,14 +20,14 @@
 
 ![骑摩托找字母](evidence/0.6.6/ride.png)
 
-[闯关地图](evidence/0.6.6/map.png) · [枫叶山谷](evidence/0.6.4/coast1.png) · [跨海大桥](evidence/0.6.4/coast3.png) · [回归记录](evidence/0.6.7/tests.txt)
+[闯关地图](evidence/0.6.6/map.png) · [枫叶山谷](evidence/0.6.4/coast1.png) · [跨海大桥](evidence/0.6.4/coast3.png) · [回归记录](evidence/0.6.8/tests.txt)
 
 ![原创彗星车库实拍](evidence/home.png)
 
 在 Mac 桌面双击「小小车库」。家长首次设好本机口令并记下离线恢复码，孩子点图进入，空格继续最近的档案。下方录屏和新旧画面对照来自 0.6.1。
 
 - [家庭使用手册](docs/家庭使用手册.html) · [孩子第一次玩](docs/儿童第一次玩.html)
-- 应用（本机构建产物） · ZIP（本机构建产物） · [SHA256](evidence/0.6.7/SHA256SUMS)
+- 应用（本机构建产物） · ZIP（本机构建产物） · [SHA256](evidence/0.6.8/SHA256SUMS)
 - [0.6.1 历史审查](docs/REVIEW-0.6.1.md) · [测试报告](TEST_REPORT.md) · [逐条验收](QA.csv) · [已知问题](BUGS.md)
 - [维护](docs/开发维护.md) · [需求追踪](REQUIREMENTS_MATRIX.md) · [素材许可](ASSET_LICENSES.md) · [后续路线](ROADMAP.md)
 

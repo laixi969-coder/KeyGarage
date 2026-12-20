@@ -62,3 +62,7 @@ W1–W3 保留为下一平台任务，具体见 docs/09_PLATFORMS.md。后续课
 ## 2026-12-20 · 0.6.7 双车变形和星光城堡
 
 首页可进原车库或独立城堡。两个档案各有学习与日常进度。摩托车变形可逆，保留轮毂、风挡和飞翼。城堡支持搭建、换装、彩妆、用餐和就寝，两边都有连打练习。主要改动见 game/welcome.gd、palace.gd、palace_stage.gd、typing.gd、motorcycle.gd 与 art_src。执行 bash scripts/build_mac.sh、bash scripts/previous.sh、脚本驱动的 Mac 包测试和 bash scripts/clean_start.sh。修正恢复档案昵称、换房保留首次错误和室内模型穿插后，18 组回归与隔离双启动通过，见 evidence/0.6.7。未实测儿童独立输入或跨日记忆，后续优先观察无提示下的迁移与主动纠错。
+
+## 2026-12-20 · 0.6.8 休息时选车与家长加时
+
+原休息页没有时长解释或选车入口。welcome.gd 现在区分当日用完与提前休息，garage.gd 允许预选并保存车型，parent.gd 验证口令后可仅为当前档案加五分钟，main.gd 在休息页跨日后自动回首页。bash scripts/build_mac.sh、bash scripts/previous.sh、导出包界面与隔离启动检查通过。19 组回归见 evidence/0.6.8。跨日由测试档案模拟，未做整夜待机测试。

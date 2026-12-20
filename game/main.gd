@@ -386,6 +386,9 @@ func draw_ui():
 	if mode=="home":
 		welcome.panel(self)
 		return
+	if mode=="review":
+		welcome.rest(self)
+		return
 	if mode=="castle":
 		palace.panel(self)
 		return
@@ -421,7 +424,7 @@ func draw_ui():
 			ui.button("收藏",1090,352,156,func():school.page=0;show_mode("album","看看收藏"),UI.WHITE,26,68,"收藏")
 			ui.button("去玩",1090,182,156,garage.regions,UI.SUN,26,68,"选个地方玩")
 			ui.button("改装",1090,267,156,garage.style,UI.WHITE,26,68,"改装" if world.car.biking else "改装跑车")
-			ui.button("开汽车" if world.car.biking else "骑摩托",1090,437,156,garage.swap_vehicle,UI.SKY,26,68)
+			ui.button("开汽车" if world.car.biking else "骑摩托",1090,437,156,garage.select_vehicle.bind(not world.car.biking),UI.SKY,26,68)
 			ui.button("装轮胎",555,692,155,func():show_mode("mouse","把轮胎拖到圆圈里"),UI.SKY,23,68,"装轮胎")
 			for i in 3:
 				ui.button(["A   亮灯","S   转轮","D   风挡" if world.car.biking else "D   尾翼"][i],34+i*167,692,154,free_key.bind([KEY_A,KEY_S,KEY_D][i]),UI.WHITE,23,68,["亮灯","转轮","风挡" if world.car.biking else "尾翼"][i])
@@ -439,14 +442,6 @@ func draw_ui():
 				for i in 14:ui.panel(246+(i*271)%790,265+(i*71)%289,39+i*3,39+i*3,"80efff8b",45,"c2fbff")
 			elif step==2:
 				for i in 5:ui.panel(485+i*63,587,54,37,UI.SKY,7)
-		"review":
-			ui.panel(265,167,750,452,"0e2341ed",36,"67bfe6",9)
-			ui.text("今天的旅程",300,211,680,74,44,UI.SUN)
-			var done=p.trials.filter(func(t):return t.get("day")==clock.date and t.result in ["independent","assisted"])
-			ui.text("找到了 "+done.back().target+" 键" if done else ("城堡要休息啦" if p.theme=="castle" else "车子已经停好啦"),320,324,640,65,34)
-			ui.button("家长",366,487,247,guardian.enter,UI.WHITE)
-			ui.button("下次见",650,487,258,quit,UI.SUN)
-			ui.button("回首页",528,564,224,home,UI.WHITE,22,58)
 		"mouse":
 			ui.button("回车库",34,685,163,open_garage,UI.WHITE)
 			ui.panel(852,462,136,136,"0c213ca8",68,"fff8a1")
@@ -616,7 +611,12 @@ func _physics_process(dt):
 			step=current
 			show_mode("wash",["回到车库","洗洗车","充满电","保存好啦"][step])
 		return
-	if mode in ["home","review","error"]:return
+	if mode=="review":
+		if Engine.get_physics_frames()%60==0 and clock.date!=Time.get_date_string_from_system():
+			activate()
+			home()
+		return
+	if mode in ["home","error"]:return
 	tick(dt)
 	if mode=="castle":palace.tick(self,dt)
 	elif mode=="typing":typing.tick(self,dt)
@@ -684,6 +684,7 @@ func help():
 func tick(dt):
 	if clock.date!=Time.get_date_string_from_system():activate()
 	var today=p.usage[clock.date]
+	dt=minf(dt,clock.left)
 	today.time+=dt
 	if mode in ["ask","course","han","computer","typing"] or (mode=="castle" and palace.question):today.learn+=dt
 	auto_save+=dt
@@ -717,8 +718,9 @@ func end_day():
 	mode="wash"
 
 func review():
-	save()
+	if not save():return
 	world.driver.position=Vector3.ZERO
+	if p.theme=="comet":world.style(p)
 	show_mode("review","休息一下吧")
 	voice.chime()
 

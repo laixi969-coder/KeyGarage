@@ -83,16 +83,21 @@ func change(delta):
 	g.schedule_save()
 	g.show_mode("free",guide())
 
-func swap_vehicle():
-	if g.mode!="garage":return
+func select_vehicle(bike):
+	if g.p.theme!="comet" or g.mode not in ["garage","review"]:return
+	if g.p.get("bike",{}).get("selected",false)==bike:return
 	if not g.p.has("bike"):g.p.bike={}
-	g.p.bike.selected=not g.p.bike.get("selected",false)
+	g.p.bike.selected=bike
 	g.world.car.lift=false
 	g.world.car.spin=0.
 	prior={}
 	g.voice.fx()
-	g.save()
-	g.open_garage()
+	if not g.save():return
+	if g.mode=="review":
+		# Only update the parked model. Keep the rest screen and clock intact.
+		g.world.style(g.p)
+		g.draw_ui()
+	else:g.open_garage()
 
 func outfit():
 	return {"paint":g.p.paint,"wardrobe":g.p.wardrobe.duplicate(),"bike":g.p.get("bike",{}).duplicate()}

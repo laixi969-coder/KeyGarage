@@ -17,7 +17,7 @@ assert (evidence/'tests.txt').read_bytes()==(folder/'tests.txt').read_bytes()
 for filename in ('tests.txt','mac.txt'):
     transcript=(evidence/filename).read_text()
     assert transcript and not re.search('ERROR:|instances leaked|^FAIL',transcript,re.M)
-    for label in ('PASS rally complete','PASS coast complete','PASS road letters complete','PASS motorcycle complete','PASS palace complete','PASS speech complete'):
+    for label in ('PASS rally complete','PASS coast complete','PASS road letters complete','PASS motorcycle complete','PASS palace complete','PASS rest complete','PASS speech complete'):
         assert label in transcript,label
 print("ZIP digest matches",digest)
 assets=json.loads((root/'game/data/content.json').read_text())['assets']

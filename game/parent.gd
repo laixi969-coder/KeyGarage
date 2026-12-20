@@ -15,7 +15,8 @@ func setup(host):
 	ui=game.ui
 	if game.qa:guard.file=game.db.root+"guardian.json"
 
-func enter():
+func enter(extend=false):
+	if extend and (game.mode!="review" or game.clock.left>0 or not guard.exists()):return
 	if game.p and not game.bad_key and not game.save():return
 	calibration=""
 	game.voice.stop()
@@ -23,7 +24,7 @@ func enter():
 	game.mode="parent"
 	idle=0
 	unlocked=false
-	login()
+	login(extend)
 
 func shell(title):
 	ui.clear()
@@ -32,26 +33,34 @@ func shell(title):
 	ui.text(title,117,80,715,56,32,ui.WHITE,0)
 	ui.button("返回首页",991,78,165,exit_page,ui.WHITE,21,59)
 
-func login():
-	shell("家长空间")
+func login(extend=false):
+	shell("家长加时   /   "+("星光城堡" if game.p.get("theme")=="castle" else "小小车库") if extend else "家长空间")
 	var create=not guard.exists()
 	ui.text("首次设置家长口令" if create else "输入家长口令",300,185,680,70,31)
 	var entry=ui.field("4 到 32 个字符",415,292,450,true)
 	entry.max_length=32
 	var confirm=ui.field("再输一次",415,373,450,true)
 	confirm.visible=create
+	if extend:ui.text("仅本次加 5 分钟，验证后继续玩。每日时长保持不变。",176,367,928,56,22,ui.SKY)
 	var error=ui.text("",225,437,830,54,22,ui.SUN)
 	var go=func():
+		if game.mode!="parent" or not entry.is_inside_tree():return
 		if create and entry.text!=confirm.text:
 			error.text="两次口令不同"
 			return
 		if guard.create(entry.text) if create else guard.verify(entry.text):
+			if extend:
+				if game.clock.date==Time.get_date_string_from_system():
+					game.clock.grant_five(game.p)
+				else:game.activate()
+				if game.save():game.open_garage()
+				return
 			unlocked=true
 			page(4 if game.bad_key else 0)
 		else:
 			error.text="请检查口令，稍后再试"
 			entry.clear()
-	ui.button("设置并进入" if create else "进入",415,507,450,go,ui.SUN)
+	ui.button("设置并进入" if create else ("确认加 5 分钟" if extend else "进入"),415,507,450,go,ui.SUN)
 	entry.text_submitted.connect(func(_a):
 		if create:confirm.grab_focus()
 		else:go.call())
