@@ -13,7 +13,8 @@ func run():
 		quit(1)
 		return
 	var guard=g.guardian.guard
-	if not guard.exists():
+	var fresh=not guard.exists()
+	if fresh:
 		g.open_garage()
 		if g.mode!="parent" or not guard.create(g.db.id().substr(0,10)):
 			quit(1)
@@ -35,5 +36,24 @@ func run():
 			quit(1)
 			return
 		print("PASS normal restart reads original progress and no new password prompt")
-	await process_frame
+	g.home()
+	g.welcome.enter(g,"castle")
+	if g.mode!="castle" or g.p.theme!="castle" or g.p.coins!=0 or g.db.ids().size()!=2:
+		quit(1)
+		return
+	if fresh:
+		g.p.palace.built=4
+		g.p.palace.room="bed"
+		g.p.palace.sleep=3
+	elif g.p.palace.built!=4 or not g.palace.sleeping():
+		quit(1)
+		return
+	else:print("PASS full restart retains a separate castle, tower count and sleep")
+	g.home()
+	g.welcome.enter(g,"comet")
+	if g.mode!="garage" or g.p.coins!=7 or g.p.has("palace"):
+		quit(1)
+		return
+	g.voice.stop()
+	await create_timer(.2).timeout
 	g.quit()

@@ -90,8 +90,6 @@ func choose(i):
 		9:start("release","FJ")
 		10:
 			g.world.enter("base")
-			g.world.car.reset_parts()
-			g.world.orbit=2.85
 			start("assembly","ASDFJ")
 		11:
 			var due=g.lesson.review_keys(g.p,int(Time.get_unix_time_from_system()))
@@ -179,7 +177,6 @@ func resume_course():
 	if not available(c.kind):return
 	if c.kind=="assembly":
 		g.world.enter("base")
-		g.world.car.reset_parts()
 		g.world.car.destination=g.world.car.STOPS[int(c.pos)]
 		g.world.car.pose(g.world.car.destination)
 	if c.kind=="week":

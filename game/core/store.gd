@@ -207,7 +207,16 @@ func whole(n,lo=0,hi=100000000000):
 	return number(n,lo,hi) and floor(n)==n
 
 func validated(p):
-	if not p or p.theme!="comet" or p.nickname.length()>10:return {}
+	if not p or p.theme not in ["comet","castle"] or p.nickname.length()>10:return {}
+	var palace=p.get("palace",{})
+	if not palace is Dictionary:return {}
+	for k in ["dress","hair","crown","sticker","cheek","lips","roof","food"]:
+		if not whole(palace.get(k,0),0,2):return {}
+	if not whole(palace.get("built",0),0,9) or not whole(palace.get("sleep",0),0,3) or not whole(palace.get("meal",0),0,3):return {}
+	if palace.get("room","build") not in ["build","dress","make","eat","bed"]:return {}
+	for k in ["typed","clean_typing","edits"]:
+		if not whole(p.get(k,0)):return {}
+	if p.get("clean_typing",0)>p.get("typed",0):return {}
 	var s=p.settings
 	for k in p:
 		if k in ["index","week","coins"] or k.ends_with("_index"):

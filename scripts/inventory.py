@@ -5,6 +5,7 @@ root=Path(__file__).resolve().parent.parent
 game=root/"game"
 version=re.search(r'config/version="([^"]+)"',(game/"project.godot").read_text())[1]
 assets=[
+("castle","assets/comet/palace.glb"),("castle_scene","palace_stage.gd"),("home_car","assets/comet/cars.png"),("home_castle","assets/comet/castle.png"),
 ("car_comet","assets/comet/comet.glb"),("motorcycle","assets/comet/moto.glb"),("rider","motorcycle.gd"),("wheels","assets/comet/wheel.glb"),
 ("garage","assets/comet/hangar.glb"),("rally","assets/comet/rally.glb"),
 ("launch","assets/comet/launch.glb"),("arm","assets/comet/service.glb"),

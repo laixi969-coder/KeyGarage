@@ -3,6 +3,26 @@
   "version": 1,
   "assets": [
     {
+      "id": "castle",
+      "source": "assets/comet/palace.glb",
+      "sha256": "d47a60073847d64c03374b9e5d754fc22fba15b6e7eeed6c4a725e171684ca0b"
+    },
+    {
+      "id": "castle_scene",
+      "source": "palace_stage.gd",
+      "sha256": "2ee988957b8f52cb76abb2004f4269a58ded3cdb6b480babd71e5d1a37339a38"
+    },
+    {
+      "id": "home_car",
+      "source": "assets/comet/cars.png",
+      "sha256": "5ef02138c86aa01096e723ed30a2b5572d5df3c4c5606a464450b29abf0d44c1"
+    },
+    {
+      "id": "home_castle",
+      "source": "assets/comet/castle.png",
+      "sha256": "1025d7bc105ca02ac77d2fa95886b5122b6f3aff2984b453fd67cc403815b023"
+    },
+    {
       "id": "car_comet",
       "source": "assets/comet/comet.glb",
       "sha256": "339561b0c71636ef412c79009b691d7d2dda2a921887a5a327f0591436c4f3e5"
@@ -10,12 +30,12 @@
     {
       "id": "motorcycle",
       "source": "assets/comet/moto.glb",
-      "sha256": "67ce3d11492c738b83df37881972e4b9776bbc5db66c74f906d0b45d50496dc9"
+      "sha256": "180eed90a7debcb9179d54696d413b0d61151a051f3c1b5cfaaf771e67a2b2ea"
     },
     {
       "id": "rider",
       "source": "motorcycle.gd",
-      "sha256": "d241801f79e674c837f909f8da6bb17f24735c8b4d76486cb2e92a4b8b29ed4e"
+      "sha256": "33e80844f917232ce987cefa5c8e596270bc5557b657b8c3ad86cafa4abc818c"
     },
     {
       "id": "wheels",
@@ -60,7 +80,7 @@
     {
       "id": "cards",
       "source": "school.gd",
-      "sha256": "0f9ef6af9300faa81c543ea98f7071d9be2c1bcb01650f82cf09ca4dc2b9a8fc"
+      "sha256": "95edf126cd10eda59a0deec1dd2408253735b9f8f46c8df068d6dcf419af57d2"
     },
     {
       "id": "robot",
@@ -80,7 +100,7 @@
     {
       "id": "block_set",
       "source": "world.gd",
-      "sha256": "949161e94e1266933323d539b653fbdcb4b6e8f53cbe544b659e598ee00b2a60"
+      "sha256": "fb083e2da6cbe2394e0a7e5001450ee1e07dde284f9b7ec6f9b357095d1a792f"
     },
     {
       "id": "circuit",
@@ -95,7 +115,7 @@
     {
       "id": "transform",
       "source": "vehicle.gd",
-      "sha256": "fa78dc03b0b0251051db3057f9cb1364f5cd788262e5d0e36e73afa0c41e41cb"
+      "sha256": "274293232548229feebb6ea2c2c45c465c366462f4b80d14f45b81cf50574055"
     },
     {
       "id": "audio",
@@ -115,12 +135,12 @@
     {
       "id": "panel",
       "source": "ui.gd",
-      "sha256": "e9b76e0517cce37e1a20354fdc9002a2ff18998aab7fa0fafedc191f3f12ea8a"
+      "sha256": "634dfdd7d4f006ae0e5e344417ad897def207e095428f333179e2b35c5cc5055"
     },
     {
       "id": "driver_lines",
       "source": "data/voice.json",
-      "sha256": "5fe864ec53f4b6a6382e553d97091ddf0e62c95e4a3c4b7848cd8fc7e9fa9d85"
+      "sha256": "031aa8e441c10ee48b6845ec7d21b5540cec56ea8d75f172626315e166c8da61"
     },
     {
       "id": "stage_map",
@@ -130,7 +150,7 @@
     {
       "id": "road_letters",
       "source": "road_letters.gd",
-      "sha256": "435ef1701b25aabd912e0f5411ce06c72a23853797794f9ebc451a6696a67f6a"
+      "sha256": "168ad1b44befc3c4bff89550dc8b81dbfab1bf4d64429a40ee1a55a2f88ddaef"
     },
     {
       "id": "traffic",
@@ -731,6 +751,131 @@
       "id": "driver_one",
       "source": "assets/driver/one.mp3",
       "sha256": "8d03a60b6e0e8a6dce30f6c5b59017b123ab46547220965040909eb893df9010"
+    },
+    {
+      "id": "driver_palace_00",
+      "source": "assets/driver/palace_00.mp3",
+      "sha256": "61456df54c0e6131ccf305aa44dbf32fa06481d57097842f72afb00654262703"
+    },
+    {
+      "id": "driver_palace_01",
+      "source": "assets/driver/palace_01.mp3",
+      "sha256": "37f70598ad99f57b763c9ce9e98fb169a428ce9ea6c1438931ad06bf4f4d9ca1"
+    },
+    {
+      "id": "driver_palace_02",
+      "source": "assets/driver/palace_02.mp3",
+      "sha256": "5d44846e7dfe970f0b07980c9ecf7aafedb11096e76b77ea62d331182814eec4"
+    },
+    {
+      "id": "driver_palace_03",
+      "source": "assets/driver/palace_03.mp3",
+      "sha256": "745c8fa98c31d35413c15be846df2e4311aa4e07ae1b257b47ddd138f3966800"
+    },
+    {
+      "id": "driver_palace_04",
+      "source": "assets/driver/palace_04.mp3",
+      "sha256": "8c3bfe73957bd9419a3ca3b767055d66da0c18f791e0e390008b548a4054659a"
+    },
+    {
+      "id": "driver_palace_05",
+      "source": "assets/driver/palace_05.mp3",
+      "sha256": "b9b9c8b18e935e5e1bf81c3ce211551d0f05329ed0db4c323dcc2a05c39ec39b"
+    },
+    {
+      "id": "driver_palace_06",
+      "source": "assets/driver/palace_06.mp3",
+      "sha256": "c27011223d4800d0df2d3db2d74fd9214c95f7fba17852780069dcb7375a7e5b"
+    },
+    {
+      "id": "driver_palace_07",
+      "source": "assets/driver/palace_07.mp3",
+      "sha256": "3352819622e4a8f619f40e08959180e8e5c17624b052949bc2e835758a6ce2af"
+    },
+    {
+      "id": "driver_palace_08",
+      "source": "assets/driver/palace_08.mp3",
+      "sha256": "5b6347c61556e3d4b377c249afc48a82b49d89c892a9471a05005f070ab286a2"
+    },
+    {
+      "id": "driver_palace_09",
+      "source": "assets/driver/palace_09.mp3",
+      "sha256": "a99858c1010325e927b5641edc2750883209785b345cb8ecded7860017104b45"
+    },
+    {
+      "id": "driver_palace_10",
+      "source": "assets/driver/palace_10.mp3",
+      "sha256": "a89a3a18893059c48ff337416bd2b1b5caacdff27f3d07f25e7c5a8ca25af4b2"
+    },
+    {
+      "id": "driver_palace_11",
+      "source": "assets/driver/palace_11.mp3",
+      "sha256": "25cad8f7a5f651b1a2a9b89f11c689ff1be198b7539c091b63e02c43fe0b0177"
+    },
+    {
+      "id": "driver_palace_12",
+      "source": "assets/driver/palace_12.mp3",
+      "sha256": "6a26418edae78a9a85c19c74fad6dd5d15d853d103921a578122a2efb091428b"
+    },
+    {
+      "id": "driver_palace_13",
+      "source": "assets/driver/palace_13.mp3",
+      "sha256": "6410b4129ee462043056f1f9aefb2386f8dbb619f918f63c6f10ab3bbad5aff4"
+    },
+    {
+      "id": "driver_palace_14",
+      "source": "assets/driver/palace_14.mp3",
+      "sha256": "574528f06814bb3a0f9c4316cdd50a2d771f563042a40d209e0340c18f04096a"
+    },
+    {
+      "id": "driver_palace_15",
+      "source": "assets/driver/palace_15.mp3",
+      "sha256": "ed59e8354ff4b89e2ba59c8966d1488d510db12a0a9214e2a3df929e87728b73"
+    },
+    {
+      "id": "driver_palace_16",
+      "source": "assets/driver/palace_16.mp3",
+      "sha256": "4fb75804d41f9546e96891ba8ca8d53c766b5e001cca6ba2e90eb1a0950977d7"
+    },
+    {
+      "id": "driver_palace_17",
+      "source": "assets/driver/palace_17.mp3",
+      "sha256": "e084d51565ca7f39dd1a1ab12002ad6d771f80b223c4ef387f4d1cca3a070d9c"
+    },
+    {
+      "id": "driver_palace_18",
+      "source": "assets/driver/palace_18.mp3",
+      "sha256": "f9b2818eea9a1fc7fe74f1219fdd8a1138c25dff30844f0364657579a96cbd0a"
+    },
+    {
+      "id": "driver_palace_19",
+      "source": "assets/driver/palace_19.mp3",
+      "sha256": "d2d9dace324036d0bd7f1042d8ad4dcbffecea22937353c7c75056aa2b4f685b"
+    },
+    {
+      "id": "driver_palace_20",
+      "source": "assets/driver/palace_20.mp3",
+      "sha256": "1df4456e195f788713ba2a0a64de4571ce83d8085efb3a8d997f5e634c3ac55e"
+    },
+    {
+      "id": "driver_palace_21",
+      "source": "assets/driver/palace_21.mp3",
+      "sha256": "588cc4d0d6781223751bd8c9b9284914c8a67bdd035fe9c5ddb78a2b47b4b935"
+    },
+    {
+      "id": "driver_palace_22",
+      "source": "assets/driver/palace_22.mp3",
+      "sha256": "eec8ab294d580d1c5ed29aed7c977eb137364260735a300e8b0998a2596f6492"
+    },
+    {
+      "id": "driver_palace_23",
+      "source": "assets/driver/palace_23.mp3",
+      "sha256": "a8a6ad4bac1c4514f3f9f875742d62ea7ca54f36458fe14e19dcf5aedbacb78e"
+    },
+    {
+      "id": "driver_palace_24",
+      "source": "assets/driver/palace_24.mp3",
+      "sha256": "67d023dc1811ff8fde5e5aa4ee6e6a72ffa7418ca04966aef9823d6e1f72ee51"
     },
     {
       "id": "driver_pick",

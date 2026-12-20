@@ -240,13 +240,4 @@ func panel(g):
 			u.text(k,x,216,44,32,20,ink)
 			for dot in Lesson.REPEATS:
 				u.panel(x+7+11*dot,247,8,6,ink if dot<count else ("5c7797" if ink==UI.WHITE else "00000036"),3)
-	if assist:
-		var rows=["QWERTYUIOP","ASDFGHJKL","ZXCVBNM"]
-		for j in rows.size():
-			var row=rows[j]
-			for i in row.length():
-				var x=51+j*12+i*26
-				var y=263+j*26
-				var lit=row[i]==target
-				u.panel(x,y,24,24,UI.SUN if lit else "2a4563",6)
-				u.text(row[i],x,y-1,24,24,16,UI.INK if lit else UI.WHITE)
+	if assist:u.letter_keys(target,51,263)

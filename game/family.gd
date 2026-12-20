@@ -24,15 +24,11 @@ func feedback(msg):
 
 func permissions():
 	var s=g.p.settings
-	if not s.has("off"):s.off=[]
-	for i in range(1,6):
-		var z=g.garage.ZONES[i]
-		var off=z in s.off
-		u.button(g.garage.NAMES[i]+(" · 休息" if off else " · 开"),116+(i-1)%3*348,247+int((i-1)/3)*79,326,func():
-			if off:s.off.erase(z)
-			else:s.off.append(z)
-			parent.write(),u.NAVY if off else u.SKY,21,59)
-	u.button("驾驶  "+("自由选档" if not s.get("lock",0) else "固定 L%d"%s.lock),812,326,326,parent.cycle.bind("lock",[0,1,2,3,4,5]),u.WHITE,21,59)
+	if g.p.theme=="castle":
+		u.text("星光城堡   ·   "+g.p.nickname,115,233,1022,63,28,u.SKY,0)
+		u.text("课程设置里的「字母车牌」控制找键任务。关闭练习室后仍可自由玩。",115,309,1022,68,22,u.WHITE,0)
+	else:
+		driving_permissions(s)
 	u.text("家长奖励",116,409,256,50,24,u.WHITE,0)
 	var field=u.field("例如，一起拼一辆车",116,473,577)
 	field.text=g.p.get("gift","")
@@ -51,6 +47,17 @@ func permissions():
 	u.button("练习室  "+("休息" if s.get("no_class",false) else "开放"),536,578,264,parent.toggle.bind("no_class",false),u.WHITE,21,61)
 	u.button("音效  "+("关" if s.get("quiet",false) else "开"),825,578,311,parent.toggle.bind("quiet",false),u.WHITE,21,61)
 
+func driving_permissions(s):
+	if not s.has("off"):s.off=[]
+	for i in range(1,6):
+		var z=g.garage.ZONES[i]
+		var off=z in s.off
+		u.button(g.garage.NAMES[i]+(" · 休息" if off else " · 开"),116+(i-1)%3*348,247+int((i-1)/3)*79,326,func():
+			if off:s.off.erase(z)
+			else:s.off.append(z)
+			parent.write(),u.NAVY if off else u.SKY,21,59)
+	u.button("驾驶  "+("自由选档" if not s.get("lock",0) else "固定 L%d"%s.lock),812,326,326,parent.cycle.bind("lock",[0,1,2,3,4,5]),u.WHITE,21,59)
+
 func certificate():
 	var p=g.p
 	var r=g.lesson.summary(p.trials)
@@ -60,7 +67,7 @@ func certificate():
 	f.store_string("""<!doctype html><meta charset="utf-8"><title>小小车库成长卡</title>
 <style>body{font:24px 'PingFang SC',sans-serif;text-align:center;color:#103257;padding:60px;border:12px double #e99821;margin:4vw}
 h1{font-size:54px}b{color:#c8611b}p{line-height:2}small{letter-spacing:4px}</style>
-<small>KEYGARAGE   /   K7</small><h1>车手成长纪念卡</h1><h2>%s</h2>
+<small>KEYGARAGE   /   K7</small><h1>成长纪念卡</h1><h2>%s</h2>
 <p>近三十天，独立找对 <b>%d</b> 次，借助提示完成 <b>%d</b> 次。<br>累计获得 <b>%d</b> 枚旅程印记。</p>
 <p>家长签名　_______________</p><small>%s</small>"""%[p.nickname.xml_escape(),r.independent,r.assisted,p.awards.size(),g.clock.date])
 	f.close()
@@ -68,6 +75,11 @@ h1{font-size:54px}b{color:#c8611b}p{line-height:2}small{letter-spacing:4px}</sty
 	feedback("已生成 certificate.html，可在浏览器按 ⌘P 打印")
 
 func plans():
+	if g.p.theme=="castle":
+		u.text("城堡练习随日常活动自动出现",136,271,1006,65,31,u.SKY)
+		u.text("在游戏设置里填入想练的字母，搭城堡、换装、吃饭时都会遇到。",119,373,1042,56,24)
+		u.button("去设置自选字母",442,511,396,parent.page.bind(0),u.SUN,23,62)
+		return
 	var f=u.field("明天在撞击场复习 B 和 D，不考试",117,253,749)
 	f.max_length=55
 	u.button("预览",885,253,249,func():
@@ -102,6 +114,7 @@ func profiles():
 		var key=ids[i]
 		var data=g.db.load_profile(key)
 		var name=data.get("nickname","恢复原档" if key==g.bad_key else "待恢复")
+		if data and data.theme=="castle":name="城堡 · "+name
 		u.button(name,114+i%3*350,251+int(i/3)*76,329,func():
 			if data:select(data)
 			else:confirm("restore",key),u.SKY if g.p.get("id")==key else u.WHITE,21,60)
@@ -162,6 +175,10 @@ func accept_import():
 	select(data)
 
 func select(data):
+	activate_profile(data)
+	parent.page(4)
+
+func activate_profile(data):
 	g.bad_key=""
 	preview={}
 	row=0
@@ -173,9 +190,12 @@ func select(data):
 	g.garage.prior={}
 	g.garage.invite_return=false
 	g.lesson=g.lesson.get_script().new()
+	g.keys.clear()
+	g.reminder=""
+	g.voice.stop()
+	g.palace=g.palace.get_script().new()
 	g.activate()
 	g.save()
-	parent.page(4)
 
 func confirm(action,key):
 	parent.shell("确认操作")

@@ -1,3 +1,12 @@
+# 0.6.7 双车变形与星光城堡
+
+[18 组回归](evidence/0.6.7/tests.txt) · [Mac 导出包和旧档验证](evidence/0.6.7/mac.txt) · [双入口](evidence/0.6.7/choose.png) · [校验值](evidence/0.6.7/SHA256SUMS)
+
+- 用隔离档案和合成输入实跑。先在[基地](evidence/0.6.7/parked.png)选择摩托车，检查[展开](evidence/0.6.7/unfold.png)、[机器人](evidence/0.6.7/spark.png)、还原所有部件、慢放、跳步、口令中断恢复和切换[汽车机器人](evidence/0.6.7/comet.png)。
+- 首次创建城堡档案继承家长限制，游戏币和练习独立。验证错误输入、暂停、九步[搭建](evidence/0.6.7/built.png)、[粉裙](evidence/0.6.7/rose.png)、[紫裙](evidence/0.6.7/dress.png)、[蓝裙](evidence/0.6.7/blue.png)、[彩妆](evidence/0.6.7/make.png)、[用餐](evidence/0.6.7/spoon.png)、[盖被](evidence/0.6.7/blanket.png)、[睡觉](evidence/0.6.7/dream.png)、起床、自由玩、家长关课与每日休息。
+- 修正了新菜单改变旧档按钮名称造成的恢复测试失败。恢复时可选择原昵称，损坏档案不被改写。换房时保留首次错误，不会把错误后的成功算成独立答对。练习地点按具体房间记录。完整退出重开后保留车库金币和城堡的搭建、睡眠状态。旧格式测试使用 0.5.2 实际序列化代码生成的合成档案。
+- 连打检测错误后必须[退格](evidence/0.6.7/correct.png)，按顺序输入[空格](evidence/0.6.7/space.png)并回车提交。未提交的输入不计数。未测儿童真人学习效果、物理手指、异机签名及公证。
+
 # 0.6.6 摩托车与伙伴车
 
 [17 组回归](evidence/0.6.6/tests.txt) · [Mac 包实测](evidence/0.6.6/mac.txt) · [改装](evidence/0.6.6/style.png) · [压弯](evidence/0.6.6/lean.png) · [短赛道](evidence/0.6.6/track.png) · [城市](evidence/0.6.6/city.png)

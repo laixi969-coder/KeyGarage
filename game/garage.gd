@@ -48,8 +48,6 @@ func select(z,long_route=false):
 	g.world.style(g.p)
 	g.world.enter(z,long_route and z=="track")
 	if z=="base":
-		g.world.car.reset_parts()
-		g.world.orbit=2.85
 		g.show_mode("robot","按空格变身")
 	else:
 		drive.start(g.world,g.keys,int(g.p.settings.get("lock",0)) if g.p.settings.get("lock",0)>0 else int(g.p.get("level",1)))

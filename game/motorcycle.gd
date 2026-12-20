@@ -10,13 +10,19 @@ var rear
 var screen
 var rider
 var screen_height=1.
+var parts={}
+var rest={}
 
 func _init():
 	add_child(model)
-	front=model.find_child("FrontTyre",true,false)
-	rear=model.find_child("RearTyre",true,false)
-	screen=model.find_child("Windshield",true,false)
-	rider=model.find_child("Pilot",true,false)
+	for part in model.find_children("*","MeshInstance3D",true,false):
+		parts[str(part.name)]=part
+		rest[str(part.name)]=part.transform
+	front=parts.FrontTyre
+	rear=parts.RearTyre
+	screen=parts.Windshield
+	rider=parts.Pilot
+	parts.SparkHead.hide()
 	paint.metallic=.38
 	paint.roughness=.21
 	paint.clearcoat_enabled=true
@@ -27,8 +33,10 @@ func style(spec,color):
 	paint.albedo_color=color
 	rims.albedo_color=Color(RIMS[int(spec.get("rim",0))])
 	screen_height=[.58,1.,1.46][int(spec.get("screen",1))]
-	screen.scale.y=screen_height
-	model.find_child("Winglets",true,false).visible=spec.get("wings",false)
+	rest.Windshield=Transform3D(Basis.from_scale(Vector3(1,screen_height,1)),rest.Windshield.origin)
+	screen.transform=rest.Windshield
+	parts.WingL.visible=spec.get("wings",false)
+	parts.WingR.visible=parts.WingL.visible
 
 func animate(dt,speed,turn,spin,lift):
 	# Bank the sprung body around the tyre contact line. The ground shadow stays flat.
@@ -38,3 +46,49 @@ func animate(dt,speed,turn,spin,lift):
 	rear.rotate_x(-roll)
 	front.basis=Basis(Vector3.UP,turn*lerpf(.23,.055,smoothstep(0.,16.,absf(speed))))*rear.basis
 	screen.scale.y=move_toward(screen.scale.y,screen_height+(.45 if lift else 0.),dt*1.7)
+
+# All targets are relative to a joint on the shared skeleton. Recompute from the
+# parked pose so reversing, seeking and restoring a lesson yield the same parts.
+func park():
+	for name in rest:parts[name].transform=rest[name]
+	parts.SparkHead.hide()
+
+func fold(name,mount,weight,lift):
+	var home=rest[name].translated(Vector3.UP*lift)
+	parts[name].transform=home.interpolate_with(mount,weight)
+
+func unfold(joints,h,tuck,arms,rise):
+	var chest=Vector3(0,h+.86,-.61)
+	var shell=Transform3D(Basis(Vector3.RIGHT,-.28*rise),chest).scaled_local(Vector3(1.79,1.4,1.1))
+	fold("Mask",shell,arms,h)
+	fold("Windshield",shell.translated_local(Vector3(0,.08,-.11)).scaled_local(Vector3(1.,.61*screen_height,1.)),arms,h)
+	fold("Chassis",Transform3D(Basis(Vector3.RIGHT,-.48),Vector3(0,h+.29,-.178)).scaled_local(Vector3(1.36,1.14,1.)),rise,h)
+	fold("Tail",Transform3D(Basis(Vector3.RIGHT,-1.39),Vector3(0,h+.04,.534)),tuck,h)
+	fold("Bars",Transform3D(Basis(Vector3.RIGHT,-.52),Vector3(0,h+1.04,.47)),tuck,h)
+	parts.SparkHead.visible=true
+	parts.SparkHead.transform=joints.Head.transform
+	for i in 2:
+		var side=2*i-1
+		var suffix="L" if i==0 else "R"
+		var tyre=front if i==0 else rear
+		var swing="Fork" if i==0 else "Swing"
+		var pivot=joints["Arm"+suffix].position
+		var mount=pivot+Vector3(side*.09,.065,-.585)
+		# The front wheel swings left, the rear wheel travels around the right
+		# side. The original fork and swingarm pivot with their own wheel.
+		var sweep=smoothstep(.04,.96,arms)
+		var arc=sin(PI*sweep)
+		var pos=rest[swing].origin.lerp(mount,sweep)
+		pos+=Vector3(side*arc*(.54 if i==0 else 1.04),h*(1.-sweep)+arc*.22,-.24*arc)
+		var hub=Basis(Vector3.UP,side*1.19*sweep)
+		tyre.transform=Transform3D(hub*Basis(Vector3.RIGHT,-PI*sweep),pos)
+		parts[swing].transform=Transform3D(hub*Basis(Vector3.RIGHT,(-1.58 if i==0 else -.22)*sweep),pos)
+		var elbow=joints["Elbow"+suffix].transform
+		var guard=elbow.translated_local(Vector3(side*.084,-.416,-.535))
+		guard.basis=Basis(Vector3.UP,side*1.27)*Basis(Vector3.RIGHT,-.33)
+		fold("Cowl"+suffix,guard,arms,h)
+		var pack=Vector3(side*.65,h+.86,.65)
+		var fins=Basis(Vector3.BACK,-side*.67)*Basis(Vector3.RIGHT,-1.26)
+		fold("Wing"+suffix,Transform3D(fins,pack),arms,h)
+		var pipe=Transform3D(Basis(Vector3.BACK,-side*.266)*Basis(Vector3.RIGHT,-1.06),pack+Vector3(side*.3,.263,.052))
+		fold("Pipe"+suffix,pipe,tuck,h)

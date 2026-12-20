@@ -123,3 +123,14 @@ func buddy(x,y,color=SKY):
 			for i in [x-6,x+69]:panel(i,y+20,16,29,"a7fc76",7,"152539")
 			panel(x+62,y+41,7,21,WHITE,4)
 			panel(x+47,y+54,19,8,WHITE,4)
+
+func letter_keys(key,left,top):
+	var rows=["QWERTYUIOP","ASDFGHJKL","ZXCVBNM"]
+	for j in rows.size():
+		var row=rows[j]
+		for i in row.length():
+			var x=left+j*12+i*26
+			var y=top+j*26
+			var lit=row[i]==key
+			panel(x,y,24,24,SUN if lit else "2a4563",6)
+			text(row[i],x,y-1,24,24,16,INK if lit else WHITE)

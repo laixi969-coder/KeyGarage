@@ -3,6 +3,9 @@ extends Node
 const Rewards=preload("res://core/rewards.gd")
 const World=preload("res://world.gd")
 const UI=preload("res://ui.gd")
+var welcome=preload("res://welcome.gd").new()
+var palace=preload("res://palace.gd").new()
+var typing=preload("res://typing.gd").new()
 var rally=preload("res://rally.gd").new()
 var school=preload("res://school.gd").new()
 var garage=preload("res://garage.gd").new()
@@ -59,7 +62,7 @@ func _ready():
 	add_child(layer)
 	layer.add_child(ui)
 	ui.speak=func(t): 
-		if mode in ["ask","course","parent","wash","review"]:return true
+		if mode in ["ask","course","parent","wash","review","castle","typing"]:return true
 		if voice.speaking():return false
 		voice.say(t)
 		return true
@@ -92,7 +95,7 @@ func _ready():
 	garage.setup(self)
 	school.setup(self)
 	activate()
-	show_mode("home","按一下空格，打开车库")
+	show_mode("home","今天去哪儿玩")
 	if "--qa" in OS.get_cmdline_user_args():tour()
 	if qa_restart:
 		if "--resume" in OS.get_cmdline_user_args():
@@ -209,6 +212,8 @@ func activate():
 	if not qa:
 		var active=FileAccess.open("user://active",FileAccess.WRITE)
 		if active:active.store_string(p.id)
+	var last=FileAccess.open(db.root+"last-"+p.theme,FileAccess.WRITE)
+	if last:last.store_string(p.id)
 	voice.soft=p.settings.get("low",false)
 	voice.quiet=p.settings.get("quiet",false)
 	clock.start(p)
@@ -217,9 +222,17 @@ func activate():
 	world.low=p.settings.get("low",false)
 	world.style(p)
 
-func home_drive():
-	open_garage()
-	if mode=="garage":garage.regions()
+func home():
+	if not save():return
+	voice.stop()
+	keys.clear()
+	reminder=""
+	note=""
+	welcome.message=""
+	palace=palace.get_script().new()
+	typing=typing.get_script().new()
+	if world.zone!="garage":world.enter("garage")
+	show_mode("home","今天去哪儿玩")
 
 func open_garage():
 	if mode=="home" and not qa and not guardian.guard.exists():
@@ -231,6 +244,9 @@ func open_garage():
 		return
 	voice.stop()
 	if mode=="home":voice.chime()
+	if p.theme=="castle":
+		palace.open(self)
+		return
 	world.enter("garage")
 	garage.invite_return=false
 	world.style(p)
@@ -362,27 +378,19 @@ func draw_ui():
 		ui.panel(407,147,466,533,UI.NAVY,36,"617d9b",12)
 		ui.text("休息一下",442,179,396,60,38)
 		ui.button("继续玩",466,264,348,resume,UI.SUN)
-		ui.button("回车库",466,355,348,func():resume(); open_garage(),UI.WHITE)
+		ui.button("回城堡" if p.theme=="castle" else "回车库",466,355,348,func():resume(); open_garage(),UI.WHITE)
 		ui.button("全屏",466,446,165,fullscreen,UI.WHITE)
 		ui.button("家长",649,446,165,func():resume(); guardian.enter(),UI.WHITE)
 		ui.button("保存退出",466,537,348,quit,UI.SKY)
 		return
 	if mode=="home":
-		ui.panel(36,32,285,83,"0a203dec",28,"ffffff44",6)
-		ui.buddy(43,39)
-		ui.text("小小车库",132,34,171,49,35)
-		ui.text("K E Y G A R A G E",133,79,167,24,15,UI.SKY)
-		ui.button("家长",1019,38,113,guardian.enter,UI.NAVY,22,68,"家长空间")
-		ui.button("退出",1146,38,100,quit,UI.NAVY,23,68,"退出")
-		var returning=p.awards.size()>0 or p.checkpoint or p.get("course",{})
-		ui.button("家长首次设置" if not qa and not guardian.guard.exists() else ("▶    继续玩" if returning else "▶    进入车库"),459,651,362,open_garage,UI.SUN,37,87,"进入车库")
-		if returning and rally.available(self) and (qa or guardian.guard.exists()):
-			ui.button("字母闯关",209,669,217,rally.open.bind(self),UI.SKY,25,68)
-		if returning:ui.button("自由开车",854,669,217,home_drive,UI.WHITE,25,68,"自由开车")
-		ui.text("空 格 键",485,750,310,30,18)
-		if not guardian.guard.exists():
-			ui.panel(863,116,375,47,"0b213beb",18)
-			ui.text("首次使用请家长先设口令",863,116,375,47,20)
+		welcome.panel(self)
+		return
+	if mode=="castle":
+		palace.panel(self)
+		return
+	if mode=="typing":
+		typing.panel(self)
 		return
 	titlebar()
 	garage.dashboard()
@@ -405,6 +413,8 @@ func draw_ui():
 		"computer":school.computer()
 		"album":school.album()
 		"garage":
+			ui.button("回首页",1090,523,156,home,UI.WHITE,24,68)
+			if typing.allowed(self):ui.button("连打练习",31,408,180,typing.open.bind(self),UI.WHITE,24,68)
 			if rally.available(self):ui.button("字母闯关",31,150,180,rally.open.bind(self),UI.SUN,24,68)
 			if clock.left>180 and not p.settings.get("no_class",false):ui.button("练习室",31,235,180,school.open,UI.SKY,24,68,"练习室")
 			if school.available("plan") and school.Plan.current(p) and clock.left>180:ui.button("小任务",31,320,180,school.do_plan,UI.SUN,24,68,"小任务")
@@ -433,9 +443,10 @@ func draw_ui():
 			ui.panel(265,167,750,452,"0e2341ed",36,"67bfe6",9)
 			ui.text("今天的旅程",300,211,680,74,44,UI.SUN)
 			var done=p.trials.filter(func(t):return t.get("day")==clock.date and t.result in ["independent","assisted"])
-			ui.text("找到了 "+done.back().target+" 键" if done else "车子已经停好啦",320,324,640,65,34)
+			ui.text("找到了 "+done.back().target+" 键" if done else ("城堡要休息啦" if p.theme=="castle" else "车子已经停好啦"),320,324,640,65,34)
 			ui.button("家长",366,487,247,guardian.enter,UI.WHITE)
 			ui.button("下次见",650,487,258,quit,UI.SUN)
+			ui.button("回首页",528,564,224,home,UI.WHITE,22,58)
 		"mouse":
 			ui.button("回车库",34,685,163,open_garage,UI.WHITE)
 			ui.panel(852,462,136,136,"0c213ca8",68,"fff8a1")
@@ -472,6 +483,8 @@ func resume():
 	world.process_mode=Node.PROCESS_MODE_INHERIT
 	keys.clear()
 	draw_ui()
+	if mode=="castle" and palace.question:palace.pending_voice=true
+	if mode=="typing":typing.repeat(self)
 	if mode=="course" and school.kind=="sound":school.listen()
 	if mode=="free" and garage.letters.phase==garage.Letters.Phase.FIND:garage.letters.repeat(self)
 
@@ -529,7 +542,7 @@ func _input(e):
 			else:pause_game()
 			return
 		if paused:return
-		var k=keys.press(e)
+		var k=keys.press(e,mode=="typing")
 		if not e.pressed and mode=="course":
 			school.release_key(e.physical_keycode if e.physical_keycode else e.keycode)
 			return
@@ -539,7 +552,12 @@ func _input(e):
 			voice.say(prompt)
 		if not k:return
 		match mode:
-			"home":open_garage()
+			"home":
+				if k==KEY_LEFT:welcome.enter(self,"comet")
+				elif k==KEY_RIGHT:welcome.enter(self,"castle")
+				elif k==KEY_SPACE:open_garage()
+			"castle":palace.key(self,k)
+			"typing":typing.key(self,k)
 			"garage":free_key(k)
 			"rally":
 				if k==KEY_SPACE:rally.start(self)
@@ -600,7 +618,9 @@ func _physics_process(dt):
 		return
 	if mode in ["home","review","error"]:return
 	tick(dt)
-	if mode in ["robot","free"]:garage.tick(dt)
+	if mode=="castle":palace.tick(self,dt)
+	elif mode=="typing":typing.tick(self,dt)
+	elif mode in ["robot","free"]:garage.tick(dt)
 	elif mode=="drive":
 		world.drive(dt)
 		voice.rev(world.speed)
@@ -665,7 +685,7 @@ func tick(dt):
 	if clock.date!=Time.get_date_string_from_system():activate()
 	var today=p.usage[clock.date]
 	today.time+=dt
-	if mode in ["ask","course","han","computer"]:today.learn+=dt
+	if mode in ["ask","course","han","computer","typing"] or (mode=="castle" and palace.question):today.learn+=dt
 	auto_save+=dt
 	if auto_save>=2:
 		auto_save=0
@@ -688,6 +708,9 @@ func end_day():
 	keys.clear()
 	reminder=""
 	save()
+	if p.theme=="castle":
+		review()
+		return
 	world.enter("garage")
 	ritual=0.
 	step=-1

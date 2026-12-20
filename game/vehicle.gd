@@ -64,23 +64,22 @@ func _init():
 func swap(root,source,mat):
 	for mesh in root.find_children("*","MeshInstance3D",true,false):
 		for i in mesh.mesh.get_surface_count():
-			if mesh.mesh.surface_get_material(i).resource_name==source:
+			var material=mesh.mesh.surface_get_material(i)
+			if material and material.resource_name==source:
 				mesh.set_surface_override_material(i,mat)
 
 var kit
 var wide=1.
 var bike
-var selected=false
 var biking=false
 
 func active_paint():
 	return bike.paint if biking else paint
 
 func enter_zone(zone):
-	biking=selected and zone!="base"
 	if bike:
 		bike.visible=biking
-		bike.rider.visible=zone!="garage"
+		bike.rider.visible=zone not in ["garage","base"]
 		bike.rotation=Vector3.ZERO
 	body.visible=not biking
 	for wheel in wheels:wheel.visible=not biking
@@ -103,8 +102,9 @@ func style(p):
 	wide=parts.Spoiler.scale.x
 	if rally and p.paint==0:paint.albedo_color=Color("0badcf")
 	var spec=p.get("bike",{})
-	selected=spec.get("selected",false)
-	if selected:
+	if fraction>0 and biking!=spec.get("selected",false):pose(0.)
+	biking=spec.get("selected",false)
+	if biking:
 		if not bike:
 			bike=preload("res://motorcycle.gd").new()
 			add_child(bike)
@@ -112,6 +112,7 @@ func style(p):
 			swap(bike,"MotoRim",bike.rims)
 			swap(bike,"Glint",headlights)
 			swap(bike,"Ruby",rear)
+			swap(bike,"Eyes",eyes)
 		bike.style(spec,Color(COLORS[int(spec.get("paint",1))]))
 
 func exhaust(i):
@@ -150,7 +151,7 @@ var slow=false
 var fixed_pose={}
 
 func reset_parts():
-	if mech:pose(0.)
+	if fraction>0:pose(0.)
 	doors=false
 	lift=false
 	spin=0.
@@ -158,6 +159,10 @@ func reset_parts():
 	for n in ["DoorL","DoorR"]:parts[n].rotation=Vector3.ZERO
 	for i in 4:wheels[i].rotation=Vector3(0,PI if i%2==0 else 0,0)
 	if not mech:rig()
+	swap(mech,"Paint",active_paint())
+	joints.Head.visible=not biking
+	for i in axles.size():axles[i].visible=false
+	if biking:bike.park()
 	for node in parts.values()+wheels:fixed_pose[node]=node.transform
 
 const STOPS=[0.,.15,.375,.65,.9,1.]
@@ -165,7 +170,6 @@ const STOPS=[0.,.15,.375,.65,.9,1.]
 func rig():
 	mech=preload("res://assets/comet/mecha.glb").instantiate()
 	add_child(mech)
-	swap(mech,"Paint",paint)
 	eyes.albedo_color=Color("14384c")
 	eyes.emission=Color("23edff")
 	eyes.emission_energy_multiplier=3.
@@ -193,13 +197,17 @@ func pose(t):
 	fraction=clampf(t,0,1)
 	for item in fixed_pose:item.transform=fixed_pose[item]
 	parts.Spoiler.scale.x=wide
-	if kit:kit.visible=body.scale.y>1. and t<=0
+	if kit:kit.visible=not biking and body.scale.y>1. and t<=0
 	mech.visible=t>0
 	eyes.emission_enabled=t>.88
 	eyes.emission_energy_multiplier=3*smoothstep(.88,.985,t)
 	lamp(car_lights if t<=0 else t>.93)
-	shadow.scale.z=1.-.49*smoothstep(.12,.79,t)
-	if t<=0:return
+	var stance=smoothstep(.12,.79,t)
+	var parked=Vector3(.52,1.,.73) if biking else Vector3.ONE
+	shadow.scale=parked.lerp(Vector3(1.,1.,.51),stance)
+	if t<=0:
+		if biking:bike.park()
+		return
 	var lift_up=smoothstep(0.,.19,t)
 	var tuck=smoothstep(.11,.419,t)
 	var arms=smoothstep(.294,.66,t)
@@ -207,18 +215,19 @@ func pose(t):
 	var look=smoothstep(.782,.972,t)
 	var lock=sin(smoothstep(.86,1.,t)*PI)
 	var h=.59*lift_up+.48*tuck+1.32*rise-.088*lock
-	for n in parts:parts[n].position.y+=h
-	parts.Nose.position.z+=.73*arms
-	parts.Nose.position.y+=.35*rise
-	parts.Nose.scale.z=1.-.53*arms
-	parts.Cabin.position.z+=.59*arms
-	parts.Cabin.rotation.x=rise*1.12
-	parts.Cabin.scale*=1.-.23*rise
-	parts.Tail.rotation.x=-1.32*rise
-	parts.Tail.position.z-=.33*rise
-	parts.Spoiler.position.z-=1.11*rise
-	parts.Spoiler.position.y+=.65*rise
-	parts.Spoiler.scale.x+=.45*arms
+	if not biking:
+		for n in parts:parts[n].position.y+=h
+		parts.Nose.position.z+=.73*arms
+		parts.Nose.position.y+=.35*rise
+		parts.Nose.scale.z=1.-.53*arms
+		parts.Cabin.position.z+=.59*arms
+		parts.Cabin.rotation.x=rise*1.12
+		parts.Cabin.scale*=1.-.23*rise
+		parts.Tail.rotation.x=-1.32*rise
+		parts.Tail.position.z-=.33*rise
+		parts.Spoiler.position.z-=1.11*rise
+		parts.Spoiler.position.y+=.65*rise
+		parts.Spoiler.scale.x+=.45*arms
 	var hip_h=.37+.367*lift_up+.44*tuck+.923*rise-.088*lock
 	var unfold=.26+.41*lift_up+.33*tuck
 	joints.Frame.position.y=hip_h+.13-.166*sin(PI*tuck)
@@ -229,11 +238,12 @@ func pose(t):
 	for j in 2:
 		var n=["L","R"][j]
 		var side=j*2-1
-		var door=parts["Door"+n]
-		door.rotation.x=arms*.95
-		door.rotation.z=side*(1.02*tuck+.51*sin(tuck*PI))
-		door.position.x+=side*(.32*arms+.28*sin(tuck*PI))
-		door.position.z+=1.4*arms
+		if not biking:
+			var door=parts["Door"+n]
+			door.rotation.x=arms*.95
+			door.rotation.z=side*(1.02*tuck+.51*sin(tuck*PI))
+			door.position.x+=side*(.32*arms+.28*sin(tuck*PI))
+			door.position.z+=1.4*arms
 		var thigh=joints["Leg"+n]
 		var shin=joints["Shin"+n]
 		var foot=joints["Foot"+n]
@@ -261,6 +271,7 @@ func pose(t):
 		palm.position=lower.transform*Vector3(side*.028,-.84,-.068)
 		palm.rotation=lower.rotation+Vector3(0,side*.72*(1.-rise),0)
 		palm.scale=Vector3.ONE*extend
+		if biking:continue
 		# Wheels stay bolted to their telescopic axle throughout the sweep.
 		for i in [j,j+2]:
 			var w=wheels[i]
@@ -271,9 +282,21 @@ func pose(t):
 			w.position.y+=lift_up*(1.-tuck)*.45
 			w.position.x+=side*.358*sin((arms if i<2 else tuck)*PI)
 			var anchor=base.lerp(pivot,clampf(tuck+lift_up,0,1))
-			var axle=axles[i]
-			var axis=w.position-anchor
-			axle.position=(w.position+anchor)*.5
-			axle.visible=axis.length()>.15
-			if axle.visible:
-				axle.basis=Basis(Quaternion(Vector3.UP,axis.normalized())).scaled_local(Vector3(1,axis.length()*.5,1))
+			link(axles[i],anchor,w.position)
+	if biking:
+		# Fold the narrow frame inside the engine before the two legs separate.
+		var open=smoothstep(0.,.16,t)
+		if open<1.:
+			for joint in joints.values():
+				joint.position=Vector3(0,.83,0).lerp(joint.position,open)
+				joint.scale*=maxf(.001,open)
+		bike.unfold(joints,h,tuck,arms,rise)
+		link(axles[0],joints.ArmL.position,bike.front.position)
+		link(axles[1],joints.ArmR.position,bike.rear.position)
+
+func link(axle,anchor,hub):
+	var axis=hub-anchor
+	axle.position=(hub+anchor)*.5
+	axle.visible=axis.length()>.15
+	if axle.visible:
+		axle.basis=Basis(Quaternion(Vector3.UP,axis.normalized())).scaled_local(Vector3(1,axis.length()*.5,1))

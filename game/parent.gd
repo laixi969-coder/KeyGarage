@@ -11,6 +11,7 @@ var days=1
 
 func setup(host):
 	game=host
+	family.g=host
 	ui=game.ui
 	if game.qa:guard.file=game.db.root+"guardian.json"
 
@@ -101,10 +102,8 @@ func exit_page():
 	if game.bad_key:
 		game.recovery()
 		return
-	game.save()
-	if game.world.zone!="garage":game.world.enter("garage")
 	game.activate()
-	game.show_mode("home","按一下空格，打开车库")
+	game.home()
 
 func page(which):
 	if not unlocked:return
@@ -224,11 +223,12 @@ func report():
 		ui.text(k+" "+str(lv),x,y,69,65,20)
 	var keys=game.lesson.review_keys(p,int(Time.get_unix_time_from_system()))
 	ui.text("建议复习    "+("、".join(keys) if keys else "暂无到期字母"),115,557,682,48,22,ui.SUN,0)
-	if keys:
+	if keys and p.theme=="comet":
 		ui.button("预览复习任务",825,558,306,func():
 			family.preview=family.Plan.parse("今天在车库复习"+"、".join(keys),p)
 			page(3),ui.SKY,21,51)
 	ui.text("时段内练习 %.1f 分钟，占 %.0f%%。掌握等级按累计记录计算。手指图仅作示范。"%[stats.practice/60,stats.percent],115,621,1054,45,20,ui.SKY,0)
+	ui.text("连打累计    送出 %d 行    一次打对 %d 行    使用退格 %d 次"%[p.get("typed",0),p.get("clean_typing",0),p.get("edits",0)],115,658,1054,36,19,ui.WHITE,0)
 
 var calibration=""
 func calibrate():
@@ -260,6 +260,12 @@ func courses():
 			settings.guide=i
 			game.save()
 			courses(),ui.SUN if int(settings.get("guide",0))==i else ui.WHITE,21,55)
+	var typing_off="typing" in settings.hidden
+	ui.button("连打练习  ·  "+("关" if typing_off else "开"),118,614,246,func():
+		if typing_off:settings.hidden.erase("typing")
+		else:settings.hidden.append("typing")
+		game.save()
+		courses(),ui.NAVY if typing_off else ui.SKY,21,60)
 	ui.button("返回区域与奖励",389,614,496,page.bind(2),ui.WHITE,21,60)
 	if game.info:ui.text(game.info,156,679,966,44,20,ui.SUN)
 

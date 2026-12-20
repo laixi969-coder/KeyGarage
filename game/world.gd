@@ -56,9 +56,9 @@ func _ready():
 	cam.environment=env
 	add_child(sun)
 	sun.rotation_degrees=Vector3(-48,34,0)
+	sun.shadow_enabled=not low
 	sun.light_color=Color("ffe4c2")
 	sun.light_energy=1.57
-	sun.shadow_enabled=true
 	sun.light_angular_distance=1.25
 	sun.directional_shadow_max_distance=65
 	var rim=DirectionalLight3D.new()
@@ -156,7 +156,7 @@ func enter(which,long_route=false):
 	road=null
 	coast=null
 	traffic=null
-	if car.mech:car.pose(0)
+	if car.fraction>0:car.pose(0)
 	car.destination=0
 	fit_vehicle(which)
 	car.rotation=Vector3.ZERO
@@ -195,6 +195,11 @@ func enter(which,long_route=false):
 	spawn_points.clear()
 	zone=which
 	rigs.clear()
+	if zone=="castle":return
+	driver.show()
+	cam.projection=Camera3D.PROJECTION_PERSPECTIVE
+	sun.rotation_degrees=Vector3(-48,34,0)
+	sun.shadow_enabled=not low
 	var palette={
 		"garage":["317adc","95dbff","fff1db"],
 		"base":["343079","775baf","ffdad0"],
@@ -209,6 +214,7 @@ func enter(which,long_route=false):
 	sun.light_color=Color(palette[2])
 	sun.light_energy=.49 if zone=="base" else 1.39
 	var env=cam.environment
+	env.ambient_light_color=Color.WHITE
 	env.ambient_light_energy=.86 if zone in ["garage","base"] else .68
 	env.fog_enabled=zone not in ["base","garage"] and not low
 	env.fog_light_color=Color(palette[1])
@@ -255,7 +261,8 @@ func enter(which,long_route=false):
 			l.light_energy=2.45 if zone=="base" else 1.12
 			scenery.add_child(l)
 		make(scenery,Vector3(0,-.9,0),Vector3(200,.25,200),"227fae")
-		orbit=2.42
+		if zone=="base":car.reset_parts()
+		orbit=2.85 if zone=="base" else 2.42
 		zoom=7.95
 	elif zone=="blocks":
 		arena()
@@ -370,18 +377,26 @@ func camera_step(dt=0.):
 	var center=driver.position
 	if zone in ["garage","base"]:
 		var t=car.fraction
+		var angle=orbit
+		if zone=="base" and car.biking:
+			angle-=.65*(1.-smoothstep(.16,.88,t))
 		for i in rigs.size():
 			rigs[i].rotation.y=(1 if i==0 else -1)*(2.04-.45*sin(t*PI))
 			# Retract into the service pit as the line of sight approaches the arm.
 			var mount=Vector2(rigs[i].position.x,rigs[i].position.z).normalized()
-			var retract=smoothstep(.64,.89,mount.dot(Vector2(sin(orbit),cos(orbit))))
+			var retract=smoothstep(.64,.89,mount.dot(Vector2(sin(angle),cos(angle))))
 			rigs[i].position.y=(-.04 if zone=="base" else -.225)+.71*sin(t*PI)-4.1*retract
 		var framing=lerpf(zoom,maxf(zoom,6.95),t)
 		# Inner edge of the projecting clamps is at 7.68 m. Leave room for the near plane.
 		var dist=minf(framing,7.22) if zone=="base" else framing
-		cam.position=Vector3(sin(orbit)*dist,dist*.348+t*.74,cos(orbit)*dist)
-		cam.look_at(Vector3(0,.85 if car.biking else .54+t*1.65,0))
-		cam.fov=rad_to_deg(2*atan(tan(deg_to_rad(12.6 if car.biking else 16.+7*t))*framing/dist))
+		cam.position=Vector3(sin(angle)*dist,dist*.348+t*.74,cos(angle)*dist)
+		var height=.54+t*1.65
+		var half_fov=16.+7*t
+		if car.biking:
+			height=.85+1.41*smoothstep(.0,.94,t)+.24*sin(PI*smoothstep(0.,.45,t))
+			half_fov=12.6+10.4*smoothstep(.0,.83,t)
+		cam.look_at(Vector3(0,height,0))
+		cam.fov=rad_to_deg(2*atan(tan(deg_to_rad(half_fov))*framing/dist))
 	else:
 		var side=road.loop_view if road else 0.
 		var wanted=driver.rotation.y
