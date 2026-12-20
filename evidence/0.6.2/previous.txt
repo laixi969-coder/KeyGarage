@@ -1,0 +1,17 @@
+PASS wait for matching release
+PASS first release one trial
+PASS focus release does not score
+PASS release exercise completed
+PASS separate pinyin and English cursors
+PASS resume mid syllable
+PASS independent Han cursor
+PASS five learning steps drive complete 3D transformation
+PASS review weak key after two different actions
+PASS rolling seven local dates exclude eighth
+PASS rest setting skips learning
+PASS valid full archive parses
+PASS preview has no write
+PASS import once with new id, preserve source
+PASS reject invalid appearance even with matching digest
+PASS lock invalidates pending import
+PASS read real 0.5.2 synthetic archive

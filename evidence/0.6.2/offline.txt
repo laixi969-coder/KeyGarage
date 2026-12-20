@@ -1,0 +1,6 @@
+App start 4.5.1-stable (official) arch arm64 language 180
+First screenshot ms 1205
+Native lock true
+M1 true coins 5 pos (0.0, -0.03406, -18.6125)
+FULLSCREEN true
+WINDOWED true

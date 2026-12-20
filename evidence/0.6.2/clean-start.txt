@@ -1,0 +1,3 @@
+PASS first visit opens parent setup under isolated temporary home
+PASS second normal instance refused before loading profiles
+PASS normal restart reads original progress and no new password prompt

@@ -1,0 +1,13 @@
+PASS damaged active driver reaches recovery
+PASS test-only parent created
+PASS authenticated choice keeps bad original
+PASS entered wash after parent ended play
+PASS pause is active during wash
+PASS early rest blocks pause shortcut
+PASS silent mode offers visual learning
+PASS early guess ignored until utterance ends
+PASS replay completes on Mandarin voice
+PASS audible question can count
+PASS interrupted audio has no score
+PASS retry after blocked close
+MAC CHECK COMPLETE

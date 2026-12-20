@@ -1,3 +1,7 @@
+# 0.6.2 回归
+
+[十项修复和赛道实测](docs/REVIEW-0.6.2.md) · [12 组回归日志](evidence/0.6.2/tests.txt) · [Mac 图形测试](evidence/0.6.2/mac.txt)。以下保留 0.6.1 历史记录。
+
 # 小小车库 Mac 0.6.1 测试报告
 
 本机 Apple M6、32 GiB、macOS 27.2.1，Godot 4.5.1 stable，Metal Mobile，按 1440 × 900 读回。家庭目标机 M4 16 GB 另验。本轮从本地标签 mac-0.5.2 开始。历史实测可通过 git show mac-0.5.2:TEST_REPORT.md 查阅。全部新档、输入与断电恢复场景均使用隔离测试数据，未读取家庭成绩。

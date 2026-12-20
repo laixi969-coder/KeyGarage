@@ -43,3 +43,7 @@ M5 进行中。M4 截图驱动修复了场景选择按钮参数错误。新增 t
 执行 bash scripts/build_mac.sh、bash scripts/clean_start.sh、bash scripts/smoke.sh、bash scripts/install_local.sh。构建测试 11 组、122 行 PASS 和独立口令布尔检查。临时 HOME 普通启动、阻止第二实例、重启持久化通过。ZIP 解压后的签名和应用逐文件比对通过。实际导出程序运行 tests/orbit.gd，默认外观 576 组，遮挡嫌疑由 21 组降至 0。录屏二次抽帧复核了还原与侧视。余项按 NEXT_ACTION.md 和 BUGS.md 推进。
 
 0.6.1 同机桌面复测 120.01 秒，7197 帧，最长间隔 41.48 ms。验证命令 python3 scripts/verify_delivery.py dist/mac/20261219-185430，详见 evidence/delivery.txt。
+
+## 0.6.2 源码状态
+
+十项修复已经过 12 组回归，普通 Mac 模式验证 12 个步骤。详见 docs/REVIEW-0.6.2.md 和 evidence/0.6.2。安装与分发暂停，保留此前安装版本。

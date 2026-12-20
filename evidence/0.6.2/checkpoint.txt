@@ -1,0 +1,2 @@
+New snapshot on disk: paint 3, 5 coins, 1 trial, pending checkpoint.
+Resume preserved true

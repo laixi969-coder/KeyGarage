@@ -1,3 +1,7 @@
+## 0.6.2
+
+保护车手存档，支持保存失败重试和坏档切换。提前休息立即生效。优化自动存档，修正跳过、重复出题和听音评分。详见[复核报告](docs/REVIEW-0.6.2.md)。
+
 
 
 2026-12-19 M0 · dist/mac/20261219-165355/KeyGarage.app · game 工程、store、art_src、scripts。bash scripts/build_mac.sh 4 个档案断言通过，codesign 通过。独立 --check 两次加载 1→0 保存切换，Metal M6，见 evidence/M0.png。尚未家庭测试。下一步 M1 撞墙
