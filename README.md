@@ -6,7 +6,7 @@
 
 - [家庭使用手册](docs/家庭使用手册.html) · [孩子第一次玩](docs/儿童第一次玩.html)
 - 应用（本机构建产物） · ZIP（本机构建产物） · [SHA256](evidence/SHA256SUMS)
-- [测试报告](TEST_REPORT.md) · [逐条验收](QA.csv) · [已知问题](BUGS.md)
+- [工程与逻辑审查 · 十项优先问题](docs/REVIEW-0.6.1.md) · [测试报告](TEST_REPORT.md) · [逐条验收](QA.csv) · [已知问题](BUGS.md)
 - [维护](docs/开发维护.md) · [需求追踪](REQUIREMENTS_MATRIX.md) · [素材许可](ASSET_LICENSES.md) · [后续路线](ROADMAP.md)
 
 [新旧画面对照和分步观察](docs/实机画面对照.html)

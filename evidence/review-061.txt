@@ -1,0 +1,76 @@
+KeyGarage 0.6.1 · 工程审查实测摘录
+Apple M6 · Godot 4.5.1 · 仅合成档案。输出按主题筛选，去掉本机路径和随机测试 ID。
+
+【原工程与公开快照重建】
+原工程   run guard rules play motion handling growth parent_flow family navigation extended   PASS 行数 122
+公开快照   run guard rules play motion handling growth parent_flow family navigation extended   PASS 行数 122
+Guard create, verify, reject, throttle true
+Single use recovery true
+Exclusive write lease and release true
+PASS read real 0.5.2 synthetic archive
+PASS first visit opens parent setup under isolated temporary home
+PASS second normal instance refused before loading profiles
+PASS normal restart reads original progress and no new password prompt
+
+【原导出应用 · 独立临时用户目录，普通模式，程序触发界面回调】
+START mode=error qa=false error_for_first=true second_loadable=true
+NOEXPORT ["确认操作", "返回首页", "用 export.json 恢复档案", "将替换此车手当前的记录和设置。", "没有可用的导出档，保留了原件", "取消", "确认恢复"]
+CANCEL mode=error buttons=["家长恢复", "退出"]
+SECOND mode=home using_second=true
+WASH mode=wash left=900.0 ended=true
+TIME mode=garage usage=0.36666666666667 left=899.633333333334
+APP REVIEW COMPLETE
+
+【公开快照重建应用 · 独立临时用户目录，普通模式，程序触发界面回调】
+START mode=error qa=false error_for_first=true second_loadable=true
+NOEXPORT ["确认操作", "返回首页", "用 export.json 恢复档案", "将替换此车手当前的记录和设置。", "没有可用的导出档，保留了原件", "取消", "确认恢复"]
+CANCEL mode=error buttons=["家长恢复", "退出"]
+SECOND mode=home using_second=true
+WASH mode=wash left=900.0 ended=true
+TIME mode=garage usage=0.36666666666667 left=899.633333333334
+APP REVIEW COMPLETE
+
+【无窗口测试 · 备份、删除、时长、教学】
+ISOLATED true
+RESTORE preview_rejected=true restore_rim=65.0 persisted_rim=65.0
+ERASE before=["export.json", "save.bak", "save.json"] coins=8.0
+ERASE result=false folder_exists=true remaining_files=[] loadable=false
+QUOTA before=0.0 after=480.0 used=240.0
+RETENTION live=0 previous=1 export=1
+REPEAT targets=["A", "A", "A", "A"] queued=[] index=0
+SKIP result=skip progress=1 still_available=false report=2026-12-19    车库    B    已练 1 / 1
+SOUND enabled=false questionmark=true hint=0 mode=course
+SOUND result=independent
+RESUME before={ "kind": "word", "sequence": "CAR", "pos": 1, "index": 0 }
+RESUME after={ "kind": "home", "sequence": "FJ", "pos": 0, "index": 0 }
+END mode=wash ended=true left=900.0
+END return=garage enabled=true
+END elapsed=0.1
+END recomputed_left=0.0
+IMPORT index invalid accepted=false
+IMPORT home index invalid accepted=true
+
+【无窗口测试 · 故意令合成档案目录不可创建】
+预期的创建目录错误出现两次，分别来自保存作品和结束当天。下列 note 是内存字段，wash 是结算提示。
+SAVE note=作品已保存 reason=保存遇到了问题，请家长检查磁盘 in_memory=true
+SAVE wash=保存好啦
+SAVE disk_work=false
+
+【无窗口测试 · 短局、跳过、课程和昵称】
+SHORT button_count=1 disabled=false
+SHORT mode=garage prompt unchanged=true
+SKIP_STATS result=skip stats={ "valid": 1, "independent": 0, "assisted": 0, "skip": 1, "correct": 0, "help": 1, "median": 0, "errors": 1 }
+RESUME after FJ saved course=<null> album=["FJ"]
+NICK roundtrip=true
+
+【同步保存计时 · 第 1 轮，按输出顺序，每组预热 2 次、计时 9 次】
+BENCH n=0 bytes=374 min_ms=0.495 median_ms=0.638 max_ms=0.998
+BENCH n=300 bytes=94873 min_ms=8.09 median_ms=9.062 max_ms=23.014
+BENCH n=3000 bytes=945373 min_ms=70.637 median_ms=71.901 max_ms=75.18
+BENCH n=0 bytes=374 min_ms=0.47 median_ms=0.497 max_ms=0.612
+
+【同步保存计时 · 第 2 轮，按输出顺序，每组预热 2 次、计时 9 次】
+BENCH n=0 bytes=374 min_ms=0.496 median_ms=0.515 max_ms=1.267
+BENCH n=300 bytes=94873 min_ms=7.874 median_ms=8.349 max_ms=11.719
+BENCH n=3000 bytes=945373 min_ms=71.763 median_ms=73.166 max_ms=73.75
+BENCH n=0 bytes=374 min_ms=0.483 median_ms=0.523 max_ms=0.594
