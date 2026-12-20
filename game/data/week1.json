@@ -1,0 +1,9 @@
+[
+ {"day":1,"zone":"garage","keys":["A"],"say":"按一下亮着的键","reward":"lamp","assist":"demo"},
+ {"day":2,"zone":"blocks","keys":["A","S"],"say":"找一找墙上的字母","reward":"wheel","assist":"outline"},
+ {"day":3,"zone":"blocks","keys":["S","D"],"say":"打开这扇门","reward":"gate","assist":"outline"},
+ {"day":4,"zone":"garage","keys":["A","D"],"say":"给车装上尾翼","reward":"wing","assist":"delay"},
+ {"day":5,"zone":"blocks","keys":["F","J"],"say":"摸摸键上的小凸点","reward":"stripe","assist":"demo"},
+ {"day":6,"zone":"garage","keys":["A","S","D"],"say":"让车变个身","reward":"visor","assist":"delay"},
+ {"day":7,"zone":"blocks","keys":["A","S","D","F","J"],"say":"选一堵墙试试","reward":"album","assist":"choice"}
+]

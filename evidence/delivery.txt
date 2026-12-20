@@ -1,0 +1,6 @@
+Signed desktop bundle matches 0.6.1
+ZIP digest matches 41a02293de613072ad19ad6b2b9320599f653ee70999a9bc654347abd04fea72
+Referenced assets 21
+Local release and family links verified
+QA rows 31
+Runtime logs checked

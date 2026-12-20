@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 256 256">
+<defs>
+<linearGradient id="bg" x2=".26" y2="1"><stop stop-color="#185883"/><stop offset="1" stop-color="#081837"/></linearGradient>
+<linearGradient id="paint" x2="0" y2="1"><stop stop-color="#ffbd32"/><stop offset=".6" stop-color="#ff681e"/><stop offset="1" stop-color="#ed3514"/></linearGradient>
+</defs>
+<rect x="13" y="13" width="230" height="230" rx="53" fill="url(#bg)"/>
+<path d="M29 156L81 60H103L51 156M61 156L116 60H128L76 156" fill="#2fdfed"/>
+<g transform="rotate(-8 128 128)">
+<rect x="46" y="143" width="38" height="51" rx="11" fill="#060e22"/>
+<rect x="172" y="143" width="38" height="51" rx="11" fill="#060e22"/>
+<path d="M47 129L62 113 82 81Q91 69 128 69Q165 69 174 81L194 113 209 129Q216 142 209 172Q206 181 128 182Q50 181 47 172Q40 142 47 129Z" fill="url(#paint)" stroke="#ffca71" stroke-width="4"/>
+<path d="M75 111L91 85Q128 76 165 85L181 111Z" fill="#102846"/>
+<path d="M85 106L96 89L124 86L107 106Z" fill="#32688c"/>
+<path d="M54 131L101 140 93 151 59 144M202 131L155 140 163 151 197 144" fill="#fff"/>
+<path d="M98 174L107 157H149L158 174" fill="#101f35"/>
+<path d="M117 115H139L135 142H121Z" fill="#fff4bd"/>
+</g></svg>

@@ -1,0 +1,12 @@
+Sat Dec 19 18:21:44 PST 2026
+ProductName:		macOS
+ProductVersion:		27.2.1
+BuildVersion:		26B7131
+hw.memsize: 34359738368
+machdep.cpu.brand_string: Apple M6
+0.6.0
+The system has 34359738368 (2097152 pages with a page size of 16384).
+System-wide memory free percentage: 41%
+Sat Dec 19 18:51:46 PST 2026
+The system has 34359738368 (2097152 pages with a page size of 16384).
+System-wide memory free percentage: 45%

@@ -1,0 +1,10 @@
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+PASS set guardian password from login form
+PASS recovery key shown only on issue
+PASS reset from original form
+PASS child course visibility and hint setting
+PASS local chooser opens
+PASS guardian previews then imports a copy
+PASS report range selected
+PASS automatic relock

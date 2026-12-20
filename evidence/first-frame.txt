@@ -1,0 +1,48 @@
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+Viewport (1440, 900) start to garage readback ms 1028 readback ms 11.349
+track sample=1 interval_ms=27.447 build_ms=11.776 prior_to_pre_ms=22.232 pre_to_post_ms=4.579 post_to_now_ms=0.636
+track samples 2-60 max_ms=17.974
+city sample=1 interval_ms=36.337 build_ms=21.057 prior_to_pre_ms=31.275 pre_to_post_ms=4.384 post_to_now_ms=0.678
+city samples 2-60 max_ms=18.884
+track sample=1 interval_ms=21.285 build_ms=13.918 prior_to_pre_ms=15.935 pre_to_post_ms=4.937 post_to_now_ms=0.413
+track samples 2-60 max_ms=18.656
+stunt sample=1 interval_ms=26.279 build_ms=17.256 prior_to_pre_ms=19.064 pre_to_post_ms=6.456 post_to_now_ms=0.759
+stunt samples 2-60 max_ms=25.548
+blocks sample=1 interval_ms=19.223 build_ms=14.81 prior_to_pre_ms=16.367 pre_to_post_ms=2.379 post_to_now_ms=0.477
+blocks samples 2-60 max_ms=17.686
+garage sample=1 interval_ms=26.871 build_ms=21.069 prior_to_pre_ms=23.485 pre_to_post_ms=3.172 post_to_now_ms=0.214
+garage samples 2-60 max_ms=18.08
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+Viewport (1440, 900) start to garage readback ms 903 readback ms 13.409
+track sample=1 interval_ms=29.584 build_ms=13.267 prior_to_pre_ms=24.384 pre_to_post_ms=4.659 post_to_now_ms=0.541
+track samples 2-60 max_ms=19.907
+city sample=1 interval_ms=30.374 build_ms=19.037 prior_to_pre_ms=26.555 pre_to_post_ms=3.384 post_to_now_ms=0.435
+city samples 2-60 max_ms=18.402
+track sample=1 interval_ms=19.671 build_ms=12.923 prior_to_pre_ms=14.977 pre_to_post_ms=4.234 post_to_now_ms=0.46
+track samples 2-60 max_ms=17.693
+stunt sample=1 interval_ms=26.065 build_ms=16.247 prior_to_pre_ms=18.22 pre_to_post_ms=7.119 post_to_now_ms=0.726
+stunt samples 2-60 max_ms=19.295
+blocks sample=1 interval_ms=20.92 build_ms=15.149 prior_to_pre_ms=16.574 pre_to_post_ms=3.154 post_to_now_ms=1.192
+blocks samples 2-60 max_ms=17.838
+garage sample=1 interval_ms=24.376 build_ms=17.485 prior_to_pre_ms=20.855 pre_to_post_ms=3.263 post_to_now_ms=0.258
+garage samples 2-60 max_ms=17.199
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+Viewport (1440, 900) start to garage readback ms 918 readback ms 11.862
+track sample=1 interval_ms=28.282 build_ms=12.672 prior_to_pre_ms=23.017 pre_to_post_ms=4.723 post_to_now_ms=0.542
+track samples 2-60 max_ms=19.009
+city sample=1 interval_ms=33.857 build_ms=19.042 prior_to_pre_ms=28.866 pre_to_post_ms=4.112 post_to_now_ms=0.879
+city samples 2-60 max_ms=18.378
+track sample=1 interval_ms=18.682 build_ms=11.842 prior_to_pre_ms=13.737 pre_to_post_ms=4.603 post_to_now_ms=0.342
+track samples 2-60 max_ms=23.715
+stunt sample=1 interval_ms=26.823 build_ms=18.041 prior_to_pre_ms=19.47 pre_to_post_ms=6.529 post_to_now_ms=0.824
+stunt samples 2-60 max_ms=18.125
+blocks sample=1 interval_ms=16.818 build_ms=11.104 prior_to_pre_ms=12.347 pre_to_post_ms=4.101 post_to_now_ms=0.37
+blocks samples 2-60 max_ms=17.925
+garage sample=1 interval_ms=23.8 build_ms=16.809 prior_to_pre_ms=20.012 pre_to_post_ms=3.552 post_to_now_ms=0.236
+garage samples 2-60 max_ms=17.909

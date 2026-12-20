@@ -1,0 +1,599 @@
+extends Node
+
+const Rewards=preload("res://core/rewards.gd")
+const World=preload("res://world.gd")
+const UI=preload("res://ui.gd")
+var school=preload("res://school.gd").new()
+var garage=preload("res://garage.gd").new()
+var world=World.new()
+var ui=UI.new()
+var db=preload("res://core/store.gd").new()
+var keys=preload("res://core/input.gd").new()
+var voice=preload("res://core/voice.gd").new()
+var p:Dictionary
+var bad_key=""
+var mode="home"
+var paused=false
+var prompt=""
+var target="A"
+var first=null
+var wrong=0
+var hint=0
+var drag=0.0
+var qa=false
+var qa_restart=false
+var note=""
+var lesson=preload("res://core/lesson.gd").new()
+var clock=preload("res://core/clock.gd").new()
+var guardian=preload("res://parent.gd").new()
+var timer=0.
+var speech_end=0
+var first_at=0
+var reaction=0.
+var shown_at=0
+var reminder=""
+var remind_time=0.
+var auto_save=0.
+var wheel_drag=null
+var pointer=null
+var ritual=0.
+var step=-1
+var preview_paint=0
+var info=""
+
+func _ready():
+	qa_restart="--recovery-test" in OS.get_cmdline_user_args()
+	qa=qa or qa_restart or "--qa" in OS.get_cmdline_user_args() or DisplayServer.get_name()=="headless"
+	if qa:
+		db.root="user://qa/restart/" if qa_restart else "user://qa/"+db.id()+"/"
+		voice.enabled=false
+	add_child(world)
+	add_child(voice)
+	var layer=CanvasLayer.new()
+	add_child(layer)
+	layer.add_child(ui)
+	ui.speak=func(t): 
+		if mode not in ["ask","course","parent","wash","review"]: voice.say(t)
+	if not qa:
+		var status=guardian.guard.claim("user://garage.lock")
+		if status!="locked":
+			mode="error"
+			ui.text("小小车库已在运行" if status=="busy" else "暂时无法锁定本地存档",170,256,940,96,39)
+			ui.text("请回到原来的窗口" if status=="busy" else "请检查存档目录和应用是否完整",170,366,940,60,25)
+			ui.button("关闭此窗口",481,491,318,quit,UI.SUN)
+			return
+	world.hit.connect(on_hit)
+	world.enter("garage")
+	var available=db.ids()
+	if not qa and FileAccess.file_exists("user://active"):
+		var last=FileAccess.get_file_as_string("user://active")
+		if last in available:available.insert(0,last)
+	p=db.fresh() if available.is_empty() else db.load_profile(available[0])
+	if p.is_empty():
+		bad_key=available[0]
+		guardian.setup(self)
+		garage.setup(self)
+		school.setup(self)
+		recovery()
+		return
+	save()
+	guardian.setup(self)
+	garage.setup(self)
+	school.setup(self)
+	activate()
+	show_mode("home","按一下空格，打开车库")
+	if "--qa" in OS.get_cmdline_user_args():tour()
+	if qa_restart:
+		if "--resume" in OS.get_cmdline_user_args():
+			var ok=p.paint==3 and p.coins==5 and p.checkpoint.has("target") and p.trials.size()==1 and world.speed==0 and world.zone=="garage"
+			print("Resume preserved ",ok)
+			get_tree().quit(0 if ok else 1)
+		else:
+			var old_id=p.id
+			p=db.fresh()
+			p.id=old_id
+			activate()
+			p.paint=3
+			open_garage()
+			play()
+			finish("demo")
+			await get_tree().create_timer(2.).timeout
+			play()
+			print("Recovery checkpoint ",p.coins," ",p.trials.size()," ",p.checkpoint.has("target"))
+
+func _exit_tree():
+	guardian.guard.release()
+
+func save():
+	if not p:return false
+	if not db.commit_snapshot(p):
+		info="保存遇到了问题，请家长检查磁盘"
+		return false
+	info=""
+	return true
+
+func show_mode(value,line=""):
+	mode=value
+	prompt=line
+	keys.fence()
+	draw_ui()
+	if line: voice.say(line)
+
+func activate():
+	var cutoff=int(Time.get_unix_time_from_system())-30*86400
+	p.trials=p.trials.filter(func(row):return row.get("at",0)>=cutoff)
+	if not qa:
+		var active=FileAccess.open("user://active",FileAccess.WRITE)
+		if active:active.store_string(p.id)
+	voice.soft=p.settings.get("low",false)
+	voice.quiet=p.settings.get("quiet",false)
+	clock.start(p)
+	voice.selected=p.settings.get("speaker","")
+	voice.enabled=p.settings.get("voice",true) and not qa
+	world.low=p.settings.get("low",false)
+	world.car.style(p)
+
+func home_drive():
+	open_garage()
+	if mode=="garage":garage.regions()
+
+func open_garage():
+	if mode=="home" and not qa and not guardian.guard.exists():
+		guardian.enter()
+		return
+	if clock.date!=Time.get_date_string_from_system():activate()
+	if clock.left<=0:
+		review()
+		return
+	voice.stop()
+	if mode=="home":voice.chime()
+	world.enter("garage")
+	garage.invite_return=false
+	world.car.style(p)
+	preview_paint=int(p.paint)
+	show_mode("garage","按一下键")
+
+func play():
+	if p.settings.get("no_class",false):
+		if garage.allowed("blocks"):
+			world.enter("blocks")
+			world.auto_run=true
+			show_mode("drive","自由试车")
+		else:garage.regions()
+		return
+	if clock.left<=180 and not garage.allowed("blocks"):return
+	if not garage.allowed("blocks"):
+		if clock.left>180:school.start("symbol",lesson.choose(p,int(Time.get_unix_time_from_system())).target)
+		else:open_garage()
+		return
+	if clock.left<=180 and not p.checkpoint:
+		world.enter("blocks")
+		world.auto_run=true
+		show_mode("drive","自由试车")
+		return
+	world.enter("blocks")
+	p.checkpoint=lesson.choose(p,int(Time.get_unix_time_from_system()))
+	target=p.checkpoint.target
+	save()
+	begin_question()
+
+func begin_question():
+	first=null
+	first_at=0
+	speech_end=0
+	wrong=0
+	timer=0.
+	reaction=0.
+	shown_at=int(Time.get_unix_time_from_system())
+	hint=int(p.settings.get("guide",0)) if p.settings.get("guide",0) else int(p.checkpoint.get("hint",0))
+	world.target.text=target
+	world.target.visible=world.zone=="blocks"
+	show_mode("ask","找一找 "+target)
+
+func attempt(letter):
+	if first==null:
+		first=letter
+		first_at=int(Time.get_unix_time_from_system())
+		reaction=timer
+	if letter==target:
+		finish("independent" if hint==0 else "assisted")
+	else:
+		wrong+=1
+		hint=3 if wrong>=2 else mini(hint+1,3)
+		draw_ui()
+		voice.say("看看这里")
+
+func finish(result):
+	lesson.record(p,{"skill":p.checkpoint.get("skill","symbol."+target),"day":clock.date,"shown":shown_at,"first_at":first_at,"speech_end":speech_end,"latency":int(reaction*1000),"target":target,"first_key":first,"hint":hint,"result":result,"zone":world.zone,"id":db.id(),"at":int(Time.get_unix_time_from_system())})
+	if result=="independent":Rewards.earn(p,"solo",0)
+	p.checkpoint={}
+	save()
+	world.target.hide()
+	if world.zone!="blocks" or garage.invite_return:
+		garage.invite_return=false
+		garage.drive.nitro=1.1 if result!="skip" else 0.
+		world.speed=garage.saved_speed
+		show_mode("free",garage.GUIDE[garage.drive.level-1])
+		return
+	world.car.lamp(true)
+	world.bypass=result=="skip" and wrong>0
+	world.auto_run=true
+	show_mode("drive","出发啦")
+
+func on_hit():
+	lesson.action(p,"wall")
+	var fresh=Rewards.earn(p,"first_wall")
+	if save() and fresh: note="新轮毂   +5"
+	else: note="再来一次！"
+	voice.fx(true)
+	draw_ui()
+
+func free_key(k):
+	lesson.action(p,str(k))
+	if not p.has("actions"):p.actions=[]
+	if k in [KEY_A,KEY_S,KEY_D] and not p.actions.has(k):
+		p.actions.append(k)
+		save()
+	match k:
+		KEY_SPACE: play()
+		KEY_A:
+			world.car.lamp(not world.car.headlights.emission_enabled)
+			if Rewards.earn(p,"lamp",0) and save(): note="点灯贴纸"
+			voice.fx()
+			prompt="按空格出发"
+			voice.say(prompt)
+			draw_ui()
+		KEY_S: world.car.spin=19
+		KEY_D: world.car.lift=not world.car.lift
+		_:
+			preview_paint=(preview_paint+1)%world.car.COLORS.size()
+			world.car.paint.albedo_color=Color(world.car.COLORS[preview_paint])
+
+func titlebar():
+	ui.panel(28,28,371,76,"0d1e38ed",29,"ffffff42",6)
+	var wardrobe=garage.draft.wardrobe if mode=="style" else p.wardrobe
+	ui.buddy(33,32,[UI.SKY,UI.SUN,"fb8db2","a7fc76"][int(wardrobe.get("hat",0))])
+	ui.text(prompt,122,32,257,68,26)
+	ui.button("重听",411,32,93,repeat_instruction,UI.NAVY,23,68,"再听一次")
+	ui.button("Ⅱ",1178,32,74,pause_game,UI.NAVY,30,68,"暂停")
+	if reminder:
+		ui.panel(434,119,412,59,UI.SUN)
+		ui.text(reminder,434,119,412,59,23,UI.INK)
+	elif info:ui.text(info,0,115,1280,40,22,UI.SUN)
+	elif note:
+		ui.panel(945,32,217,66,"102544ea")
+		ui.text(note,945,32,217,66,23,UI.SUN)
+
+func draw_ui():
+	ui.clear()
+	if paused:
+		ui.panel(0,0,1280,800,"05162caa",0)
+		ui.panel(407,147,466,533,UI.NAVY,36,"617d9b",12)
+		ui.text("休息一下",442,179,396,60,38)
+		ui.button("继续玩",466,264,348,resume,UI.SUN)
+		ui.button("回车库",466,355,348,func():resume(); open_garage(),UI.WHITE)
+		ui.button("全屏",466,446,165,fullscreen,UI.WHITE)
+		ui.button("家长",649,446,165,func():resume(); guardian.enter(),UI.WHITE)
+		ui.button("保存退出",466,537,348,quit,UI.SKY)
+		return
+	if mode=="home":
+		ui.panel(36,32,285,83,"0a203dec",28,"ffffff44",6)
+		ui.buddy(43,39)
+		ui.text("小小车库",132,34,171,49,35)
+		ui.text("K E Y G A R A G E",133,79,167,24,15,UI.SKY)
+		ui.button("家长",1019,38,113,guardian.enter,UI.NAVY,22,68,"家长空间")
+		ui.button("退出",1146,38,100,quit,UI.NAVY,23,68,"退出")
+		var returning=p.awards.size()>0 or p.checkpoint or p.get("course",{})
+		ui.button("家长首次设置" if not qa and not guardian.guard.exists() else ("▶    继续玩" if returning else "▶    进入车库"),459,651,362,open_garage,UI.SUN,37,87,"进入车库")
+		if returning:ui.button("自由开车",854,669,217,home_drive,UI.WHITE,25,68,"自由开车")
+		ui.text("空 格 键",485,750,310,30,18)
+		if not guardian.guard.exists():
+			ui.panel(863,116,375,47,"0b213beb",18)
+			ui.text("首次使用请家长先设口令",863,116,375,47,20)
+		return
+	titlebar()
+	garage.dashboard()
+	match mode:
+		"school":school.menu()
+		"choose_week":school.choice_wall()
+		"letters":school.letters()
+		"library":school.book()
+		"course":school.course()
+		"han":school.han()
+		"computer":school.computer()
+		"album":school.album()
+		"garage":
+			if clock.left>180 and not p.settings.get("no_class",false):ui.button("练习室",31,182,156,school.open,UI.SKY,24,68,"练习室")
+			if school.available("plan") and school.Plan.current(p) and clock.left>180:ui.button("小任务",31,267,156,school.do_plan,UI.SUN,24,68,"小任务")
+			ui.button("收藏",1090,352,156,func():school.page=0;show_mode("album","看看收藏"),UI.WHITE,26,68,"收藏")
+			ui.button("去玩",1090,182,156,garage.regions,UI.SUN,26,68,"选个地方玩")
+			ui.button("改装",1090,267,156,garage.style,UI.WHITE,26,68,"改装跑车")
+			ui.button("装轮胎",555,692,155,func():show_mode("mouse","把轮胎拖到圆圈里"),UI.SKY,23,68,"装轮胎")
+			for i in 3:
+				ui.button(["A   亮灯","S   转轮","D   尾翼"][i],34+i*167,692,154,free_key.bind([KEY_A,KEY_S,KEY_D][i]),UI.WHITE,23,68,["亮灯","转轮","尾翼"][i])
+			ui.button("出发   ▶",959,670,283,play,UI.SUN,34,90,"出发")
+		"ask":
+			if keys.waiting and prompt=="松开按键":return
+			if hint>0:board()
+			ui.button("绕过去" if wrong else "跳过",32,421,170,finish.bind("skip"),UI.WHITE,23,66,"跳过")
+			ui.button("提示",870,421,152,help,UI.WHITE,24,66,"提示")
+			ui.button("帮我开",1040,421,202,finish.bind("demo"),UI.SUN,25,66,"帮我开")
+		"wash":
+			ui.button("跳过",1040,682,183,review,UI.WHITE)
+			if step==1 and not world.low:
+				for i in 14:ui.panel(246+(i*271)%790,265+(i*71)%289,39+i*3,39+i*3,"80efff8b",45,"c2fbff")
+			elif step==2:
+				for i in 5:ui.panel(485+i*63,587,54,37,UI.SKY,7)
+		"review":
+			ui.panel(265,167,750,452,"0e2341ed",36,"67bfe6",9)
+			ui.text("今天的旅程",300,211,680,74,44,UI.SUN)
+			var done=p.trials.filter(func(t):return t.get("day")==clock.date and t.result in ["independent","assisted"])
+			ui.text("找到了 "+done.back().target+" 键" if done else "跑车已经停好啦",320,324,640,65,34)
+			ui.button("家长",366,487,247,guardian.enter,UI.WHITE)
+			ui.button("下次见",650,487,258,quit,UI.SUN)
+		"mouse":
+			ui.button("回车库",34,685,163,open_garage,UI.WHITE)
+			ui.panel(852,462,136,136,"0c213ca8",68,"fff8a1")
+			ui.text("◎",852,462,136,136,69,UI.SUN)
+			wheel_drag=ui.panel(206,444,128,128,UI.INK,64,"a1bdca",5)
+			var rim=ui.text("✳",0,0,128,128,82,UI.WHITE)
+			rim.reparent(wheel_drag,false)
+			pointer=ui.panel(0,0,28,28,"ffdf8077",14,"ffffff")
+		"drive":
+			ui.button("回车库",36,685,180,open_garage,UI.WHITE,24,70,"回车库")
+			if world.impact or world.bypass:ui.button("↻   再撞一次",955,670,282,play,UI.SUN,30,90,"再撞一次")
+
+func pause_game():
+	if mode=="parent":
+		if bad_key:recovery()
+		else:guardian.exit_page()
+		return
+	if paused or mode in ["home","error","review"]:return
+	if mode=="course" and school.releasing:
+		school.releasing=false
+		prompt="按住 "+target+" 键"
+	paused=true
+	keys.clear()
+	voice.stop()
+	world.process_mode=Node.PROCESS_MODE_DISABLED
+	draw_ui()
+
+func resume():
+	paused=false
+	world.process_mode=Node.PROCESS_MODE_INHERIT
+	keys.clear()
+	draw_ui()
+
+func fullscreen():
+	var window=get_window()
+	window.mode=Window.MODE_FULLSCREEN if window.mode==Window.MODE_WINDOWED else Window.MODE_WINDOWED
+
+func quit():
+	if not p.is_empty() and not bad_key:save()
+	voice.stop()
+	get_tree().quit()
+
+func _notification(what):
+	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready() and not qa:pause_game()
+	if what==NOTIFICATION_WM_CLOSE_REQUEST and is_node_ready():quit()
+
+func _input(e):
+	if mode in ["error","review","wash"]:return
+	if mode=="parent":
+		if e is InputEventMouseButton or e is InputEventKey:guardian.idle=0.
+		if guardian.unlocked and guardian.calibration and e is InputEventKey and e.pressed and not e.echo and not e.meta_pressed and not e.alt_pressed and not e.ctrl_pressed:
+			if e.physical_keycode==guardian.calibration.unicode_at(0):
+				guardian.calibration=guardian.calibration.substr(1)
+				guardian.next_key()
+		if e is InputEventKey and e.pressed and e.keycode==KEY_ESCAPE:guardian.exit_page()
+		return
+	if mode=="han" and not paused:
+		if e is InputEventKey and e.keycode==KEY_ESCAPE and e.pressed:open_garage()
+		return
+	if mode=="computer" and not paused and e is InputEventMouseButton and e.double_click and e.button_index==1 and Rect2(500,310,282,212).has_point(e.position):
+		school.desk=1
+		show_mode("computer","点一下保存")
+		return
+	if mode=="mouse" and not paused:
+		if e is InputEventMouseMotion:
+			pointer.position=e.position-Vector2(14,14)
+			if drag<0:wheel_drag.position=e.position-Vector2(64,64)
+		if e is InputEventMouseButton and e.button_index==1:
+			if e.pressed and wheel_drag.get_rect().has_point(e.position):drag=-1
+			if not e.pressed and drag<0:
+				drag=0
+				if e.position.distance_to(Vector2(920,530))<110:
+					p.wardrobe.rim=1
+					Rewards.earn(p,"wheel")
+					save()
+					note="金色轮毂"
+					open_garage()
+				else:wheel_drag.position=Vector2(206,444)
+	if e is InputEventKey:
+		if e.pressed and e.keycode==KEY_ESCAPE and not e.echo:
+			if paused:resume()
+			else:pause_game()
+			return
+		if paused:return
+		var k=keys.press(e)
+		if not e.pressed and mode=="course":
+			school.release_key(e.physical_keycode if e.physical_keycode else e.keycode)
+			return
+		if not keys.waiting and mode=="ask" and prompt=="松开按键":
+			prompt="找一找 "+target
+			draw_ui()
+			voice.say(prompt)
+		if not k:return
+		match mode:
+			"home":open_garage()
+			"garage":free_key(k)
+			"ask":
+				if k>=KEY_A and k<=KEY_Z:attempt(String.chr(k))
+			"course":
+				if k>=KEY_A and k<=KEY_Z:school.key(String.chr(k))
+			"free":garage.drive.press(k)
+			"robot":
+				if k==KEY_SPACE:garage.robot("auto")
+				elif k in [KEY_A,KEY_S,KEY_D,KEY_F,KEY_J]:garage.robot("step")
+			"drive":
+				if (world.impact or world.bypass) and k==KEY_SPACE:play()
+		return
+	if paused or mode not in ["garage","style","robot"]:return
+	if e is InputEventMouseMotion and e.button_mask&MOUSE_BUTTON_MASK_LEFT:
+		drag+=abs(e.relative.x)
+		world.orbit-=e.relative.x*.009
+	elif e is InputEventMouseButton:
+		if e.button_index==MOUSE_BUTTON_LEFT:
+			if e.pressed:drag=0
+			if e.double_click:
+				drag=7
+				world.zoom=7.95
+				world.orbit=2.42
+			elif mode=="garage" and not e.pressed and drag<6 and Rect2(210,218,855,397).has_point(e.position):
+				var part=world.pick(e.position) if p.get("opened",false) else "door"
+				if part=="door":
+					world.car.doors=not world.car.doors
+					p.opened=true
+				else:
+					garage.style()
+					var old=int(p.wardrobe.get(part,1 if part=="fin" else 0))
+					garage.alter(part,(old+1)%(3 if part=="fin" else 4))
+		if e.pressed and e.button_index in [4,5]:world.zoom=clampf(world.zoom+(.38 if e.button_index==5 else -.38),5,7.95)
+
+func _physics_process(dt):
+	if paused:return
+	if mode=="parent":
+		guardian.idle+=dt
+		if guardian.idle>90:guardian.exit_page()
+		return
+	if mode=="wash":
+		ritual+=dt
+		var current=int(ritual/1.6)
+		if current>=4:review();return
+		world.driver.position.z=maxf(0.,4.-ritual*2.6)
+		world.car.animate(dt,2.6 if current==0 else 0.)
+		if step!=current:
+			step=current
+			show_mode("wash",["回到车库","洗洗车","充满电","保存好啦"][step])
+		return
+	if mode in ["home","review","error"]:return
+	tick(dt)
+	if mode in ["robot","free"]:garage.tick(dt)
+	elif mode=="drive":
+		world.drive(dt)
+		voice.rev(world.speed)
+	elif mode in ["ask","course"]:
+		if mode=="course" and school.kind=="assembly":
+			world.car.morph(dt)
+			world.camera_step()
+		if mode=="course" and school.releasing:return
+		if not keys.waiting and not (voice.voices and DisplayServer.tts_is_speaking()):
+			if not speech_end:speech_end=int(Time.get_unix_time_from_system())
+			timer+=dt
+			if hint<3 and timer>=p.settings.get("wait",6)*(hint+1):help()
+	elif mode in ["garage","home","style"]:
+		world.car.animate(dt)
+		world.camera_step()
+
+func capture(label):
+	await get_tree().create_timer(.36).timeout
+	RenderingServer.force_draw(false)
+	var img=get_viewport().get_texture().get_image()
+	var path=OS.get_user_data_dir()+"/"+label+".png"
+	img.save_png(path)
+	print("SHOT ",path)
+
+func tour():
+	print("App start ",Engine.get_version_info().string," arch ",Engine.get_architecture_name()," language ",voice.voices.size())
+	await capture("home")
+	print("First screenshot ms ",Time.get_ticks_msec())
+	var guard_ok=guardian.guard.create("qa-"+str(Time.get_ticks_msec()))
+	print("Native lock ",guard_ok)
+	open_garage()
+	free_key(KEY_A)
+	await capture("garage")
+	play()
+	await capture("ask")
+	attempt("A")
+	await get_tree().create_timer(1.05).timeout
+	await capture("drive")
+	print("M1 ",world.impact," coins ",p.coins," pos ",world.driver.position)
+	p.actions=[KEY_A,KEY_S,KEY_D]
+	for z in ["track","city","stunt","base"]:
+		garage.select(z)
+		if z=="base":
+			world.car.destination=1.
+			world.car.pose(1.)
+		await capture(z)
+	fullscreen()
+	await get_tree().create_timer(1.2).timeout
+	print("FULLSCREEN ",get_window().mode==Window.MODE_FULLSCREEN)
+	fullscreen()
+	await get_tree().create_timer(1.2).timeout
+	print("WINDOWED ",get_window().mode==Window.MODE_WINDOWED)
+	quit()
+
+
+func help():
+	hint=mini(3,hint+1)
+	draw_ui()
+
+func tick(dt):
+	if clock.date!=Time.get_date_string_from_system():clock.start(p)
+	var today=p.usage[clock.date]
+	today.time+=dt
+	if mode in ["ask","course","han","computer"]:today.learn+=dt
+	auto_save+=dt
+	if auto_save>=2:
+		auto_save=0
+		save()
+	remind_time-=dt
+	if reminder and remind_time<0:
+		reminder=""
+		draw_ui()
+	for n in clock.advance(dt):
+		if n==0:end_day();return
+		reminder={300:"还有五分钟",180:"还有三分钟",60:"还有一分钟，准备回车库"}[n]
+		remind_time=4
+		draw_ui()
+		voice.say(reminder)
+		save()
+	if clock.left<=0:end_day()
+
+func end_day():
+	voice.stop()
+	keys.clear()
+	reminder=""
+	save()
+	world.enter("garage")
+	ritual=0.
+	step=-1
+	mode="wash"
+
+func review():
+	save()
+	world.driver.position=Vector3.ZERO
+	show_mode("review","休息一下吧")
+	voice.chime()
+
+func board():
+	var kb=preload("res://keyboard.gd").new()
+	kb.level=hint
+	kb.target=target
+	kb.low=world.low
+	ui.add_child(kb)
+
+func repeat_instruction():
+	if mode=="course" and school.kind in ["sound","week"]:voice.say("找一找 "+target)
+	elif mode=="course" and school.kind=="word":voice.say(school.sequence.to_lower(),true)
+	else:voice.say(prompt)
+
+func recovery():
+	guardian.unlocked=false
+	mode="error"
+	ui.clear()
+	ui.panel(170,176,940,464,UI.NAVY,32)
+	ui.text("暂时无法读取这个车手的记录",185,211,910,77,33,UI.SUN)
+	ui.text("已保留原件。高版本存档请用对应的新版打开。",186,315,906,65,24)
+	ui.button("家长恢复",278,500,260,guardian.enter,UI.WHITE)
+	ui.button("退出",741,500,260,quit,UI.SKY)

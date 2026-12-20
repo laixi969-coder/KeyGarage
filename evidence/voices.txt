@@ -1,0 +1,21 @@
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+{ "name": "婷婷", "id": "com.apple.voice.compact.zh-CN.Tingting", "language": "zh-CN" }
+{ "name": "Eddy", "id": "com.apple.eloquence.zh-CN.Eddy", "language": "zh-CN" }
+{ "name": "Flo", "id": "com.apple.eloquence.zh-CN.Flo", "language": "zh-CN" }
+{ "name": "Grandma", "id": "com.apple.eloquence.zh-CN.Grandma", "language": "zh-CN" }
+{ "name": "Grandpa", "id": "com.apple.eloquence.zh-CN.Grandpa", "language": "zh-CN" }
+{ "name": "Reed", "id": "com.apple.eloquence.zh-CN.Reed", "language": "zh-CN" }
+{ "name": "Rocko", "id": "com.apple.eloquence.zh-CN.Rocko", "language": "zh-CN" }
+{ "name": "Sandy", "id": "com.apple.eloquence.zh-CN.Sandy", "language": "zh-CN" }
+{ "name": "Shelley", "id": "com.apple.eloquence.zh-CN.Shelley", "language": "zh-CN" }
+{ "name": "美佳", "id": "com.apple.voice.super-compact.zh-TW.Meijia", "language": "zh-TW" }
+{ "name": "Eddy", "id": "com.apple.eloquence.zh-TW.Eddy", "language": "zh-TW" }
+{ "name": "Flo", "id": "com.apple.eloquence.zh-TW.Flo", "language": "zh-TW" }
+{ "name": "Grandma", "id": "com.apple.eloquence.zh-TW.Grandma", "language": "zh-TW" }
+{ "name": "Grandpa", "id": "com.apple.eloquence.zh-TW.Grandpa", "language": "zh-TW" }
+{ "name": "Reed", "id": "com.apple.eloquence.zh-TW.Reed", "language": "zh-TW" }
+{ "name": "Rocko", "id": "com.apple.eloquence.zh-TW.Rocko", "language": "zh-TW" }
+{ "name": "Sandy", "id": "com.apple.eloquence.zh-TW.Sandy", "language": "zh-TW" }
+{ "name": "Shelley", "id": "com.apple.eloquence.zh-TW.Shelley", "language": "zh-TW" }

@@ -1,0 +1,5 @@
+New snapshot on disk: paint 3, 5 coins, 1 trial, pending checkpoint.
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+Resume preserved true

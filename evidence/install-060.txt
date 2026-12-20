@@ -1,0 +1,6 @@
+~/Desktop/小小车库-备份-20261219-182030-93906.app
+--prepared:~/Desktop/小小车库.app/Contents/MacOS/KeyLock
+--validated:~/Desktop/小小车库.app/Contents/MacOS/KeyLock
+~/Desktop/小小车库.app: valid on disk
+~/Desktop/小小车库.app: satisfies its Designated Requirement
+~/Desktop/小小车库.app

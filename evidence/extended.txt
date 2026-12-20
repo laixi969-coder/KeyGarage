@@ -1,0 +1,16 @@
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+PASS 3 simulated seconds single action
+PASS release rearms
+PASS 26 physical codes mapped
+PASS distinct case evidence
+PASS assisted review, coins and paint after reload
+PASS focus-out notification freezes clock and clears throttle
+PASS no stuck throttle after resume
+PASS rollover recovery
+PASS 10 normal + 10 slow forward and reverse poses
+PASS new profile excludes all first profile progress
+PASS profile switch returns progress
+PASS locked area redirects lesson
+PASS reopen retains daily limit
+PASS parent extra time

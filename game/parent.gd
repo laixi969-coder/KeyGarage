@@ -1,0 +1,275 @@
+extends RefCounted
+var game
+var ui
+var guard=preload("res://core/guard.gd").new()
+var idle=0.
+var family=preload("res://family.gd").new()
+var tab=0
+var msg=""
+var unlocked=false
+var days=1
+
+func setup(host):
+	game=host
+	ui=game.ui
+	if game.qa:guard.file=game.db.root+"guardian.json"
+
+func enter():
+	calibration=""
+	game.voice.stop()
+	game.keys.clear()
+	game.mode="parent"
+	idle=0
+	unlocked=false
+	login()
+
+func shell(title):
+	ui.clear()
+	ui.panel(0,0,1280,800,"07152ce9",0)
+	ui.panel(73,52,1134,696,"142e4f",35,"5e7797")
+	ui.text(title,117,80,715,56,32,ui.WHITE,0)
+	ui.button("返回首页",991,78,165,exit_page,ui.WHITE,21,59)
+
+func login():
+	shell("家长空间")
+	var create=not guard.exists()
+	ui.text("首次设置家长口令" if create else "输入家长口令",300,185,680,70,31)
+	var entry=ui.field("4 到 32 个字符",415,292,450,true)
+	entry.max_length=32
+	var confirm=ui.field("再输一次",415,373,450,true)
+	confirm.visible=create
+	var error=ui.text("",225,437,830,54,22,ui.SUN)
+	var go=func():
+		if create and entry.text!=confirm.text:
+			error.text="两次口令不同"
+			return
+		if guard.create(entry.text) if create else guard.verify(entry.text):
+			unlocked=true
+			if game.bad_key:family.show_recovery(self)
+			else:page(0)
+		else:
+			error.text="请检查口令，稍后再试"
+			entry.clear()
+	ui.button("设置并进入" if create else "进入",415,507,450,go,ui.SUN)
+	entry.text_submitted.connect(func(_a):
+		if create:confirm.grab_focus()
+		else:go.call())
+	confirm.text_submitted.connect(func(_a):go.call())
+	if not create:ui.button("用恢复码重设",431,604,416,password.bind(true),ui.WHITE,21,53)
+	entry.grab_focus()
+
+func password(rescue=false):
+	if not rescue and not unlocked:return
+	shell("用恢复码重设" if rescue else "修改口令与离线恢复")
+	ui.text("重设后原恢复码失效。没有恢复码时，请使用原家长口令。",123,166,1032,52,21,ui.SKY)
+	var old=ui.field("已保存的恢复码" if rescue else "原口令",388,245,504,true)
+	var first=ui.field("新口令，4 到 32 个字符",388,325,504,true)
+	var again=ui.field("再次输入新口令",388,403,504,true)
+	first.max_length=32
+	again.max_length=32
+	var label=ui.text("",176,470,928,52,21,ui.SUN)
+	ui.button("返回",277,541,286,login if rescue else page.bind(4),ui.WHITE,22,58)
+	ui.button("确认修改",583,541,409,func():
+		if first.text!=again.text or first.text.strip_edges().length()<4:
+			label.text="请两次输入相同的新口令，至少四个字符"
+			return
+		var secret=old.text.strip_edges().to_lower() if rescue else old.text
+		if not guard.verify(secret,rescue) or not guard.replace(first.text):
+			label.text="无法修改，请检查输入或稍后再试"
+			return
+		unlocked=true
+		msg="口令已更新，请重新生成恢复码"
+		if game.bad_key:family.show_recovery(self)
+		else:page(4),ui.SUN,21,58)
+	if not rescue:
+		ui.button("生成新恢复码",388,626,504,func():
+			if not unlocked or not guard.verify(old.text):
+				label.text="请先填入原口令，稍后再试"
+				return
+			var token=guard.issue()
+			if not token:label.text="生成失败";return
+			shell("请单独保管这次显示的恢复码")
+			ui.text(token,163,301,954,92,39,ui.SUN)
+			ui.text("之前的恢复码已经失效。请抄写在孩子接触不到的地方。",159,408,958,56,21)
+			ui.button("我已记下",437,546,406,page.bind(4),ui.SKY),ui.SKY,21,52)
+	old.grab_focus()
+
+func exit_page():
+	family.preview={}
+	family.pending={}
+	calibration=""
+	unlocked=false
+	if game.bad_key:
+		game.recovery()
+		return
+	game.save()
+	if game.world.zone!="garage":game.world.enter("garage")
+	game.activate()
+	game.show_mode("home","按一下空格，打开车库")
+
+func page(which):
+	if not unlocked:return
+	if game.bad_key:
+		game.recovery()
+		return
+	tab=which
+	idle=0.
+	shell("家长空间   /   "+game.p.nickname)
+	for i in tabs().size():
+		ui.button(tabs()[i],118+173*i,158,159,page.bind(i),ui.SKY if tab==i else ui.NAVY,21,54)
+	if tab==0:controls()
+	elif tab==1:report()
+	else:more()
+	ui.text(msg,110,679,1060,47,19,ui.SUN)
+	msg=""
+
+func tabs():return ["游戏设置","学习报告","区域与奖励","安排任务","存档管理","练习明细"]
+
+func more():family.show(self)
+
+func controls():
+	var s=game.p.settings
+	var name_field=ui.field("昵称",120,249,279)
+	name_field.text=game.p.nickname
+	name_field.max_length=10
+	ui.button("保存昵称",414,249,155,func():
+		if name_field.text.strip_edges():game.p.nickname=name_field.text.strip_edges()
+		write(),ui.WHITE,20,55)
+	ui.text("每日分钟",612,248,141,57,23)
+	var mins=ui.field("15",760,248,130)
+	mins.text=str(int(s.get("minutes",15)))
+	ui.button("保存时长",900,248,232,func():
+		if mins.text.is_valid_int() and int(mins.text) in range(1,181):
+			s.minutes=int(mins.text)
+			write(),ui.SUN,21,55)
+	ui.button("语音  "+("开" if s.get("voice",true) else "关"),120,338,218,toggle.bind("voice",true),ui.WHITE,23,60)
+	ui.button("试听",351,338,155,func():game.voice.say("你好，一起去车库吧"),ui.SKY,22,60)
+	ui.button("低动态  "+("开" if s.get("low",false) else "关"),519,338,260,toggle.bind("low",false),ui.WHITE,22,60)
+	ui.button("提示等待  %d 秒"%s.get("wait",6),792,338,340,cycle.bind("wait",[6,10,15,4]),ui.WHITE,22,60)
+	var letters=ui.field("练习字母，如 ASDFJ，留空用首周",120,434,519)
+	letters.text=s.get("letters","")
+	letters.max_length=26
+	ui.button("应用",659,434,135,func():
+		var value=letters.text.to_upper()
+		for ch in value:
+			if ch not in "ABCDEFGHIJKLMNOPQRSTUVWXYZ":
+				msg="请输入英文字母"
+				page(0)
+				return
+		s.letters=value
+		write(),ui.SUN,21,56)
+	var ratio=s.get("ratio",0)
+	ui.button("学习邀请  "+("自适应" if ratio==0 else str(int(ratio))+"%"),812,434,320,cycle.bind("ratio",[0,10,20,30,40,50]),ui.WHITE,21,56)
+	ui.button("今天加 5 分钟",120,529,262,func():
+		game.p.usage[game.clock.date].ended=false
+		game.p.usage[game.clock.date].extra=game.p.usage[game.clock.date].get("extra",0)+300
+		write(),ui.SKY,21,60)
+	ui.button("今天提前休息",399,529,261,func():
+		game.p.usage[game.clock.date].ended=true
+		unlocked=false
+		game.end_day(),ui.WHITE,21,60)
+	ui.button("打开本地存档目录",677,529,455,func():OS.shell_open(OS.get_user_data_dir()),ui.WHITE,21,60)
+	var available=game.voice.voices.filter(func(v):return v.language.replace("_","-")=="zh-CN")
+	if available:
+		var ids=available.map(func(v):return v.id)
+		var n=maxi(0,ids.find(s.get("speaker","")))
+		ui.button("普通话  ·  "+available[n].name,121,614,332,func():s.speaker=ids[(n+1)%ids.size()];write(),ui.WHITE,20,51)
+	else:ui.text("本机缺少普通话语音，保留图示",121,614,343,50,19,ui.SUN)
+	ui.button("检查 A / F / J",483,614,271,calibrate,ui.WHITE,20,51)
+	ui.button("观察记录",784,614,348,observe,ui.WHITE,20,51)
+
+func write():
+	game.save()
+	game.activate()
+	msg="已保存" if not game.info else game.info
+	page(tab)
+
+func cycle(k,values):
+	var s=game.p.settings
+	s[k]=values[(values.find(s.get(k,values[0]))+1)%values.size()]
+	write()
+
+func toggle(k,value):
+	game.p.settings[k]=not game.p.settings.get(k,value)
+	write()
+
+func report():
+	var p=game.p
+	var period=game.lesson.dates(game.clock.date,days)
+	var today=p.trials.filter(func(t):return t.get("day") in period)
+	var stats=game.lesson.usage(p,game.clock.date,days)
+	var r=game.lesson.summary(today)
+	ui.text("玩了 %d 分钟    独立 %d    辅助 %d    跳过 %d    有输入 %d"%[stats.total/60,r.independent,r.assisted,r.skip,r.valid],115,235,716,48,21,ui.WHITE,0)
+	for i in 3:
+		var span=[1,7,30][i]
+		ui.button(["今天","7 天","30 天"][i],827+i*108,234,99,func():days=span;page(1),ui.SUN if days==span else ui.WHITE,18,46)
+	var caption="尚无记录" if r.valid==0 else "少于五题，暂只列次数"
+	if r.valid>=5:caption="首次准确率 %.0f%%    独立率 %.0f%%    提示占比 %.0f%%    反应中位 %d ms"%[100.*r.correct/r.valid,100.*r.independent/r.valid,100.*r.help/r.valid,r.median]
+	ui.text(caption,115,286,1020,48,22,ui.SKY,0)
+	ui.text("字母掌握等级    0 未见  ·  1 示范  ·  2 帮助  ·  3 独立  ·  4 稳定  ·  5 跨场景",115,349,1060,44,21,ui.WHITE,0)
+	for i in 26:
+		var k=String.chr(KEY_A+i)
+		var lv=int(p.skills.get("symbol."+k,{}).get("level",0))
+		var x=116+i%13*79
+		var y=410+int(i/13)*78
+		ui.panel(x,y,69,65,["203e62","2e5980","33749a","257f93","148783","168657"][lv],13)
+		ui.text(k+" "+str(lv),x,y,69,65,20)
+	var keys=game.lesson.review_keys(p,int(Time.get_unix_time_from_system()))
+	ui.text("建议复习    "+("、".join(keys) if keys else "暂无到期字母"),115,557,682,48,22,ui.SUN,0)
+	if keys:
+		ui.button("预览复习任务",825,558,306,func():
+			family.preview=family.Plan.parse("今天在车库复习"+"、".join(keys),p)
+			page(3),ui.SKY,21,51)
+	ui.text("时段内练习 %.1f 分钟，占 %.0f%%。掌握等级按累计记录计算。手指图仅作示范。"%[stats.practice/60,stats.percent],115,621,1054,45,20,ui.SKY,0)
+
+var calibration=""
+func calibrate():
+	calibration="AFJ"
+	next_key()
+
+func next_key():
+	shell("实体键位检查")
+	ui.text("按下  "+calibration[0]+"  键" if calibration else "三个键都能正常识别",151,270,978,121,40,ui.SUN)
+	ui.button("返回设置",432,552,411,func():calibration="";page(0),ui.WHITE)
+
+func courses():
+	if not unlocked:return
+	shell("练习室内容与提示")
+	var settings=game.p.settings
+	if not settings.has("hidden"):settings.hidden=[]
+	ui.text("选择练习室里开放的项目。首周和家长任务使用各自的练习安排。",116,165,1046,52,22,ui.SKY,0)
+	for i in game.school.TYPES.size():
+		var skill=game.school.TYPES[i]
+		var off=skill in settings.hidden
+		ui.button(game.school.CHOICES[i]+("  ·  关" if off else "  ·  开"),118+i%4*261,241+int(i/4)*82,246,func():
+			if off:settings.hidden.erase(skill)
+			else:settings.hidden.append(skill)
+			game.save()
+			courses(),ui.NAVY if off else ui.SKY,21,61)
+	ui.text("起始提示",116,502,167,58,22)
+	for i in 4:
+		ui.button(["自动渐退","左右分区","亮目标键","手指示范"][i],301+i*211,504,198,func():
+			settings.guide=i
+			game.save()
+			courses(),ui.SUN if int(settings.get("guide",0))==i else ui.WHITE,21,55)
+	ui.button("返回区域与奖励",389,614,496,page.bind(2),ui.WHITE,21,60)
+	if game.info:ui.text(game.info,156,679,966,44,20,ui.SUN)
+
+func observe():
+	shell("家长观察 · 不计入学习成绩")
+	ui.text("在空白文本页练习后，手动记录三个键的表现。只保存在本机。",115,176,1040,63,23)
+	for i in 3:
+		var value=game.p.get("transfer",{}).get(str(i),["","未观察"])
+		var e=ui.field("键",144,271+i*90,119)
+		e.max_length=1
+		e.text=value[0]
+		for j in 3:
+			var label=["独立","提示","跳过"][j]
+			ui.button(label,302+j*274,271+i*90,245,func():
+				var k=e.text.to_upper()
+				if k.length()==1 and k in "ABCDEFGHIJKLMNOPQRSTUVWXYZ":
+					if not game.p.has("transfer"):game.p.transfer={}
+					game.p.transfer[str(i)]=[k,label]
+					game.save()
+					observe(),ui.SUN if label==value[1] else ui.WHITE,21,56)
+	ui.button("返回设置",425,592,431,page.bind(0),ui.SKY)

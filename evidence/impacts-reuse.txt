@@ -1,0 +1,6 @@
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+First cold scene ms 64.394
+20 cycles hits=20 frames=3378 p95_ms=17.572 max_ms=71.12 reset_max_ms=7.54
+Largest gaps [ms, cycle, frame in cycle, ms since hit, previous physics ms, timing monitor process ms] [[71.12, 1, 1, -1, 0.0, 0.0], [25.864, 9, 157, 1619.99, 0.866, 0.043], [25.582, 7, 60, 1.874, 3.195, 9.442], [24.946, 13, 60, 1.106, 0.922, 12.082]]

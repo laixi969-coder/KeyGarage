@@ -1,0 +1,10 @@
+.DS_Store
+.tools/
+dist/
+.godot/
+*.blend1
+*.log
+*.bak
+*.tmp
+profiles/
+__pycache__/

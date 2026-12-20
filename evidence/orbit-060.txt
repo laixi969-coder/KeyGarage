@@ -1,0 +1,12 @@
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+base pose 1.0 zoom 7.95 min orange samples 0/600
+base pose 1.0 zoom 5.0 min orange samples 68/600
+base pose 0.57 zoom 7.95 min orange samples 0/600
+base pose 0.57 zoom 5.0 min orange samples 2/600
+base pose 0.0 zoom 7.95 min orange samples 36/600
+base pose 0.0 zoom 5.0 min orange samples 90/600
+garage pose 0.0 zoom 7.95 min orange samples 31/600
+garage pose 0.0 zoom 5.0 min orange samples 140/600
+Orbit samples 576 low visibility 21

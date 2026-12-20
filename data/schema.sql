@@ -1,0 +1,11 @@
+PRAGMA foreign_keys=ON;
+CREATE TABLE profile(id TEXT PRIMARY KEY,nickname TEXT,theme TEXT,settings_json TEXT NOT NULL,version INTEGER NOT NULL);
+CREATE TABLE session(id TEXT PRIMARY KEY,pid TEXT NOT NULL REFERENCES profile ON DELETE CASCADE,started_utc TEXT NOT NULL,active_ms INTEGER DEFAULT 0,zone TEXT);
+CREATE TABLE trial(id TEXT PRIMARY KEY,sid TEXT NOT NULL REFERENCES session ON DELETE CASCADE,skill TEXT NOT NULL,zone TEXT,first_key TEXT,hint INTEGER CHECK(hint BETWEEN 0 AND 3),result TEXT CHECK(result IN ('independent','assisted','retry','skip','demo')),latency_ms INTEGER,at_utc TEXT NOT NULL);
+CREATE TABLE mastery(pid TEXT REFERENCES profile ON DELETE CASCADE,skill TEXT,level INTEGER CHECK(level BETWEEN 0 AND 5),due_utc TEXT,history_json TEXT,PRIMARY KEY(pid,skill));
+CREATE TABLE award(pid TEXT REFERENCES profile ON DELETE CASCADE,milestone TEXT,item TEXT,coins INTEGER,at_utc TEXT,PRIMARY KEY(pid,milestone));
+CREATE TABLE checkpoint(pid TEXT PRIMARY KEY REFERENCES profile ON DELETE CASCADE,state_json TEXT NOT NULL,updated_utc TEXT);
+CREATE TABLE plan(id TEXT PRIMARY KEY,pid TEXT REFERENCES profile ON DELETE CASCADE,plan_json TEXT,approved INTEGER DEFAULT 0);
+CREATE TABLE memory(pid TEXT REFERENCES profile ON DELETE CASCADE,k TEXT,v TEXT,approved INTEGER DEFAULT 0,PRIMARY KEY(pid,k));
+CREATE INDEX due_idx ON mastery(pid,due_utc);
+CREATE INDEX trial_idx ON trial(sid,skill,at_utc);

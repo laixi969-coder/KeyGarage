@@ -1,0 +1,43 @@
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+SHOT ~/Library/Application Support/Godot/app_userdata/KeyGarage/pose0.png
+SHOT ~/Library/Application Support/Godot/app_userdata/KeyGarage/pose10.png
+SHOT ~/Library/Application Support/Godot/app_userdata/KeyGarage/pose22.png
+SHOT ~/Library/Application Support/Godot/app_userdata/KeyGarage/pose37.png
+SHOT ~/Library/Application Support/Godot/app_userdata/KeyGarage/pose48.png
+SHOT ~/Library/Application Support/Godot/app_userdata/KeyGarage/pose58.png
+SHOT ~/Library/Application Support/Godot/app_userdata/KeyGarage/pose73.png
+SHOT ~/Library/Application Support/Godot/app_userdata/KeyGarage/pose87.png
+SHOT ~/Library/Application Support/Godot/app_userdata/KeyGarage/pose100.png
+SHOT ~/Library/Application Support/Godot/app_userdata/KeyGarage/pose101.png
+2026-12-19 18:55:41.001 KeyGarage[36949:9461410] error messaging the mach port for IMKCFRunLoopWakeUpReliable
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+rendered pixels (1440, 900)
+SHOT ~/Library/Application Support/Godot/app_userdata/KeyGarage/home.png
+SHOT ~/Library/Application Support/Godot/app_userdata/KeyGarage/garage.png
+SHOT ~/Library/Application Support/Godot/app_userdata/KeyGarage/ask.png
+SHOT ~/Library/Application Support/Godot/app_userdata/KeyGarage/drive.png
+M1 true coins 5 pos (0.0, -0.034057, -18.97917)
+SHOT ~/Library/Application Support/Godot/app_userdata/KeyGarage/track.png
+SHOT ~/Library/Application Support/Godot/app_userdata/KeyGarage/city.png
+SHOT ~/Library/Application Support/Godot/app_userdata/KeyGarage/stunt.png
+SHOT ~/Library/Application Support/Godot/app_userdata/KeyGarage/base.png
+SHOT ~/Library/Application Support/Godot/app_userdata/KeyGarage/regions.png
+SHOT ~/Library/Application Support/Godot/app_userdata/KeyGarage/rally.png
+SHOT ~/Library/Application Support/Godot/app_userdata/KeyGarage/style.png
+SHOT ~/Library/Application Support/Godot/app_userdata/KeyGarage/lessons.png
+SHOT ~/Library/Application Support/Godot/app_userdata/KeyGarage/word.png
+SHOT ~/Library/Application Support/Godot/app_userdata/KeyGarage/cards.png
+SHOT ~/Library/Application Support/Godot/app_userdata/KeyGarage/release.png
+SHOT ~/Library/Application Support/Godot/app_userdata/KeyGarage/assembly.png
+SHOT ~/Library/Application Support/Godot/app_userdata/KeyGarage/adult0.png
+SHOT ~/Library/Application Support/Godot/app_userdata/KeyGarage/adult1.png
+SHOT ~/Library/Application Support/Godot/app_userdata/KeyGarage/adult2.png
+SHOT ~/Library/Application Support/Godot/app_userdata/KeyGarage/adult3.png
+SHOT ~/Library/Application Support/Godot/app_userdata/KeyGarage/adult4.png
+SHOT ~/Library/Application Support/Godot/app_userdata/KeyGarage/adult5.png
+SHOT ~/Library/Application Support/Godot/app_userdata/KeyGarage/subjects.png
+SHOT ~/Library/Application Support/Godot/app_userdata/KeyGarage/rescue.png

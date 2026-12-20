@@ -1,0 +1,74 @@
+extends SceneTree
+var failed=false
+func check(ok,label):
+	if not ok:failed=true
+	print("PASS " if ok else "FAIL ",label)
+func _initialize():
+	run.call_deferred()
+
+func run():
+	var game=preload("res://main.tscn").instantiate()
+	root.add_child(game)
+	var g=game.garage
+	var w=game.world
+	var c=w.car
+	game.p.actions=[KEY_A,KEY_S,KEY_D]
+	g.select("base")
+	var inside=true
+	for i in range(101):
+		c.pose(i*.01)
+		for node in c.joints.values():
+			var bounds=node.transform*node.get_aabb()
+			if bounds.end.y>5.1 or bounds.position.y<-.095:inside=false
+	check(inside,"all posed joints inside ground and head limits across 101 samples")
+	c.pose(0.)
+	var ok=true
+	for i in 10:
+		c.slow=i%2==1
+		c.destination=1
+		for j in 105:c.morph(.1)
+		ok=ok and c.eyes.emission_enabled and c.fraction==1.
+		c.destination=0
+		for j in 105:c.morph(.1)
+		for node in c.fixed_pose:
+			ok=ok and node.transform.is_equal_approx(c.fixed_pose[node])
+		c.destination=1
+		g.robot("end")
+		ok=ok and c.fraction==1.
+		c.destination=0
+		g.robot("end")
+	check(ok,"10 complete reversible cycles and snaps")
+	g.select("track")
+	g.change(1)
+	for i in 1600:await physics_frame
+	check(g.drive.lap>0,"L2 circuit lap")
+	for i in 3:g.change(1)
+	check(g.drive.level==5,"L5")
+	for i in 4:g.change(-1)
+	check(g.drive.level==1,"L1")
+	w.driver.position=Vector3(120,-2,0)
+	await physics_frame
+	check(w.driver.position.length()<65,"rescue")
+	g.select("stunt")
+	g.change(1)
+	var height=0.
+	for i in 265:
+		await physics_frame
+		height=maxf(height,w.driver.position.y)
+	check(height>4.0,"take off")
+	g.select("city")
+	g.change(1)
+	g.change(1)
+	g.change(1)
+	var e=InputEventKey.new()
+	e.physical_keycode=KEY_A
+	e.pressed=true
+	game._input(e)
+	g.request_quiz()
+	game._input(e)
+	check(game.first==null and game.keys.waiting,"wait for steering release")
+	e.pressed=false
+	game._input(e)
+	game.attempt(game.target)
+	check(game.mode=="free","return to free")
+	quit(int(failed))

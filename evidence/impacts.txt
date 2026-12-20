@@ -1,0 +1,8 @@
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+Long frame [121.524, 9, 1, 1934.899, 0.99, 10.37]
+Long frame [109.967, 10, 1, 1926.077, 2.571, 13.514]
+Long frame [107.958, 14, 1, 1923.107, 1.677, 0.085]
+20 cycles hits=20 frames=3323 p95_ms=17.481 max_ms=121.524 reset_max_ms=115.558
+Largest gaps [ms, cycle, frame in cycle, ms since hit, previous physics ms, timing monitor process ms] [[121.524, 9, 1, 1934.899, 0.99, 10.37], [109.967, 10, 1, 1926.077, 2.571, 13.514], [107.958, 14, 1, 1923.107, 1.677, 0.085], [94.999, 17, 1, 1908.463, 4.974, 2.334]]

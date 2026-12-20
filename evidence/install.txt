@@ -1,0 +1,7 @@
+~/Desktop/小小车库-备份-20261219-185526-36812.app
+--prepared:~/Desktop/小小车库.app/Contents/MacOS/KeyLock
+--validated:~/Desktop/小小车库.app/Contents/MacOS/KeyLock
+~/Desktop/小小车库.app: valid on disk
+~/Desktop/小小车库.app: satisfies its Designated Requirement
+~/Desktop/小小车库.app
+Verified backup moved to ~/Desktop/KeyGarage-Desktop/KeyGarage-Desktop/KeyGarage/dist/mac/20261219-181830/桌面备份.app

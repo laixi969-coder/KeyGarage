@@ -1,0 +1,111 @@
+{
+  "theme": "comet",
+  "version": 1,
+  "assets": [
+    {
+      "id": "car_comet",
+      "source": "assets/comet/comet.glb",
+      "sha256": "339561b0c71636ef412c79009b691d7d2dda2a921887a5a327f0591436c4f3e5"
+    },
+    {
+      "id": "wheels",
+      "source": "assets/comet/wheel.glb",
+      "sha256": "00951c88f810f202839a8123949bb58ea1dad478a5afe15772b52aa71630d3f3"
+    },
+    {
+      "id": "garage",
+      "source": "assets/comet/hangar.glb",
+      "sha256": "970c34d802e616d38b4c6a5a0fca9b4367e4595b25014dfbf6df64c8117c42e8"
+    },
+    {
+      "id": "rally",
+      "source": "assets/comet/rally.glb",
+      "sha256": "88d028a612a5d1deb52e99389cababacd69ad2988635d29d78a9790d56673044"
+    },
+    {
+      "id": "launch",
+      "source": "assets/comet/launch.glb",
+      "sha256": "bccf1f075d92c35877c20142f605ac9301491f5cfebfd13cc2a5ba20c83469ed"
+    },
+    {
+      "id": "arm",
+      "source": "assets/comet/service.glb",
+      "sha256": "8a53451108f69f1c513baa0bbd14793d1d2f38a56e27f0564dd5a93d0fb54dec"
+    },
+    {
+      "id": "abs_block",
+      "source": "assets/comet/snap.glb",
+      "sha256": "e2ee83de172382574dbf9495e1ecdb69991ab40f311c8ba6189ebaf33b3d8cb4"
+    },
+    {
+      "id": "districts",
+      "source": "landmarks.gd",
+      "sha256": "5816039a309596d090a31b7831881838b7419913dc6d34cd35915b85876bffd0"
+    },
+    {
+      "id": "map",
+      "source": "minimap.gd",
+      "sha256": "aea6c53d841db543921937dbf130b5282c97e412aea7686435857d1cf44032d1"
+    },
+    {
+      "id": "cards",
+      "source": "school.gd",
+      "sha256": "269f25cf89e7ec6ce91225929a274703819b634480e81ffadeb8c76434018db1"
+    },
+    {
+      "id": "robot",
+      "source": "assets/comet/mecha.glb",
+      "sha256": "b9c0b1b6d511f8718c21241a23aacbf9e6beea0487c6f55bd41b0a135a52ce48"
+    },
+    {
+      "id": "icon",
+      "source": "assets/icon.svg",
+      "sha256": "ae80f47a89ccaf35f1688409c69fe3f720ea53463405c7e3e266a744bbddfa51"
+    },
+    {
+      "id": "zones",
+      "source": "zone_badge.gd",
+      "sha256": "f903fe34d609c7edd3de954862de5ad503ce66d240df1c4abc453214c0646ef0"
+    },
+    {
+      "id": "block_set",
+      "source": "world.gd",
+      "sha256": "68afa456d8d2e7a8c208506a2dea6817137e3949c1139fa752a4e80236a7046b"
+    },
+    {
+      "id": "circuit",
+      "source": "tracks.gd",
+      "sha256": "147da00136bb304c7754100d778e60d466191c50ca99b4d68a0ff89efdad026f"
+    },
+    {
+      "id": "scenery",
+      "source": "detail.gd",
+      "sha256": "55820208263890234ce6b74c74ee79a31e5b2bce4b4b87b17357f5c472f8b783"
+    },
+    {
+      "id": "transform",
+      "source": "vehicle.gd",
+      "sha256": "ef44a40db9987d6b1dabf4d894b5a72cc97b55e2844778caadce3289d0628afe"
+    },
+    {
+      "id": "audio",
+      "source": "core/voice.gd",
+      "sha256": "c38c56129914c7fe5091ac6ad76dc1283da709cd12c41eb81793e0dafa3f9145"
+    },
+    {
+      "id": "week",
+      "source": "data/week1.json",
+      "sha256": "0e25f42c4aa70a802f5b76dc84d0419a1e6063c6e6b15bcdf3147de8200051fd"
+    },
+    {
+      "id": "keyboard",
+      "source": "keyboard.gd",
+      "sha256": "5c6be47f4b33ae8ff664388ed03492863a186950019be207a6e74528fba32479"
+    },
+    {
+      "id": "panel",
+      "source": "ui.gd",
+      "sha256": "3bb4d06864a1cae1514e5a0687791b9c051be62702c1ae0d1ec470b7a54a00af"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+PASS create profile
+PASS restore paint
+PASS recover backup
+PASS future protected
+PASS edge only
+PASS next press
+PASS free keys
+PASS command ignored
+PASS demo and no loss
+PASS 20 impacts, 5 coins
+PASS hold cleared
+PASS reloaded assisted runs
+Guard create, verify, reject, throttle true
+PASS 3/4 + skip
+PASS notices once and pause
+PASS short session
+PASS one session cannot master
+PASS week plus independent in another zone

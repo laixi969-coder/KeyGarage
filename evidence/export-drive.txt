@@ -1,0 +1,16 @@
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+loop peak and max displacement 16.2797203063965 0.36044898629189
+PASS ramp to full vertical loop at cruise
+PASS loop collected
+loop peak and max displacement 16.2797985076904 0.39131224155426
+PASS ramp to full vertical loop at boost
+PASS loop collected
+bridge 3.67499995231628 (0.000004, 0.079016, 43.11708) 21.0
+PASS bridge deck up and down
+stop (0.000005, 0.075, 53.44208) 0.0
+PASS brake first
+PASS reverse after stop
+PASS slip angle and tyre marks
+PASS grip restored on release
+PASS guided parking stops at bay

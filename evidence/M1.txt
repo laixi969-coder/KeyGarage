@@ -1,0 +1,10 @@
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+PASS edge only
+PASS next press
+PASS free keys
+PASS command ignored
+PASS demo and no loss
+PASS 20 impacts, 5 coins
+PASS hold cleared
+PASS reloaded assisted runs

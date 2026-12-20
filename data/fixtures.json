@@ -1,0 +1,55 @@
+{
+  "trials": [
+    {
+      "target": "A",
+      "first_key": "A",
+      "hint": 0,
+      "result": "independent"
+    },
+    {
+      "target": "A",
+      "first_key": "A",
+      "hint": 0,
+      "result": "independent"
+    },
+    {
+      "target": "A",
+      "first_key": "A",
+      "hint": 0,
+      "result": "independent"
+    },
+    {
+      "target": "A",
+      "first_key": "A",
+      "hint": 2,
+      "result": "assisted"
+    },
+    {
+      "target": "A",
+      "first_key": null,
+      "hint": 0,
+      "result": "skip"
+    }
+  ],
+  "expected": {
+    "valid": 4,
+    "independent": 3,
+    "independent_rate": 0.75,
+    "skip": 1
+  },
+  "reward": {
+    "milestones": [
+      "first_wall",
+      "first_wall"
+    ],
+    "expected_coins": 5
+  },
+  "clock": {
+    "seconds": 180,
+    "expected_notice_seconds": [
+      180,
+      60,
+      0
+    ]
+  }
+}
