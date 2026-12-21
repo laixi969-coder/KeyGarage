@@ -13,12 +13,14 @@ var rider
 var screen_height=1.
 var parts={}
 var rest={}
+var outlets=[]
 
 func _init():
 	add_child(model)
 	for part in model.find_children("*","MeshInstance3D",true,false):
 		parts[str(part.name)]=part
 		rest[str(part.name)]=part.transform
+	outlets=[parts.PipeL.get_node("OutletL"),parts.PipeR.get_node("OutletR")]
 	front=parts.FrontTyre
 	rear=parts.RearTyre
 	screen=parts.Windshield
@@ -57,7 +59,7 @@ func unfold(joints,h,tuck,arms,rise):
 	var shell=Transform3D(Basis(Vector3.RIGHT,-.278*rise),chest).scaled_local(Vector3(1.447,1.21,.747))
 	fold("Mask",shell,arms,h)
 	fold("Windshield",shell.translated_local(Vector3(0,.08,-.11)).scaled_local(Vector3(1.,.462*screen_height,1.)),arms,h)
-	fold("Chassis",Transform3D(Basis(Vector3.RIGHT,-.48),Vector3(0,h+.455,.099)).scaled_local(Vector3(.877,.735,.62)),rise,h)
+	fold("Chassis",Transform3D(Basis(Vector3.RIGHT,-.48),Vector3(0,h+.539,.228)).scaled_local(Vector3(.813,.636,.548)),rise,h)
 	fold("Tail",Transform3D(Basis(Vector3.RIGHT,1.27).scaled(.71*Vector3.ONE),Vector3(0,h+1.143,.52)),tuck,h)
 	fold("Bars",Transform3D(Basis(Vector3.RIGHT,-.52),Vector3(0,h+.996,.681)),tuck,h)
 	parts.SparkHead.visible=true
@@ -78,12 +80,12 @@ func unfold(joints,h,tuck,arms,rise):
 		var arc=sin(PI*sweep)
 		var pos=rest[swing].origin.lerp(mount,sweep)
 		pos+=Vector3(side*arc*(.54 if i==0 else 1.04),h*(1.-sweep)+arc*.22,-.24*arc)
-		var hub=Basis(Vector3.UP,side*.95*sweep)
+		var hub=Basis(Vector3.UP,side*1.056*sweep)
 		tyre.transform=Transform3D((hub*Basis(Vector3.RIGHT,-PI*sweep)).scaled_local(Vector3.ONE*(1.-.244*sweep)),pos)
 		parts[swing].transform=Transform3D(Basis(Vector3.UP,-side*.37*sweep)*Basis(Vector3.RIGHT,(.41 if i==0 else 1.94)*sweep),pos)
 		var elbow=joints["Elbow"+suffix].transform
-		var guard=elbow.translated_local(Vector3(side*.041,-.31,-.26))
-		guard.basis=(Basis(Vector3.UP,side*.93)*Basis(Vector3.RIGHT,-.33)).scaled_local(Vector3(.682,.664,.531))
+		var guard=elbow.translated_local(Vector3(side*.043,-.414,-.222))
+		guard.basis=elbow.basis*(Basis(Vector3.UP,side*1.15)*Basis(Vector3.RIGHT,1.29)).scaled_local(Vector3(.479,.384,.47))
 		fold("Cowl"+suffix,guard,arms,h)
 		var pack=Vector3(side*.606,h+1.216,.425)
 		var fins=Basis(Vector3.BACK,-side*.67)*Basis(Vector3.RIGHT,-1.26)

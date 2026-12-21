@@ -3,6 +3,7 @@ extends RefCounted
 const UI=preload("res://ui.gd")
 const Keyboard=preload("res://keyboard.gd")
 const Lesson=preload("res://core/lesson.gd")
+const Gowns=preload("res://core/gowns.gd")
 const Stage=preload("res://palace_stage.gd")
 const ROOMS=["build","dress","make","eat","bed","flowers","rabbit"]
 const TITLES=["搭城堡","试衣间","公主彩妆","去餐厅","去卧室","小花房","找小兔"]
@@ -25,7 +26,9 @@ var quiet=false
 var group=""
 var task=0
 var next_value=-1
-var look=""
+var gallery=false
+var cursor=0
+var look=-1
 var question={}
 var paused_question={}
 var hint=0
@@ -93,7 +96,7 @@ func roof(g):
 	g.save()
 
 func activity():
-	if look:return "换上"+look
+	if look>=0:return "换上"+Gowns.SETS[look].name
 	match data.room:
 		"build":return "城堡搭好啦" if completed() else PIECES[int(data.built)]
 		"flowers":return "花桌布置好啦" if completed() else ["左边","中间","右边"][data.flowers.size()]+"放"+FLOWERS[task]
@@ -108,9 +111,10 @@ func visit(g,room,opening=false):
 		return
 	if sleeping() and room!="bed":data.sleep=0
 	answers=0
+	gallery=false
 	data.room=room
 	task=data.flowers.size()%3 if room=="flowers" else 0
-	look=""
+	look=-1
 	next_value=-1
 	cooldown=0.
 	praise=""
@@ -158,6 +162,9 @@ func prepare(g):
 func toggle(g):
 	if cooldown or not can_play():return
 	quiet=not quiet
+	# A request waiting for a letter belongs to learning mode only.
+	look=-1
+	next_value=-1
 	g.voice.stop()
 	praise=""
 	cooldown=0.
@@ -165,11 +172,18 @@ func toggle(g):
 	prepare(g)
 
 func tick(g,dt):
-	stage.advance(dt)
+	if gallery and g.reminder:
+		gallery=false
+		g.keys.fence()
+		g.draw_ui()
 	if question and not available(g):
 		question={}
+		look=-1
+		next_value=-1
 		g.draw_ui()
 		return
+	if gallery:return
+	stage.advance(dt)
 	if cooldown>0:
 		cooldown=maxf(0.,cooldown-dt)
 		if not cooldown:
@@ -199,15 +213,39 @@ func choose(g,index):
 		data.food=index
 		g.schedule_save()
 	else:
-		look=""
+		look=-1
 		task=index
 		next_value=-1
 	g.draw_ui()
 	if question:repeat(g)
 
-func outfit(g,label):
-	if cooldown or data.room!="dress":return
-	look=label
+func toggle_gallery(g):
+	if cooldown or data.room!="dress" or g.mode!="castle":return
+	gallery=not gallery
+	cursor=look if look>=0 else int(data.dress)
+	g.keys.fence()
+	g.voice.stop()
+	g.draw_ui()
+	if not gallery and question:repeat(g)
+
+func browse(g,k):
+	match k:
+		KEY_LEFT,KEY_RIGHT:
+			cursor=posmod(cursor+(1 if k==KEY_RIGHT else -1),Gowns.SETS.size())
+		KEY_UP,KEY_DOWN:
+			cursor=(cursor%6) if cursor>=6 else mini(cursor+6,Gowns.SETS.size()-1)
+		KEY_SPACE,KEY_ENTER,KEY_KP_ENTER:
+			outfit(g,cursor)
+			return
+		_:return
+	g.draw_ui()
+
+func outfit(g,index):
+	if cooldown or data.room!="dress" or g.mode!="castle":return
+	gallery=false
+	g.keys.fence()
+	task=0
+	look=index
 	next_value=-1
 	if question:
 		g.draw_ui()
@@ -216,7 +254,7 @@ func outfit(g,label):
 
 func swatch(g,index):
 	if cooldown>0:return
-	look=""
+	look=-1
 	next_value=index
 	if question:
 		g.draw_ui()
@@ -282,15 +320,16 @@ func perform(g):
 				line="小兔吃蛋糕"
 				g.Rewards.earn(g.p,"bunny")
 		"dress","make":
-			if look:
-				var snow=look=="冰雪公主"
-				data.dress=2 if snow else 0
-				data.hair=data.dress
-				data.crown=0 if snow else 1
-				look=""
+			if look>=0:
+				var chosen=Gowns.SETS[look]
+				data.dress=look
+				data.hair=chosen.hair
+				data.crown=chosen.crown
+				look=-1
 			else:
 				var field=TASKS[data.room][task]
-				data[field]=next_value if next_value>=0 else (int(data[field])+1)%3
+				var count=Gowns.SETS.size() if field=="dress" else 3
+				data[field]=next_value if next_value>=0 else (int(data[field])+1)%count
 			next_value=-1
 			if not quiet and available(g):task=(task+1)%3
 		"eat":
@@ -311,11 +350,49 @@ func perform(g):
 		g.voice.fx()
 		if line!="找对啦" or (available(g) and not quiet):g.voice.say(line)
 	praise=before+"  ✓" if line=="找对啦" else line
-	cooldown=1.28
+	cooldown=.36 if quiet and data.room in TASKS else 1.28
 	g.schedule_save()
 	g.draw_ui()
 
+func gallery_panel(g):
+	var u=g.ui
+	u.panel(0,0,1280,800,"352240dc",0)
+	u.panel(33,23,1214,754,"412d50f5",37,"ffdbeb",7)
+	u.text("礼服图册",73,47,245,57,39,"fff0e3",HORIZONTAL_ALIGNMENT_LEFT)
+	u.text("共 %d 套   ·   挑一件喜欢的礼服"%Gowns.SETS.size(),340,47,600,57,25,PINK)
+	u.button("返回试衣间",1022,46,188,toggle_gallery.bind(g),UI.WHITE,23,60)
+	for i in Gowns.SETS.size():
+		var chosen=Gowns.SETS[i]
+		var row=i/6
+		var count=mini(6,Gowns.SETS.size()-row*6)
+		var x=640-count*96+(i%6)*192+7
+		var y=129+row*261
+		var tint="ffdfac" if i==cursor else ("fae2ee" if chosen.side==0 else "e3eeff")
+		var tile=u.button(chosen.name,x,y,178,outfit.bind(g,i),tint,22,241)
+		for state in ["normal","hover","pressed"]:
+			tile.get_theme_stylebox(state).content_margin_top=187
+		var cut=AtlasTexture.new()
+		cut.atlas=Stage.SHEETS[chosen.sheet]
+		cut.region=Gowns.region(chosen)
+		cut.filter_clip=true
+		var icon=TextureRect.new()
+		icon.texture=cut
+		icon.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+		icon.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		var width=184.*cut.region.size.x/cut.region.size.y
+		u.place(icon,x+89-width*.5,y+8,width,184)
+		if i==int(data.dress):
+			u.panel(x+7,y+7,49,30,NAVY,13)
+			u.text("已穿",x+7,y+7,49,30,15,UI.WHITE)
+		if cursor==i:
+			u.panel(x+149,y+10,18,18,"944166",9,"fff1bf")
+	u.text("← → 选礼服     空格选定     回到试衣间按对字母再穿上" if question else "← → 选礼服     空格穿上",95,665,1090,68,23,UI.WHITE)
+
 func panel(g):
+	if gallery:
+		gallery_panel(g)
+		return
 	var u=g.ui
 	var room=data.room
 	var color=AQUA if praise else "ffdfaa"
@@ -331,20 +408,26 @@ func panel(g):
 	u.text(TITLES[ROOMS.find(room)],34,166,232,43,29,PINK)
 	u.text(activity(),32,210,236,40,22,UI.WHITE)
 	if room=="dress" and not g.reminder:
-		for i in 2:
-			var label=["玫瑰公主","冰雪公主"][i]
-			u.button(("✓  " if look==label else "")+label,378+i*351,26,174,outfit.bind(g,label),[PINK,AQUA][i],24,66)
+		u.button("礼服图册",394,26,195,toggle_gallery.bind(g),PINK,25,66)
+		var shown=look if look>=0 else int(data.dress)
+		u.panel(601,26,285,66,NAVY,24)
+		u.text(("待换  " if look>=0 else "")+Gowns.SETS[shown].name+"   %d/%d"%[shown+1,Gowns.SETS.size()],601,26,285,66,22,UI.WHITE)
 	if room in TASKS:
 		var field=TASKS[room][task]
 		for j in 3:
 			u.button(LABELS[TASKS[room][j]],30,278+j*82,240,choose.bind(g,j),color if task==j else NAVY,24,66)
-		var palette={"dress":Stage.PARTY,"hair":Stage.HAIR,"crown":["f0cd99","e598b6","c4a7de"],"cheek":["ffefe7","e68880","c57896"],"lips":Stage.TINT,"sticker":["ffefe7","f0cd99","f7c5db"]}[field]
-		u.panel(30,538,240,102,NAVY,21)
-		for i in 3:
-			var glyph="✓" if i==(next_value if next_value>=0 else data[field]) else ""
-			if field=="sticker":glyph=["清","★","✿"][i]+glyph
-			elif field=="cheek" and i==0:glyph="清"+glyph
-			u.button(glyph,44+i*73,556,64,swatch.bind(g,i),palette[i],20,63)
+		if field=="dress":
+			var current=look if look>=0 else int(data.dress)
+			u.button("上一套",30,552,113,outfit.bind(g,posmod(current-1,Gowns.SETS.size())),UI.WHITE,22,68)
+			u.button("下一套",155,552,115,outfit.bind(g,(current+1)%Gowns.SETS.size()),PINK,22,68)
+		else:
+			var palette={"hair":Stage.HAIR,"crown":["f0cd99","e598b6","c4a7de"],"cheek":["ffefe7","e68880","c57896"],"lips":Stage.TINT,"sticker":["ffefe7","f0cd99","f7c5db"]}[field]
+			u.panel(30,538,240,102,NAVY,21)
+			for i in 3:
+				var glyph="✓" if i==(next_value if next_value>=0 else data[field]) else ""
+				if field=="sticker":glyph=["清","★","✿"][i]+glyph
+				elif field=="cheek" and i==0:glyph="清"+glyph
+				u.button(glyph,44+i*73,556,64,swatch.bind(g,i),palette[i],20,63)
 	elif room=="build":
 		u.panel(30,278,240,89,NAVY,21)
 		u.text("搭好了  %d / %d"%[data.built,PIECES.size()],35,285,230,38,21)

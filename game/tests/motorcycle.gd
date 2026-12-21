@@ -118,8 +118,8 @@ func run():
 	await frames(24)
 	check(w.coast.distance>pos and g.p.trials.size()==1 and w.coast.lane<0 and c.bike.rotation.z>.15,"answer while accelerating and banking left")
 	var trail=w.coast.jets[0]
-	var outlet=c.bike.to_global(Vector3(-.603,.988,1.539))
-	if not w.low:check(trail.visible and (trail.global_transform*Vector3(0,0,-.45)).distance_to(outlet)<.15,"boost stays attached to the leaning exhaust")
+	var outlet=c.bike.to_global(Vector3(-.657,1.148,1.508))
+	if not w.low:check(trail.visible and (trail.global_transform*Vector3(0,0,-.5)).distance_to(outlet)<.015,"boost stays attached to the leaning exhaust")
 	await shot("lean")
 	key(KEY_LEFT,false)
 	key(KEY_SPACE,false)

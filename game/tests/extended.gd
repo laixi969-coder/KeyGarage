@@ -25,11 +25,11 @@ func run():
 	for i in 180:
 		key(KEY_A,true,true)
 		await physics_frame
-	check(g.world.car.headlights.emission_enabled,"3 simulated seconds single action")
+	check(g.world.car.lights_on,"3 simulated seconds single action")
 	key(KEY_A,false)
 	key(KEY_A,true)
 	key(KEY_A,false)
-	check(not g.world.car.headlights.emission_enabled,"release rearms")
+	check(not g.world.car.lights_on,"release rearms")
 	g.school.choose(0)
 	var alphabet=true
 	for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ":
@@ -77,7 +77,7 @@ func run():
 		for i in 10:
 			g.garage.robot("again")
 			for frame in (610 if slow else 250):car.morph(1./60)
-			valid=valid and car.fraction==1 and car.eyes.emission_enabled
+			valid=valid and car.fraction==1 and car.eyes.emission_energy_multiplier>0.
 			g.garage.robot("rewind")
 			for frame in (610 if slow else 250):car.morph(1./60)
 			valid=valid and car.fraction==0 and not car.mech.visible

@@ -164,7 +164,7 @@ func animate(dt,jet,slip):
 	star.rotate_y(dt*1.6)
 	for i in 2:
 		boost[i].visible=jet and not w.low
-		boost[i].transform=(w.driver.transform*w.car.exhaust(i)).scaled_local(Vector3(.156,.156,1.77))
+		if boost[i].visible:boost[i].global_transform=w.car.exhaust(i,Vector3(.156,.156,1.77))
 		if slip and (i==0 or not w.car.biking) and not w.low and Engine.get_physics_frames()%2==0:
 			var mark=drift.pop_front() if drift.size()>=64 else w.make(root,Vector3.ZERO,Vector3(.23,.014,1.39),"182d47")
 			mark.transform=w.driver.transform.translated_local(Vector3(0,.118,1.19) if w.car.biking else Vector3(-.99+i*1.98,.118,1.35)).scaled_local(Vector3(.23,.014,1.39))

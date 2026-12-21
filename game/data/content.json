@@ -10,7 +10,17 @@
     {
       "id": "castle_scene",
       "source": "palace_stage.gd",
-      "sha256": "b3be1b40fb7258f00839e78b4bafff8b4b6e11743800af675840619a8de0cc76"
+      "sha256": "9cc7e76b628718ad6ab0f2bbd245987d56461f8a63918901fa76729268fd3682"
+    },
+    {
+      "id": "gowns",
+      "source": "core/gowns.gd",
+      "sha256": "4a3d124e0c70f99092ddbdaaf913fd5eeb598443cc4755da0e3d1de5f6862f40"
+    },
+    {
+      "id": "hair_mask",
+      "source": "assets/comet/hair.svg",
+      "sha256": "90876cbc1aba178049900d75cb17b6ef26c910d9cb381023745e474c62be2bd3"
     },
     {
       "id": "companions",
@@ -20,22 +30,22 @@
     {
       "id": "car_comet",
       "source": "assets/comet/comet.glb",
-      "sha256": "abf390c467ff2063dd669cdf02eaa86bdad61ea5e9a879501a3598ab34ec45a4"
+      "sha256": "4d50541d78fbdcb47f790872da37e8406fc03c72dfde44bd0ececed0f24147e4"
     },
     {
       "id": "motorcycle",
       "source": "assets/comet/moto.glb",
-      "sha256": "fbe40d1954fb50bc9adaae05cf1b7b3a4e84ca3cce4a2d582d84bfce0bb54c5e"
+      "sha256": "00b595e567b386114328041361878e958f45035b09fc476a8003cb6df4a1040c"
     },
     {
       "id": "rider",
       "source": "motorcycle.gd",
-      "sha256": "0baad0b013f271d496736a970a75d610a54a0cb611702a68d768c71cddfa7616"
+      "sha256": "bf4cbc4240d22f36bba90928be277e6b07a9dd8c988d407e61e0cfaadf39319c"
     },
     {
       "id": "wheels",
       "source": "assets/comet/wheel.glb",
-      "sha256": "1e901f8bafcaa937e41ab4bd9288591fc21c7acd1bec17ff1a55af605728f067"
+      "sha256": "e8df0932140aa9017530e32ad92459d93d689f1881a0ed3185798e157be61566"
     },
     {
       "id": "garage",
@@ -45,7 +55,7 @@
     {
       "id": "rally",
       "source": "assets/comet/rally.glb",
-      "sha256": "88d028a612a5d1deb52e99389cababacd69ad2988635d29d78a9790d56673044"
+      "sha256": "57647aaf5813c9ddbc480a41082e24144d987c207c8ecc09625d732aef26412c"
     },
     {
       "id": "launch",
@@ -80,7 +90,7 @@
     {
       "id": "robot",
       "source": "assets/comet/mecha.glb",
-      "sha256": "2eca1fff61faefb9b5955095157bf797eb62eb693d2ec749aa5d8b529c4af737"
+      "sha256": "337376c7c9685da9c2696d7b2ba61bdfc06b5553da9392fb2d62cdf588006f66"
     },
     {
       "id": "icon",
@@ -95,12 +105,12 @@
     {
       "id": "block_set",
       "source": "world.gd",
-      "sha256": "169c57dd9f73ad04c859c8dba5993ad922f47f4f118f3cd466e00cb54325c774"
+      "sha256": "e22e56a0d1e89eb935e0f0465f37413ab3a56c7db67acd2f330175c113ac9e8b"
     },
     {
       "id": "circuit",
       "source": "tracks.gd",
-      "sha256": "7ee289da74ad27d526a7e28182c09068500970c26992a427c0001bb0131460fe"
+      "sha256": "a4248cf6aeb125552589b4fb0a61675e0adc8d8b455c921970d3781a8ec54b2a"
     },
     {
       "id": "scenery",
@@ -120,7 +130,7 @@
     {
       "id": "transform",
       "source": "vehicle.gd",
-      "sha256": "c9c7c48145466c20ffebefa299d6f765122e32c0622628ceab07050ee718a913"
+      "sha256": "a67ea30059983dcedc8cf1416ab2138d2a6a0b2921351b7a32b3b33c582aefd5"
     },
     {
       "id": "audio",
@@ -161,6 +171,26 @@
       "id": "violet",
       "source": "assets/comet/violet.png",
       "sha256": "5cce250037bfe30e0e737b83e3d494866008f4fb20f5d17dbe8dad106fc3196a"
+    },
+    {
+      "id": "gown_tide",
+      "source": "assets/comet/gown_tide.png",
+      "sha256": "03cd51b781217b943be1aa62728d8dc8497cc0097c8574bea82224814bb0234f"
+    },
+    {
+      "id": "gown_garden",
+      "source": "assets/comet/gown_garden.png",
+      "sha256": "150e2da6e320811d4c63fe5a56f1c9af3a26685ce44f08481f715ad6fc19ee3f"
+    },
+    {
+      "id": "gown_sky",
+      "source": "assets/comet/gown_sky.png",
+      "sha256": "37b96a4c94a716ebe523ebd9407d952b04e4d36494a971bbe9985885e011602c"
+    },
+    {
+      "id": "gown_waltz",
+      "source": "assets/comet/gown_waltz.png",
+      "sha256": "13c1822e476774eaca47c383100275c1f9a704d6d4ca982705367dadcd01b4aa"
     },
     {
       "id": "salon",
@@ -205,7 +235,7 @@
     {
       "id": "costume_shader",
       "source": "costume.gdshader",
-      "sha256": "ca982a1a453b56248df30d9c3934cfbae9b73c79896bb0b1b37d0879c484bb0f"
+      "sha256": "ee8fecee0d85fe8ca7b1ca878dd4b56cfad33a6089dfe826e6750faea3acefec"
     },
     {
       "id": "ocean_shader",
@@ -220,7 +250,7 @@
     {
       "id": "studio_shader",
       "source": "studio.gdshader",
-      "sha256": "eacab9d1319b16b06a89ed110b85a0c14eac802ad5f38a3de4f0bc31149d9169"
+      "sha256": "a43296789aa67538373b76a8f1c90ead321b7eedac8e780af0d8486c23ee28d7"
     },
     {
       "id": "asphalt_shader",
@@ -265,7 +295,7 @@
     {
       "id": "coast",
       "source": "coast.gd",
-      "sha256": "cd538cb80f5ac286984a644d1480c637ac7dab5f4042914b832310dac5de4a12"
+      "sha256": "9071ea6622242ca23b7a28a7624414e011c305fc048babe998c234f3a98887ff"
     },
     {
       "id": "island",

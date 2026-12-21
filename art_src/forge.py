@@ -65,9 +65,18 @@ def group(name,pivot=(0,0,0)):
     o.name=name
     o['grouped']=True
     return o
+def socket(parent,name,position):
+    """Named attachment in game coordinates, travelling with its parent part."""
+    point=b.data.objects.new(name,None)
+    point['grouped']=True
+    b.context.collection.objects.link(point)
+    point.parent=parent
+    point.location=xyz(position)-parent.location
+    return point
+
 def export(name):
     b.ops.export_scene.gltf(filepath=str(out/(name+'.glb')),export_format='GLB',export_apply=True)
-    print(name,sum(len(f.vertices)-2 for o in b.context.scene.objects for f in o.data.polygons),'triangles')
+    print(name,sum(len(f.vertices)-2 for o in b.context.scene.objects if o.type=='MESH' for f in o.data.polygons),'triangles')
 def mesh(name,pts,faces,m,smooth=False):
     data=b.data.meshes.new(name)
     data.from_pydata([xyz(v) for v in pts],[],faces)
@@ -126,7 +135,7 @@ def wheel():
     ring((.17,0,0),.386,.004,groove)
     ring((.177,0,0),.332,.006,groove)
     ring((.181,0,0),.309,.016,steel)
-    ring((.187,0,0),.323,.005,gold)
+    ring((.19,0,0),.334,.009,material('Pinstripe','ffc21a',.27,.18))
     rotor=material('Rotor','7f8894',.55,.42)
     cyl((.18,0,0),.268,.017,rotor,n=64)
     for i in range(30):
@@ -149,6 +158,7 @@ def wheel():
                 return (r*sin(t), r*cos(t))
             blade=[spoke(r,v) for r,v in [(.068,-.07),(.181,.055),(.313,.19),(.308,.288),(.164,.156),(.075,.339)]]
             sideplate(1,blade,.195,.033,steel,.004)
+            rod((.231,.158*cos(a+k*.092),.158*sin(a+k*.092)),(.231,.312*cos(a+k*.249),.312*sin(a+k*.249)),.006,rotor,8)
             rod((.23,.095*cos(a),.095*sin(a)),(.23,.296*cos(a+k*.22),.296*sin(a+k*.22)),.004,rotor,6)
     cyl((.21,0,0),.095,.047,dark,.008,n=20)
     cyl((.237,0,0),.056,.019,gold,.005,n=6)

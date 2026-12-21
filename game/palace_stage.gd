@@ -1,6 +1,15 @@
 extends Node3D
 
 const MODEL=preload("res://assets/comet/palace.glb")
+const Gowns=preload("res://core/gowns.gd")
+const SHEETS={
+	"sisters":preload("res://assets/comet/sisters.png"),
+	"violet":preload("res://assets/comet/violet.png"),
+	"gown_tide":preload("res://assets/comet/gown_tide.png"),
+	"gown_garden":preload("res://assets/comet/gown_garden.png"),
+	"gown_sky":preload("res://assets/comet/gown_sky.png"),
+	"gown_waltz":preload("res://assets/comet/gown_waltz.png"),
+}
 const PARTY=["ed87a9","b299e6","65bee5"]
 const HAIR=["efbd79","784552","ceddfb"]
 const TINT=["d64a70","ee817b","be5388"]
@@ -22,7 +31,7 @@ const MOONLIGHT=Color("989edc")
 var festival=false
 var lanterns=Node3D.new()
 var lantern_time=0.
-var costume=ShaderMaterial.new()
+var costume=make_costume()
 var mural=StandardMaterial3D.new()
 var doll=MeshInstance3D.new()
 const HOPS=[0,2,1,0,1,2,1]
@@ -88,9 +97,6 @@ func _init():
 	mural.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
 	mural.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	room_wall.material_override=mural
-	costume.shader=preload("res://costume.gdshader")
-	costume.set_shader_parameter("sisters",preload("res://assets/comet/sisters.png"))
-	costume.set_shader_parameter("violet",preload("res://assets/comet/violet.png"))
 	doll.material_override=costume
 	build_castle()
 	garden.add_child(lanterns)
@@ -136,6 +142,28 @@ func build_castle():
 	for x in [532,748]:block(Rect2(189,613,251,640),x,591,120,59)
 	block(Rect2(691,613,501,101),640,140,330,-16)
 
+static func make_costume():
+	var material=ShaderMaterial.new()
+	material.shader=preload("res://costume.gdshader")
+	material.set_shader_parameter("hair_mask",preload("res://assets/comet/hair.svg"))
+	material.set_shader_parameter("sisters",SHEETS.sisters)
+	material.set_shader_parameter("violet",SHEETS.violet)
+	return material
+
+static func apply_outfit(material,data):
+	var dress=int(data.dress)
+	var outfit=Gowns.SETS[dress]
+	var rect=Gowns.region(outfit)
+	material.set_shader_parameter("hair_cell",Vector2(dress%3,dress/3))
+	material.set_shader_parameter("portrait_span",Vector2(rect.position.x,rect.size.x))
+	material.set_shader_parameter("gown",SHEETS[outfit.sheet])
+	material.set_shader_parameter("face_origin",outfit.face)
+	material.set_shader_parameter("native_hair",outfit.hair)
+	material.set_shader_parameter("right_side",outfit.side==1)
+	for key in ["hair","crown","sticker","cheek"]:material.set_shader_parameter(key,int(data.get(key,0)))
+	material.set_shader_parameter("rouge",Color(TINT[int(data.get("cheek",0))]))
+	material.set_shader_parameter("gloss",Color(TINT[int(data.get("lips",0))]))
+
 func show_room(w,data,room,animate=false):
 	still=w.low
 	var outside=room=="build"
@@ -170,10 +198,7 @@ func show_room(w,data,room,animate=false):
 	doll.mesh.size=Vector2(.75,1.)*height
 	doll.position=Vector3(0,8.-top-height*.5,0)
 	mouth=doll.position+Vector3(0,height*.337,1.3)
-	for key in ["hair","dress","crown","sticker","cheek"]:costume.set_shader_parameter(key,int(data[key]))
-	costume.set_shader_parameter("fabric",Color(PARTY[int(data.dress)]))
-	costume.set_shader_parameter("rouge",Color(TINT[int(data.cheek)]))
-	costume.set_shader_parameter("gloss",Color(TINT[int(data.lips)]))
+	apply_outfit(costume,data)
 	costume.set_shader_parameter("hem",.445 if seated else (.497 if kitchen or florist.visible else 1.))
 	costume.set_shader_parameter("night",bed and data.sleep>=1)
 	costume.set_shader_parameter("asleep",asleep)

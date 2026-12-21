@@ -12,7 +12,7 @@ var spawn_points: Array[Vector3] = []
 var sparks: CPUParticles3D
 var zone := ""
 func front_view():
-	return 2.27 if car.biking else 2.42
+	return 2.19 if car.biking else 2.38
 
 var orbit := 2.42
 var zoom := 7.95
@@ -446,7 +446,7 @@ func camera_step(dt=0.):
 		var framing=lerpf(zoom,maxf(zoom,6.95),t)
 		# As the head rises move inside the ring of hanging lights.
 		var dist=minf(framing,7.22-1.14*t)
-		var eye=.211 if car.biking else .187
+		var eye=lerpf(.211 if car.biking else .183,.191,t)
 		cam.position=Vector3(sin(angle)*dist,dist*eye+t*.871,cos(angle)*dist)
 		var height=.65+t*1.655
 		var half_fov=17.1+8.31*t

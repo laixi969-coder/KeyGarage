@@ -1,0 +1,274 @@
+Godot 4.5.1 / macOS / Metal / 1152 x 720
+Isolated test profiles. Excerpts from successful reruns.
+
+summary / 21 suites
+run guard rules play motion handling growth parent_flow family navigation extended audit rally coast road_letters motorcycle palace rest notes continuity speech
+
+pub / 21 suites
+run guard rules play motion handling growth parent_flow family navigation extended audit rally coast road_letters motorcycle palace rest notes continuity speech
+
+origview
+PASS vehicle views complete
+
+devview
+PASS vehicle views complete
+
+scenery
+PASS five distinct turntable views _car
+PASS five distinct turntable views _moto
+PASS car and motorcycle, both transformations and eight sectors rendered
+PASS scenery complete
+
+motorcycle
+PASS legacy profile starts with original car
+PASS preview the striped coupe
+PASS preview leaves the car kit untouched
+PASS garage selects two wheels without car parts
+PASS preview the green motorcycle
+PASS preview separate paint and high screen
+PASS cancel clears preview
+PASS motorcycle loadout saved and restored without charging coins
+PASS reject invalid bike option { "paint": 6 }
+PASS reject invalid bike option { "wings": 3 }
+PASS reject invalid bike option { "rim": -1 }
+PASS reject invalid bike option { "screen": 2.1 }
+PASS reject invalid bike option { "selected": "yes" }
+PASS reject invalid bike option []
+PASS undo restores only bike upgrades
+PASS car paint rims and body preserved
+PASS selected bike carries the rider onto the island
+PASS bike stops at the letter companion
+PASS answer while accelerating and banking left
+PASS boost stays attached to the leaning exhaust
+PASS bike straightens after releasing steering
+PASS bike rides in city
+PASS bike rides in track
+PASS bike rides in blocks
+PASS bike rides in stunt
+PASS bike completes the vertical loop
+PASS wall lesson keeps the selected rider
+PASS motorcycle can launch through the wall
+PASS bike arrives in base without car or pilot
+PASS front and rear swing to different shoulders
+PASS motorcycle gets its own robot helmet and armour
+PASS original wheels lights and optional wings mount on the robot
+PASS restores every fitted bike part after a full cycle
+PASS slow motion stops on the first joint
+PASS backward step returns to motorcycle
+PASS skipping to the end cannot double a reward
+PASS returns from robot to saved bike
+PASS resume assembly with the current motorcycle
+PASS five-key course finishes the bike robot
+PASS switching back restores original car robot
+PASS switching back again leaves no car body
+PASS fresh profile never inherits the last rider
+PASS motorcycle complete
+
+wardrobe_final
+PASS new driver gets the gold coupe
+PASS car live preview
+PASS style_car has visible body paint in the rendered centre
+PASS car live armour preview
+PASS car repaint without losing robot
+PASS preview_car has visible body paint in the rendered centre
+PASS car preview reverses without losing fittings
+PASS car fitted at displayed price
+PASS car arbitrary keys keep colour and fittings
+PASS car cancelled preview restores all parts
+PASS car persisted through reload
+PASS parked_car has visible body paint in the rendered centre
+PASS rear_car has visible body paint in the rendered centre
+PASS car island uses parked configuration
+PASS ride_car has visible body paint in the rendered centre
+PASS car blocks keeps fittings
+PASS car reset in blocks
+PASS car track keeps fittings
+PASS car reset in track
+PASS car city keeps fittings
+PASS car reset in city
+PASS car stunt keeps fittings
+PASS car reset in stunt
+PASS car base keeps fittings
+PASS car armour colour
+PASS mech_car has visible body paint in the rendered centre
+PASS car robot reversal
+PASS car saved computer work
+PASS car wall lesson
+PASS bike live preview
+PASS style_bike has visible body paint in the rendered centre
+PASS bike live armour preview
+PASS bike repaint without losing robot
+PASS preview_bike has visible body paint in the rendered centre
+PASS bike preview reverses without losing fittings
+PASS bike fitted at displayed price
+PASS bike arbitrary keys keep colour and fittings
+PASS bike cancelled preview restores all parts
+PASS bike persisted through reload
+PASS parked_bike has visible body paint in the rendered centre
+PASS rear_bike has visible body paint in the rendered centre
+PASS bike island uses parked configuration
+PASS ride_bike has visible body paint in the rendered centre
+PASS bike blocks keeps fittings
+PASS bike reset in blocks
+PASS bike track keeps fittings
+PASS bike reset in track
+PASS bike city keeps fittings
+PASS bike reset in city
+PASS bike stunt keeps fittings
+PASS bike reset in stunt
+PASS bike base keeps fittings
+PASS bike armour colour
+PASS mech_bike has visible body paint in the rendered centre
+PASS bike robot reversal
+PASS bike saved computer work
+PASS bike wall lesson
+PASS car survives bike changes
+PASS legacy installed colour is not charged on a rim change
+PASS factory paint respects model and companion
+PASS undo recovers rally kit
+PASS previously fitted legacy colour is still owned
+PASS family track lock covers all long roads
+PASS continuous closed route 2
+PASS stamp each district once after a correct key
+PASS repeated delivery gives no duplicate prize
+PASS continuous closed route 3
+PASS stamp each district once after a correct key
+PASS repeated delivery gives no duplicate prize
+PASS unfinished mission reopens on the same long route
+PASS each correct answer adds exactly one visible part, no credit for X
+PASS completed save stays complete without another job
+PASS only the roof control changes roof colour
+PASS rebuild retains the roof, badge and next group
+PASS return to the same first attempt after visiting a finished room
+PASS free replay does not award coins or practice credit twice
+PASS direct selection only changes the chosen accessory
+PASS outfit preserves makeup
+PASS wrong key cannot arrange flower 0
+PASS wrong key cannot arrange flower 1
+PASS wrong key cannot arrange flower 2
+PASS three chosen vases finish the table
+PASS flower colours and bunny progress persist
+PASS six hops lead to a real ending
+PASS replay only resets this activity
+PASS all seven activities light the completed castle
+PASS lantern festival survives a restart
+PASS malformed activity rejected
+PASS malformed activity rejected
+PASS malformed activity rejected
+PASS browsing uses play time but does not count as typing practice
+PASS gallery cancel preserves clothing and the same key
+PASS no exchange on a wrong answer
+PASS keyboard applies only the selected look and preserves makeup
+PASS wear full outfit 0 without clearing makeup
+PASS distinct visible skirt 0
+PASS wear full outfit 1 without clearing makeup
+PASS distinct visible skirt 1
+PASS wear full outfit 2 without clearing makeup
+PASS distinct visible skirt 2
+PASS wear full outfit 3 without clearing makeup
+PASS distinct visible skirt 3
+PASS wear full outfit 4 without clearing makeup
+PASS distinct visible skirt 4
+PASS wear full outfit 5 without clearing makeup
+PASS distinct visible skirt 5
+PASS wear full outfit 6 without clearing makeup
+PASS distinct visible skirt 6
+PASS wear full outfit 7 without clearing makeup
+PASS distinct visible skirt 7
+PASS wear full outfit 8 without clearing makeup
+PASS distinct visible skirt 8
+PASS wear full outfit 9 without clearing makeup
+PASS distinct visible skirt 9
+PASS wear full outfit 10 without clearing makeup
+PASS distinct visible skirt 10
+PASS free outfits give no extra typing credit
+PASS next wraps to the first dress
+PASS previous wraps to the last dress
+PASS hair and hairpin changes keep the full gown
+PASS outfit survives sleep and reload
+PASS invalid dress slot rejected
+PASS invalid dress slot rejected
+PASS invalid dress slot rejected
+PASS invalid dress slot rejected
+PASS return_home shows the saved cherry dress
+PASS home after castle shows the saved rally car
+PASS home after castle shows the fitted purple bike
+PASS preview never activates or creates a sibling
+PASS garage visible with the same car on entry
+PASS driver_home shows the saved cherry dress
+PASS sibling round trip keeps the chosen look
+PASS time reminder ends browsing and retires the question
+PASS rest starts on time without changing clothes
+PASS continuity complete
+
+looks_final
+PASS fitting complete
+
+roadfinal
+PASS stopped companion shows and voices A
+PASS stopped companion shows and voices S
+PASS stopped companion shows and voices D
+PASS stopped companion shows and voices S
+PASS second pass repeats a letter after a different key
+PASS correct responses release the throttle
+PASS quiet driving hides signs and roof badges
+PASS other drivers in track
+PASS other drivers in city
+PASS road letters complete
+
+upgrade
+PASS first visit opens parent setup under isolated temporary home
+PASS second normal instance refused before loading profiles
+PASS 0.6.11 seed preserves both finishes, fittings, driver, motorcycle, typing corrections, minutes and separate sleeping castle
+PASS 0.6.11 upgrade preserves both finishes, fittings, driver, motorcycle, typing corrections, minutes and separate sleeping castle
+PASS old wardrobe updated and reloaded on the same child
+PASS 0.6.11 verify preserves both finishes, fittings, driver, motorcycle, typing corrections, minutes and separate sleeping castle
+PASS 108 complete deliveries, including all words and sentences, survived save and reload
+PASS 284 offline speech resources loaded from the release
+
+Frame interval samples at 60 FPS cap. setup and first are reported separately, in milliseconds.
+Pre/post covers elapsed time from frame_pre_draw to frame_post_draw, not a GPU counter.
+
+releasetour / default
+RESULT track 357 frames 59.93 fps p95 17.25 max 25.31 slow 0 setup 10.15 first 44.37 draws 591 primitives 629643 stops 1
+RESULT garage 120 frames 59.98 fps p95 17.15 max 17.71 slow 0 setup 9.10 first 7.02 draws 95 primitives 1118546 stops 0
+RESULT bike 540 frames 59.99 fps p95 17.60 max 25.22 slow 0 setup 18.80 first 5.21 draws 123 primitives 1732824 stops 0
+LONG garage frame 12 at 0.000 ms 1008.3 cpu/pre 0.0 pre/post 1007.9 after 0.4
+RESULT garage 61 frames 30.61 fps p95 17.33 max 1008.32 slow 1 setup 6.82 first 9.71 draws 98 primitives 1138712 stops 0
+RESULT base 540 frames 60.00 fps p95 17.50 max 22.87 slow 0 setup 9.82 first 5.86 draws 133 primitives 1706651 stops 0
+RESULT garage 120 frames 60.00 fps p95 17.40 max 17.59 slow 0 setup 2.46 first 14.09 draws 99 primitives 1139490 stops 0
+RESULT island 360 frames 60.17 fps p95 17.02 max 24.77 slow 0 setup 41.10 first 24.58 draws 148 primitives 1350394 stops 1
+RESULT garage 120 frames 60.00 fps p95 16.82 max 17.06 slow 0 setup 4.22 first 12.29 draws 99 primitives 1139490 stops 0
+RESULT snow 361 frames 60.04 fps p95 16.96 max 25.26 slow 0 setup 38.17 first 4.55 draws 141 primitives 1630337 stops 1
+RESULT garage 120 frames 60.01 fps p95 17.12 max 18.74 slow 0 setup 5.49 first 5.45 draws 99 primitives 1139490 stops 0
+RESULT night 361 frames 60.16 fps p95 17.44 max 23.79 slow 0 setup 38.20 first 3.86 draws 151 primitives 1495113 stops 1
+
+novsync / vsync disabled
+RESULT track 359 frames 60.08 fps p95 17.88 max 26.81 slow 0 setup 14.80 first 26.32 draws 591 primitives 630293 stops 1
+RESULT garage 120 frames 59.99 fps p95 17.52 max 18.17 slow 0 setup 11.85 first 3.72 draws 95 primitives 1118546 stops 0
+RESULT bike 541 frames 60.05 fps p95 17.40 max 20.98 slow 0 setup 17.49 first 6.23 draws 123 primitives 1732367 stops 0
+RESULT garage 120 frames 60.00 fps p95 17.29 max 18.87 slow 0 setup 2.62 first 14.12 draws 98 primitives 1138712 stops 0
+RESULT base 540 frames 60.00 fps p95 17.33 max 21.71 slow 0 setup 7.31 first 9.00 draws 124 primitives 1733257 stops 0
+RESULT garage 120 frames 60.02 fps p95 17.48 max 17.61 slow 0 setup 2.83 first 14.44 draws 99 primitives 1139490 stops 0
+RESULT island 361 frames 60.17 fps p95 17.56 max 24.89 slow 0 setup 47.11 first 10.36 draws 148 primitives 1352752 stops 1
+RESULT garage 120 frames 59.98 fps p95 17.49 max 17.53 slow 0 setup 9.72 first 6.02 draws 99 primitives 1139490 stops 0
+RESULT snow 360 frames 60.02 fps p95 17.49 max 27.13 slow 0 setup 45.55 first 4.36 draws 142 primitives 1628386 stops 1
+RESULT garage 120 frames 60.04 fps p95 17.50 max 18.60 slow 0 setup 9.67 first 4.35 draws 99 primitives 1139490 stops 0
+RESULT night 361 frames 60.16 fps p95 17.41 max 25.68 slow 0 setup 51.81 first 4.24 draws 151 primitives 1495166 stops 1
+
+standard / default
+RESULT track 358 frames 60.01 fps p95 17.51 max 30.52 slow 0 setup 30.31 first 34.29 draws 591 primitives 629409 stops 1
+RESULT garage 121 frames 60.23 fps p95 17.40 max 17.71 slow 0 setup 14.06 first 3.73 draws 95 primitives 1118546 stops 0
+RESULT bike 541 frames 60.09 fps p95 17.48 max 26.45 slow 0 setup 22.08 first 6.89 draws 140 primitives 1757630 stops 0
+RESULT garage 120 frames 59.98 fps p95 17.59 max 17.73 slow 0 setup 6.46 first 9.64 draws 98 primitives 1138712 stops 0
+RESULT base 540 frames 60.00 fps p95 17.44 max 21.27 slow 0 setup 8.96 first 6.98 draws 140 primitives 1758669 stops 0
+RESULT garage 120 frames 60.00 fps p95 17.44 max 17.65 slow 0 setup 6.03 first 10.19 draws 99 primitives 1139490 stops 0
+
+alternate / vsync disabled
+RESULT track 359 frames 60.00 fps p95 17.71 max 36.07 slow 0 setup 20.42 first 18.90 draws 591 primitives 629723 stops 1
+RESULT garage 120 frames 60.12 fps p95 17.41 max 17.68 slow 0 setup 10.76 first 4.12 draws 95 primitives 1118546 stops 0
+LONG bike frame 483 at 0.021 ms 79.0 cpu/pre 0.0 pre/post 78.7 after 0.3
+RESULT bike 538 frames 59.71 fps p95 17.43 max 79.04 slow 1 setup 13.63 first 4.59 draws 140 primitives 1759458 stops 0
+RESULT garage 120 frames 59.99 fps p95 17.28 max 17.62 slow 0 setup 7.23 first 8.72 draws 98 primitives 1138712 stops 0
+RESULT base 540 frames 60.00 fps p95 17.44 max 19.74 slow 0 setup 8.04 first 8.04 draws 140 primitives 1758669 stops 0
+RESULT garage 120 frames 59.97 fps p95 17.52 max 17.87 slow 0 setup 2.90 first 12.65 draws 99 primitives 1139490 stops 0

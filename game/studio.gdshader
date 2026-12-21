@@ -29,7 +29,11 @@ void fragment() {
 	float rim=band(y,-.31,.011,.026)*smoothstep(.4,.74,abs(r.x));
 	float sheen=band(y,.195,.012,.042);
 	float soft=band(y,.36,.04,.32);
-	vec3 light=vec3(.49*ribbon+.32*strip+.175*window+.06*rim)+sky*(.22*sheen+.065*soft);
+	// Long soft boxes in the ceiling leave an edge and a soft interior
+	// across the curved fairings. The floor is the dark half of the studio.
+	float beam=band(abs(r.x-.48*r.z),.69,.046,.024)*smoothstep(.33,.53,y);
+	float arch=band(y+.095*r.x,.078,.017,.032);
+	vec3 light=vec3(.61*ribbon+.48*strip+.27*window+.085*rim)+sky*(.23*sheen+.078*soft)+vec3(.39*beam+.15*arch);
 	if (outdoors) {
 		light=sky*(.31*sheen+.13*soft+.055*rim)+vec3(.13)*smoothstep(.27,.71,y)+vec3(.19*ribbon+.105*strip);
 	}
@@ -48,13 +52,15 @@ void fragment() {
 		// ground and minimise sparkling noise when the camera pulls away.
 		float grain=fract(sin(dot(floor(local_point*930.),vec3(19.32,61.85,27.06)))*12752.74);
 		float micro=1.-smoothstep(.001,.006,length(fwidth(local_point)));
-		ALBEDO=pow(pigment.rgb,vec3(1.1))*(.55+.58*upper)*(1.-.29*edge);
+		float coat=.73+.48*upper;
+		ALBEDO=pow(pigment.rgb,vec3(1.115))*coat*(1.-.17*edge);
+		METALLIC=.245;
 		ROUGHNESS=.225+(grain-.5)*.09*micro;
-		CLEARCOAT=.34;
-		CLEARCOAT_ROUGHNESS=.22;
+		CLEARCOAT=.39;
+		CLEARCOAT_ROUGHNESS=.14;
 		float daylight=outdoors ? .62 : 1.;
 		vec3 lacquer=scene*(.044+.17*edge)*smoothstep(-.13,.25,y);
-		EMISSION=daylight*(light*(.28+.59*edge)+lacquer)+pigment.rgb*(.073+.154*soft+.055*grain*micro);
+		EMISSION=daylight*(light*(.32+.59*edge)+lacquer)+pigment.rgb*(.137+.29*soft+.044*grain*micro);
 	} else if (finish==1) {
 		ALBEDO=pigment.rgb*(.31+.42*upper);
 		METALLIC=.66;
@@ -69,7 +75,8 @@ void fragment() {
 		float weave=sin(uv.x+uv.y)*sin(uv.y-uv.x);
 		ALBEDO=pigment.rgb*(.68+mask*.24*weave);
 		ROUGHNESS=.32+.034*weave*mask;
-		EMISSION=light*.052;
+		SPECULAR=.19;
+		EMISSION=light*.036;
 	} else if (finish==3) {
 		METALLIC=.86;
 		ROUGHNESS=.21;

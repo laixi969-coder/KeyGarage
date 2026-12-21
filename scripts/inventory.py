@@ -5,7 +5,7 @@ root=Path(__file__).resolve().parent.parent
 game=root/"game"
 version=re.search(r'config/version="([^"]+)"',(game/"project.godot").read_text())[1]
 assets=[
-("spoon","assets/comet/palace.glb"),("castle_scene","palace_stage.gd"),("companions","assets/comet/convoy.glb"),
+("spoon","assets/comet/palace.glb"),("castle_scene","palace_stage.gd"),("gowns","core/gowns.gd"),("hair_mask","assets/comet/hair.svg"),("companions","assets/comet/convoy.glb"),
 ("car_comet","assets/comet/comet.glb"),("motorcycle","assets/comet/moto.glb"),("rider","motorcycle.gd"),("wheels","assets/comet/wheel.glb"),
 ("garage","assets/comet/hangar.glb"),("rally","assets/comet/rally.glb"),
 ("launch","assets/comet/launch.glb"),("arm","assets/comet/service.glb"),
@@ -14,7 +14,7 @@ assets=[
 ("block_set","world.gd"),("circuit","tracks.gd"),("scenery","detail.gd"),
 ("showroom","display.gd"),("surface_finishes","finish.gd"),("transform","vehicle.gd"),("audio","core/voice.gd"),("week","data/week1.json"),
 ("keyboard","keyboard.gd"),("panel","ui.gd")]
-for name in ("solar","viper","sisters","violet","salon","rooms","garden","riviera","chateau","furniture","treats","wayside"):
+for name in ("solar","viper","sisters","violet","gown_tide","gown_garden","gown_sky","gown_waltz","salon","rooms","garden","riviera","chateau","furniture","treats","wayside"):
     assets.append((name,"assets/comet/"+name+".png"))
 for name in ("costume","ocean","riviera","studio","asphalt","polished","prop","wayside"):
     assets.append((name+"_shader",name+".gdshader"))

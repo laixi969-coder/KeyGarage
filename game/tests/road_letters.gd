@@ -59,6 +59,10 @@ func run():
 		var order=""
 		for i in 4:
 			var target=await next_sign(25)
+			if target.is_empty():
+				printerr("FAIL sign timeout after ",order," phase ",g.garage.letters.phase," speaking ",g.voice.speaking())
+				quit(1)
+				return
 			order+=target
 			await g.capture(["letter","next","third","repeat"][i])
 			check(g.voice.speaking() and g.garage.letters.marker.visible,"stopped companion shows and voices "+target)

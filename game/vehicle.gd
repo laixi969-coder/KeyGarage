@@ -9,9 +9,14 @@ var carbon=Finish.new(Finish.Surface.CARBON,Color("141824"))
 var rubber=Finish.new(Finish.Surface.RUBBER,Color("22232b"))
 var titanium=StandardMaterial3D.new()
 var steel=Finish.new(Finish.Surface.ALLOY,Color("b6c3d4"))
+const RUNNING_LIGHT=.54
+const HIGH_BEAM=4.
 var headlights = StandardMaterial3D.new()
+var lights_on:bool:
+	get:return is_equal_approx(headlights.emission_energy_multiplier,HIGH_BEAM)
 var shadow
 var wheels = []
+var outlets=[]
 var rear=StandardMaterial3D.new()
 var parts = {}
 var doors := false
@@ -30,6 +35,7 @@ func _init():
 	swap(body,"Glass",glazing)
 	for m in body.find_children("*","MeshInstance3D",true,false):
 		parts[str(m.name)]=m
+	outlets=[parts.Tail.get_node("OutletL"),parts.Tail.get_node("OutletR")]
 	paint.albedo_color=Color(COLORS[0])
 	rear.albedo_color=Color("ff183a")
 	rear.emission_enabled=true
@@ -37,8 +43,13 @@ func _init():
 	rear.emission_energy_multiplier=.7
 	swap(body,"Ruby",rear)
 	rims.albedo_color=Color("bedbf5")
-	headlights.albedo_color=Color("d6fbff")
+	headlights.albedo_color=Color("e8fcff")
+	headlights.roughness=.21
+	# Keep the same material variant through the entire transformation.
+	# Illuminating a lens only changes a uniform, including on the first use.
 	headlights.emission=Color("bbfaff")
+	headlights.emission_enabled=true
+	headlights.emission_energy_multiplier=RUNNING_LIGHT
 	for z in [-1.36,1.36]:
 		for side in [-1,1]:
 			var w = preload("res://assets/comet/wheel.glb").instantiate()
@@ -48,6 +59,7 @@ func _init():
 			wheels.append(w)
 			trim(w)
 			swap(w,"Alloy",rims)
+			swap(w,"Pinstripe",paint)
 	swap(body,"Paint",paint)
 	swap(body,"Glint",headlights)
 	shadow=MeshInstance3D.new()
@@ -151,16 +163,17 @@ func style(p):
 		bike.style(spec)
 	active_paint().albedo_color=Color(swatch(p,paint_slot(p)))
 
-func exhaust(i):
-	var local=transform
-	if biking:
-		local=local*bike.transform
-		return local.translated_local(Vector3(-.603+i*1.206,.988,2.357))
-	return local.translated_local(Vector3(-.231+i*.462,.337,3.242))
+# The front of each unit sphere stays fixed on the exported socket,
+# including while the bike leans or the boost flame pulses in length.
+func exhaust(i,dimensions):
+	var source=bike if biking else self
+	var tip=source.outlets[i]
+	var jet=Transform3D(source.global_basis.orthonormalized(),tip.global_position)
+	return jet.scaled_local(dimensions).translated_local(Vector3.BACK*.5)
 
 func lamp(on):
-	headlights.emission_enabled=on
-	headlights.emission_energy_multiplier=4.0 if on else 0.0
+	if lights_on==on:return
+	headlights.emission_energy_multiplier=HIGH_BEAM if on else RUNNING_LIGHT
 
 func animate(dt,speed=0.0,turn=0.0):
 	if biking:
@@ -206,6 +219,7 @@ func reset_parts():
 		axle.visible=false
 	for node in parts.values()+wheels:fixed_pose[node]=node.transform
 
+const SHOULDER_TURN=1.018
 const STOPS=[0.,.15,.375,.65,.9,1.]
 
 func rig():
@@ -213,7 +227,8 @@ func rig():
 	add_child(mech)
 	eyes.albedo_color=Color("14384c")
 	eyes.emission=Color("16c5ef")
-	eyes.emission_energy_multiplier=3.
+	eyes.emission_enabled=true
+	eyes.emission_energy_multiplier=0.
 	trim(mech)
 	swap(mech,"Eyes",eyes)
 	for b in mech.find_children("*","MeshInstance3D",true,false):
@@ -240,7 +255,7 @@ func morph(dt):
 
 func pose(t):
 	if not mech:rig()
-	if fraction==0:car_lights=headlights.emission_enabled
+	if fraction==0:car_lights=lights_on
 	fraction=clampf(t,0,1)
 	for item in fixed_pose:item.transform=fixed_pose[item]
 	parts.Spoiler.scale.x=wide
@@ -248,7 +263,6 @@ func pose(t):
 		kit.visible=not biking and rally
 		for item in kit.get_children():item.transform=Transform3D.IDENTITY
 	mech.visible=t>0
-	eyes.emission_enabled=t>.88
 	eyes.emission_energy_multiplier=1.55*smoothstep(.88,.985,t)
 	lamp(car_lights if t<=0 else t>.93)
 	var stance=smoothstep(.12,.79,t)
@@ -261,7 +275,9 @@ func pose(t):
 	var tuck=smoothstep(.11,.419,t)
 	var arms=smoothstep(.294,.66,t)
 	var rise=smoothstep(.48,.89,t)
-	var look=smoothstep(.782,.972,t)
+	# Raise the helmet with the shoulders. At the fourth detent both
+	# visors clear the chest, leaving the final step for lock and ignition.
+	var look=smoothstep(.631,.866,t)
 	var lock=sin(smoothstep(.86,1.,t)*PI)
 	# Clear the folded shin guards before planting the feet.
 	var clearance=.16*lift_up*(1.-rise)
@@ -295,8 +311,8 @@ func pose(t):
 	joints.Frame.position.y=hip_h-.166*sin(PI*tuck)
 	joints.Frame.scale=Vector3(.63+.37*arms,.21+.35*tuck+.44*rise,.72+.28*tuck)
 	joints.Head.position=Vector3(0,h+.46+1.112*look,.11*(1-look))
-	joints.Head.rotation=Vector3(-.6*(1.-look)+.036*lock,-.105*lock,0)
-	joints.Head.scale=Vector3.ONE*(.26+.415*look)
+	joints.Head.rotation=Vector3(-.6*(1.-look)-.084*look+.036*lock,-.105*lock,0)
+	joints.Head.scale=Vector3.ONE*(.26+.44*look)
 	for j in 2:
 		var n=["L","R"][j]
 		var side=j*2-1
@@ -331,7 +347,7 @@ func pose(t):
 		upper.scale=Vector3.ONE*extend
 		lower.position=upper.transform*Vector3(side*.044,-.713,0)
 		lower.rotation=Vector3(.14+1.21*(1.-rise)+.31*lock,0,-side*.108)
-		lower.scale=Vector3.ONE*extend
+		lower.scale=Vector3(1.+.134*rise,1.,1.+.127*rise)*extend
 		palm.position=lower.transform*Vector3(side*.028,-.84,-.068)
 		palm.rotation=lower.rotation+Vector3(0,side*(.72-.293*rise),0)
 		palm.scale=Vector3.ONE*extend
@@ -344,7 +360,7 @@ func pose(t):
 			var mount=pivot+Vector3(side*(.145 if i<2 else .241),0,-.153)
 			var sweep=arms if i<2 else tuck
 			w.scale=fixed_pose[w].basis.get_scale()*(1.-.147*sweep)
-			w.rotation.y=(PI if side<0 else 0.)+side*(.84 if i<2 else .61)*sweep
+			w.rotation.y=(PI if side<0 else 0.)+side*(SHOULDER_TURN if i<2 else .79)*sweep
 			w.position=base.lerp(mount,tuck if i>=2 else arms)
 			w.position.y+=lift_up*(1.-tuck)*.45
 			w.position.x+=side*.358*sin((arms if i<2 else tuck)*PI)
@@ -363,7 +379,7 @@ func pose(t):
 		arch.visible=not biking
 		if biking:continue
 		var w=wheels[i]
-		var turn=Basis(Vector3.UP,(-1. if i==0 else 1.)*.84*arms)
+		var turn=Basis(Vector3.UP,(-1. if i==0 else 1.)*SHOULDER_TURN*arms)
 		var roll=Basis(Vector3.RIGHT,1.15*(1.-tuck))
 		arch.position=w.position
 		arch.basis=(turn*roll).scaled_local(Vector3(maxf(.001,open),1.,1.)*(w.scale.y/.853))

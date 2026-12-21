@@ -192,6 +192,7 @@ func build():
 	click(Vector2(149,587))
 	await frames(84)
 	check(d.hair==1 and not d.dress and not d.crown and d.sticker==2,"direct selection only changes the chosen accessory")
+	press("礼服图册")
 	press("冰雪公主")
 	await frames(84)
 	check(d.sticker==2 and d.hair==2,"outfit preserves makeup")
@@ -291,6 +292,136 @@ func hobbies():
 		invalid.palace.merge(bad,true)
 		check(not g.db.validated(invalid),"malformed activity rejected")
 
+func dress_up():
+	press("试衣间")
+	var d=g.p.palace
+	var prior=d.duplicate(true)
+	var target=g.palace.question.get("target","")
+	if not target:check(false,"missing wardrobe question");return
+	press("礼服图册")
+	if not button("返回试衣间"):check(false,"gallery opens");return
+	var usage=g.p.usage[g.clock.date]
+	var learn=usage.learn
+	var playing=usage.time
+	await frames(12)
+	check(usage.learn==learn and usage.time>playing,"browsing uses play time but does not count as typing practice")
+	await shot("wardrobe")
+	tap(target.unicode_at(0))
+	tap(KEY_ESCAPE)
+	check(not g.paused and d==prior and g.palace.question.target==target,"gallery cancel preserves clothing and the same key")
+	press("礼服图册")
+	tap(KEY_RIGHT)
+	tap(KEY_ENTER)
+	tap(KEY_X if target!="X" else KEY_Z)
+	check(g.mode=="castle" and d==prior and g.palace.question.target==target,"no exchange on a wrong answer")
+	await shot("pending_gown")
+	tap(target.unicode_at(0))
+	await frames(84)
+	check(d.dress==(int(prior.dress)+1)%11 and d.sticker==prior.sticker,"keyboard applies only the selected look and preserves makeup")
+	press("自由玩")
+	var trials=g.p.trials.size()
+	var designs=["玫瑰公主","紫藤花语","冰雪公主","珍珠海湾","天鹅湖","杏花春风","铃兰森林","星月斗篷","晨曦金纱","蝴蝶花园","樱桃乐章"]
+	var panels=[]
+	for i in designs.size():
+		press("礼服图册")
+		press(designs[i])
+		await frames(84)
+		check(d.dress==i and d.sticker==prior.sticker,"wear full outfit "+str(i)+" without clearing makeup")
+		var name="gown_%02d"%i
+		await shot(name)
+		if DisplayServer.get_name()!="headless":
+			# The lower skirt is clear of all buttons and hair. Reject a repeated
+			# picture even when two buttons have different names.
+			var img=Image.load_from_file("user://"+name+".png")
+			var crop=img.get_region(Rect2i(Vector2i(Vector2(img.get_size())*Vector2(.42,.53)),Vector2i(Vector2(img.get_size())*Vector2(.16,.21))))
+			# Compare areas of colour so that antialiasing noise cannot
+			# make identical gowns pass the check.
+			crop.resize(12,12,Image.INTERPOLATE_LANCZOS)
+			var different=true
+			for prev in panels:
+				var distance=0.
+				for y in 12:
+					for x in 12:
+						var diff=crop.get_pixel(x,y)-prev.get_pixel(x,y)
+						distance+=absf(diff.r)+absf(diff.g)+absf(diff.b)
+				if distance/(12*12*3)<.025:different=false
+			check(different,"distinct visible skirt "+str(i))
+			panels.append(crop)
+	check(g.p.trials.size()==trials,"free outfits give no extra typing credit")
+	press("下一套")
+	await frames(84)
+	check(d.dress==0,"next wraps to the first dress")
+	press("上一套")
+	await frames(84)
+	check(d.dress==10,"previous wraps to the last dress")
+	press("换发型")
+	click(Vector2(151,587))
+	await frames(84)
+	press("换头饰")
+	click(Vector2(222,587))
+	await frames(84)
+	check(d.hair==1 and d.crown==2 and d.dress==10,"hair and hairpin changes keep the full gown")
+	await shot("mixed_gown")
+	press("公主彩妆")
+	await shot("mixed_makeup")
+	press("去餐厅")
+	await shot("mixed_meal")
+	press("去卧室")
+	for i in 4:
+		tap(KEY_SPACE)
+		await frames(84)
+		if i==2:await shot("mixed_sleep")
+	press("试衣间")
+	g.save()
+	var saved=g.db.load_profile(g.p.id)
+	check(saved and saved.palace.dress==10 and saved.palace.crown==2 and saved.palace.hair==1 and saved.palace.sticker==prior.sticker,"outfit survives sleep and reload")
+	for invalid in [-1,11,1.5,"1"]:
+		var bad=g.p.duplicate(true)
+		bad.palace.dress=invalid
+		check(not g.db.validated(bad),"invalid dress slot rejected")
+
+func saved_look(label):
+	if DisplayServer.get_name()=="headless":return
+	await shot(label)
+	var img=Image.load_from_file("user://"+label+".png")
+	# The middle of the castle card must show the saved red skirt,
+	# even when the other sibling is active.
+	var cherry=0
+	for col in range(-5,6):
+		for row in range(11):
+			var c=img.get_pixelv(Vector2i(Vector2(img.get_size())*Vector2(.735+.006*col,.515+.006*row)))
+			if c.r>c.g*1.55 and c.r>c.b*1.14:cherry+=1
+	check(cherry>=32,label+" shows the saved cherry dress")
+
+func sibling_preview():
+	var sister=g.p.id
+	var count=g.db.ids().size()
+	g.home()
+	var landing=preload("res://display.gd")
+	if DisplayServer.get_name()!="headless":
+		await saved_look("return_home")
+		var preview=g.ui.get_children().filter(func(n):return is_instance_of(n,landing))[0]
+		var car=preview.w.car
+		var bike=preview.right
+		check(car.kit.visible and car.active_paint().albedo_color.is_equal_approx(Color("0badcf")),"home after castle shows the saved rally car")
+		check(bike.biking and bike.bike.parts.WingL.visible and bike.active_paint().albedo_color.is_equal_approx(Color("9857ed")),"home after castle shows the fitted purple bike")
+	check(g.p.id==sister and g.p.theme=="castle" and g.db.ids().size()==count,"preview never activates or creates a sibling")
+	press("男孩   ·   小小车库    ▶")
+	check(g.p.id!=sister and g.world.car.is_visible_in_tree() and g.p.wardrobe.rally,"garage visible with the same car on entry")
+
+	g.home()
+	await saved_look("driver_home")
+	press("女孩   ·   星光城堡    ▶")
+	var d=g.p.palace
+	check(g.p.id==sister and d.dress==10 and d.hair==1 and d.crown==2,"sibling round trip keeps the chosen look")
+	press("礼服图册")
+	g.clock.left=180.05
+	await frames(9)
+	check(not g.palace.question and not g.palace.gallery and caption("还有三分钟"),"time reminder ends browsing and retires the question")
+	g.clock.left=.05
+	await frames(9)
+	check(g.mode=="review" and d.dress==10,"rest starts on time without changing clothes")
+
 func run():
 	g=preload("res://main.tscn").instantiate()
 	g.qa=true
@@ -334,5 +465,7 @@ func run():
 	await new_routes()
 	await build()
 	await hobbies()
+	await dress_up()
+	await sibling_preview()
 	if not failed:print("PASS continuity complete")
 	g.quit()

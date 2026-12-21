@@ -18,6 +18,19 @@ func run():
 	if g.mode!="castle" or not g.palace.sleeping() or g.p.palace.built!=4 or g.p.coins!=0 or g.p.has("notebook"):
 		quit(1)
 		return
+	# The original three dress slots must survive. The upgraded game can
+	# also write the last new slot and load it in a second real process.
+	var closet=g.p.palace
+	if stage=="seed":
+		closet.dress=2
+		closet.hair=1
+		closet.crown=2
+	elif closet.dress!=(2 if stage=="upgrade" else 10) or closet.hair!=1 or closet.crown!=2:
+		printerr("FAIL wardrobe after ",stage)
+		quit(1)
+		return
+	if stage=="upgrade":closet.dress=10
+	if stage=="verify":print("PASS old wardrobe updated and reloaded on the same child")
 	g.home()
 	g.welcome.enter(g,"comet")
 	if g.mode!="garage" or g.p.coins!=7 or g.p.has("palace"):
@@ -46,7 +59,7 @@ func run():
 	if stage!="verify":
 		var prior=OS.get_environment("KEYGARAGE_FROM_VERSION")
 		var card=g.p.get("notebook",{}).get("cards",{}).get("memory.AS",{})
-		if (prior=="0.6.8" and g.p.has("notebook")) or (prior in ["0.6.9","0.6.10"] and not card.has("due")):
+		if (prior=="0.6.8" and g.p.has("notebook")) or (prior in ["0.6.9","0.6.10","0.6.11"] and not card.has("due")):
 			quit(1)
 			return
 	if stage=="upgrade":

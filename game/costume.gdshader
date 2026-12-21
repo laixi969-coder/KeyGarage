@@ -3,17 +3,22 @@ render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;
 uniform sampler2D sisters : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D violet : source_color, filter_linear_mipmap, repeat_disable;
 uniform int hair;
-uniform int dress;
+uniform sampler2D gown : source_color, filter_linear_mipmap, repeat_disable;
+uniform vec2 face_origin;
+uniform vec2 portrait_span;
+uniform sampler2D hair_mask : filter_linear, repeat_disable;
+uniform vec2 hair_cell;
+uniform int native_hair;
+uniform bool right_side;
 uniform int crown;
 uniform int cheek;
 uniform int sticker;
-uniform vec3 fabric : source_color;
 uniform vec3 rouge : source_color;
 uniform vec3 gloss : source_color;
-uniform float hem;
+uniform float hem=1.;
 uniform bool night;
 uniform bool asleep;
-uniform bool makeup;
+uniform bool makeup=true;
 
 float oval(vec2 p,vec2 size){
 	return 1.-smoothstep(.18,1.,length(p/size));
@@ -22,38 +27,48 @@ float star(vec2 p, float radius){
 	vec2 d=sqrt(abs(p/radius));
 	return 1.-smoothstep(.89,1.12,d.x+d.y);
 }
+// Preserve highlights and shadows in the original curls and braid.
+// Pigments are in linear colour, with a separate silver highlight ramp.
+vec3 tint_hair(vec3 original){
+	float light=dot(original,vec3(.299,.587,.114));
+	float mid=native_hair==2 ? .57 : (native_hair==1 ? .102 : .32);
+	float value=clamp(light/mid,0.,2.5);
+	vec3 dye=hair==2 ? vec3(.62,.51,.45) : (hair==0 ? vec3(.62,.282,.10) : vec3(.165,.044,.018));
+	if(native_hair==1){
+		// Leave the ivory floral hair ties alone and compress bright curls.
+		float gold=smoothstep(.28,.62,(original.r-original.b)/max(.001,original.r));
+		return mix(original,dye*pow(value,.64)+.035*max(value-1.,0.),gold);
+	}
+	float shine=pow(max(0.,value-1.),2.);
+	return clamp(dye*pow(value,hair==2 ? .59 : 1.45)+.11*shine,0.,1.);
+}
 void fragment(){
 	// Each half of an atlas is a portrait. All accessory coordinates use its own pixel grid.
-	vec2 p=UV*vec2(768.,1024.);
-	bool brown=night || hair==1;
-	bool right=night ? (asleep || p.y>194.) : hair==2;
-	vec2 uv=vec2((UV.x+float(right))*.5,UV.y);
-	vec4 sample_color=brown ? texture(violet,uv) : texture(sisters,uv);
-	// Skirts have a shared fitted waist. The upper costume keeps the chosen
-	// hair, sleeves and jewellery; swap the cut and train below the sash.
-	if(!night && p.y>384.){
-		vec2 cut=vec2((UV.x+float(dress==2))*.5,UV.y);
-		vec4 skirt=dress==1 ? texture(violet,cut) : texture(sisters,cut);
-		sample_color=mix(sample_color,skirt,smoothstep(384.,415.,p.y));
+	vec2 pixel=vec2(portrait_span.x+UV.x*portrait_span.y,UV.y*1024.);
+	vec2 p=pixel-vec2(float(right_side)*768.,0.);
+	vec2 cell=pixel/vec2(1536.,1024.);
+	vec4 sample_color=texture(gown,cell);
+	vec2 face=p-face_origin;
+	if(night){
+		bool closed=asleep || p.y>194.;
+		sample_color=texture(violet,vec2((UV.x+float(closed))*.5,UV.y));
+	}else if(hair!=native_hair && p.y<512.){
+		// The hair below each ear follows different seams on puffed sleeves,
+		// capes and collars. Register the new hairstyle at the eyes.
+		vec2 mask_uv=(hair_cell+p/vec2(768.,512.))/vec2(3.,4.);
+		float amount=texture(hair_mask,mask_uv).a;
+		sample_color.rgb=mix(sample_color.rgb,tint_hair(sample_color.rgb),amount);
+		vec2 anchor=hair==0 ? vec2(391.,126.) : (hair==1 ? vec2(390.,128.) : vec2(374.,126.));
+		vec2 head=(face+anchor)/vec2(768.,1024.);
+		head.x=(head.x+float(hair==2))*.5;
+		vec4 portrait=hair==1 ? texture(violet,head) : texture(sisters,head);
+		float join=smoothstep(157.,193.,p.y+clamp((abs(face.x)-54.)*.35,0.,38.));
+		sample_color=mix(portrait,sample_color,join);
 	}
 	if(sample_color.a<.42 || UV.y>hem) discard;
 	vec3 rgb=sample_color.rgb;
-	vec2 face=p-(brown ? vec2(390.,128.) : (right ? vec2(374.,126.) : vec2(391.,126.)));
 	vec2 side=vec2(abs(face.x),face.y);
 	if(!night){
-		// Recolour fabric only, protecting skin, white embroidery and gold trim.
-		if(dress!=hair && p.y>214. && p.y<402.){
-			float dye=hair==0 ? rgb.b-rgb.g : rgb.b-rgb.r;
-			float light=dot(rgb,vec3(.34,.38,.28));
-			vec3 tinted=fabric*(light*2.1)+vec3(smoothstep(.48,1.,light)*.32);
-			rgb=mix(rgb,tinted,.91*smoothstep(.012,.083,dye));
-		}
-		// Fine belt and brooch where the bodice joins the skirt.
-		float waist=p.y-389.+abs(p.x-384.)*.106;
-		if(abs(p.x-384.)<74. && abs(waist)<6.) rgb=mix(fabric,vec3(1.,.816,.456),smoothstep(1.,5.,abs(waist)));
-		vec2 brooch=p-vec2(384.,389.);
-		rgb=mix(rgb,vec3(.96,.676,.252),star(brooch,19.));
-		rgb=mix(rgb,vec3(.94,.984,1.),star(brooch,12.));
 		vec2 pin=side-vec2(70.,-38.);
 		if(crown==0){
 			for(int i=0;i<3;i++){

@@ -365,7 +365,7 @@ func free_key(k):
 	match k:
 		KEY_SPACE: play()
 		KEY_A:
-			world.car.lamp(not world.car.headlights.emission_enabled)
+			world.car.lamp(not world.car.lights_on)
 			if Rewards.earn(p,"lamp",0) and save(): note="点灯贴纸"
 			voice.fx()
 			prompt="按空格出发"
@@ -393,6 +393,9 @@ func titlebar():
 		ui.text(note,945,32,217,66,23,UI.SUN)
 
 func draw_ui():
+	# The home and catalogue canvases have their own complete 3D scene.
+	# Avoid rendering the hidden garage and its reflection underneath.
+	world.visible=paused or mode not in ["home","catalog"]
 	if info:show_failure();return
 	ui.clear()
 	if paused:
@@ -559,6 +562,7 @@ func _input(e):
 	if e is InputEventKey:
 		if e.pressed and e.keycode==KEY_ESCAPE and not e.echo:
 			if paused:resume()
+			elif mode=="castle" and palace.gallery:palace.toggle_gallery(self)
 			else:pause_game()
 			return
 		if paused:return
@@ -571,6 +575,9 @@ func _input(e):
 			draw_ui()
 			voice.say(prompt)
 		if not k:return
+		if mode=="castle" and palace.gallery:
+			palace.browse(self,k)
+			return
 		if mode in ["free","castle"] and k in [KEY_ENTER,KEY_KP_ENTER]:
 			typing.join(self)
 			return
@@ -719,7 +726,7 @@ func tick(dt):
 	var today=p.usage[clock.date]
 	dt=minf(dt,clock.left)
 	today.time+=dt
-	if mode in ["ask","course","han","computer","typing"] or (mode=="free" and garage.letters.stopped()) or (mode=="castle" and palace.question):today.learn+=dt
+	if mode in ["ask","course","han","computer","typing"] or (mode=="free" and garage.letters.stopped()) or (mode=="castle" and palace.question and not palace.gallery):today.learn+=dt
 	auto_save+=dt
 	if auto_save>=2:
 		auto_save=0

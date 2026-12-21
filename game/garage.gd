@@ -24,8 +24,8 @@ func display(home=false):
 	var canvas=Display.new()
 	if home:u.place(canvas,65,197,548,343)
 	else:u.place(canvas,0,0,1280,800)
-	var spec=outfit()
-	if g.p.theme=="castle":spec={"paint":2,"wardrobe":{"rim":2,"fin":0},"bike":{}}
+	var driver=g.welcome.preview(g,"comet")
+	var spec=outfit(driver if driver else g.db.fresh())
 	if not spec.bike:spec.bike={"selected":false,"paint":5,"rim":2}
 	canvas.present(spec,home,g.world.low)
 	return canvas
@@ -134,8 +134,8 @@ func select_vehicle(bike):
 		g.draw_ui()
 	else:g.open_garage()
 
-func outfit():
-	return {"paint":g.p.paint,"wardrobe":g.p.wardrobe.duplicate(),"bike":g.p.get("bike",{}).duplicate()}
+func outfit(profile=g.p):
+	return {"paint":profile.paint,"wardrobe":profile.wardrobe.duplicate(),"bike":profile.get("bike",{}).duplicate()}
 
 func style(preset=false):
 	if g.mode not in ["garage","catalog"]:return

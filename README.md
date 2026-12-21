@@ -1,5 +1,11 @@
 # 小小车库 KeyGarage · Mac 0.6.11
 
+**开发版实机画面**　[跑车和机甲](evidence/touring/car_pair.png) · [摩托车和机甲](evidence/touring/moto_pair.png) · [跑车上路](evidence/touring/car_road.png) · [摩托上路](evidence/touring/moto_road.png)
+
+开发版重新建模了两种车辆、轮毂、改装套件和机甲装甲。车库、改装、道路和变形基地使用相同的部件。下文 0.6.11 的截图记录已发布版本。
+
+从星光城堡进入试衣间，打开[礼服图册](evidence/wardrobe/wardrobe.png)可以选 11 套礼服。鼠标点选或用方向键和空格选择。边玩边学时按对字母才会换上，自由玩时直接试穿。发型、头饰、彩妆可以另选。[查看换装和存档实测](TEST_REPORT.md)。这部分尚未发布安装包。
+
 [0.6.2 修复和实测](docs/REVIEW-0.6.2.md) · [赛道长档对照](evidence/0.6.2/drive.txt) · [小车手童声与试听](docs/VOICE.md)
 
 首页选「男孩 · 小小车库」或「女孩 · 星光城堡」。车库继续原档。城堡第一次进入时单独建档，沿用当前家长设置，之后各自保存进度。左右键可直接选择，空格继续上次玩的档案。

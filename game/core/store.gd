@@ -220,7 +220,8 @@ func validated(p):
 			if not d.get(field) is bool:return {}
 	var palace=p.get("palace",{})
 	if not palace is Dictionary:return {}
-	for k in ["dress","hair","crown","sticker","cheek","lips","roof","food"]:
+	if not whole(palace.get("dress",0),0,preload("res://core/gowns.gd").SETS.size()-1):return {}
+	for k in ["hair","crown","sticker","cheek","lips","roof","food"]:
 		if not whole(palace.get(k,0),0,2):return {}
 	if not whole(palace.get("built",0),0,9) or not whole(palace.get("sleep",0),0,3) or not whole(palace.get("meal",0),0,3):return {}
 	if palace.get("room","build") not in ["build","dress","make","eat","bed","flowers","rabbit"]:return {}

@@ -1,5 +1,6 @@
 extends RefCounted
 const UI=preload("res://ui.gd")
+const Stage=preload("res://palace_stage.gd")
 const SALON=preload("res://assets/comet/salon.png")
 const WORLDS=["comet","castle"]
 var message=""
@@ -32,16 +33,43 @@ func panel(g):
 			cover.mouse_filter=Control.MOUSE_FILTER_IGNORE
 			u.place(cover,x+13,197,548,343)
 			var girls=TextureRect.new()
-			girls.texture=preload("res://assets/comet/sisters.png")
 			girls.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 			girls.mouse_filter=Control.MOUSE_FILTER_IGNORE
-			u.place(girls,x+39,203,495,330)
+			var wardrobe=preview(g,"castle").get("palace",{})
+			if wardrobe.has("dress") and DisplayServer.get_name()!="headless":
+				u.place(girls,x+164,203,246,328)
+				show_outfit(girls,wardrobe)
+			else:
+				girls.texture=Stage.SHEETS.sisters
+				u.place(girls,x+39,203,495,330)
 		u.text(["跑车   ·   摩托车   ·   变形基地","搭城堡   ·   试衣间   ·   公主彩妆"][i],x+10,548,554,45,25,color)
 		u.button(["男孩   ·   小小车库    ▶","女孩   ·   星光城堡    ▶"][i],x+18,603,538,go,color,32,82,title)
 	if setup:u.button("家长首次设置",488,718,304,g.guardian.enter,UI.SUN,25,67)
 	else:
 		var current="星光城堡" if g.p.theme=="castle" else "小小车库"
 		u.text(message if message else "按空格继续   ·   "+current,205,720,870,61,24,UI.SUN if message else UI.WHITE)
+
+# Use the dressing room material for a single transparent frame. No room,
+# lesson, child profile or live animation is created for this menu.
+func show_outfit(card,data):
+	var view=SubViewport.new()
+	view.own_world_3d=true
+	view.transparent_bg=true
+	view.size=Vector2i(492,656)
+	view.render_target_update_mode=SubViewport.UPDATE_ONCE
+	card.add_child(view)
+	card.texture=view.get_texture()
+	var cam=Camera3D.new()
+	cam.projection=Camera3D.PROJECTION_ORTHOGONAL
+	cam.size=4.
+	cam.position.z=3.
+	view.add_child(cam)
+	var doll=MeshInstance3D.new()
+	doll.mesh=QuadMesh.new()
+	doll.mesh.size=Vector2(3.,4.)
+	doll.material_override=Stage.make_costume()
+	Stage.apply_outfit(doll.material_override,data)
+	view.add_child(doll)
 
 func rest(g):
 	var u=g.ui
@@ -98,11 +126,20 @@ func enter(g,theme):
 
 # Restore only the last selected profile for this world. A broken save must
 # never turn into a new blank child or silently redirect to another child.
+func last_key(db,theme):
+	var path=db.root+"last-"+theme
+	return FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else ""
+
+# Reading a card must never activate, save or create the other player.
+func preview(g,theme):
+	if g.p.theme==theme:return g.p
+	var item=g.db.load_profile(last_key(g.db,theme))
+	return item if item.get("theme")==theme else {}
+
 func find_or_create(g,theme):
 	var db=g.db
 	var ids=db.ids()
-	var path=db.root+"last-"+theme
-	var preferred=FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else ""
+	var preferred=last_key(db,theme)
 	var options=[]
 	var damaged=false
 	for key in ids:

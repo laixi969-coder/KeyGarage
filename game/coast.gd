@@ -122,7 +122,7 @@ func advance(w,sim,dt,axis):
 			for rotor in rotors:rotor.rotate_object_local(Vector3.BACK,dt*.63)
 		for i in jets.size():
 			jets[i].visible=speed>21 and (sim.nitro>0 or (sim.level==5 and sim.keys.down(KEY_SHIFT)))
-			jets[i].transform=(w.driver.transform*w.car.exhaust(i)).scaled_local(Vector3(.18,.18,1.8+.21*sin(clock*24)))
+			if jets[i].visible:jets[i].global_transform=w.car.exhaust(i,Vector3(.18,.18,1.8+.21*sin(clock*24)))
 	var lap=floori(distance/length)
 	# Reversing across the line cannot refill stars or win another lap.
 	if lap>sim.lap:

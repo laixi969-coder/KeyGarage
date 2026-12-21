@@ -36,12 +36,27 @@ func run():
 	check(clear,"front shoulder guards clear both tyre radii throughout the transformation")
 	check(inside,"all posed joints inside ground and head limits across 101 samples")
 	c.pose(0.)
+	for on in [true,false]:
+		c.lamp(on)
+		c.pose(.65)
+		var before=c.eyes.emission_energy_multiplier
+		c.pose(c.STOPS[4])
+		var helmet=c.joints.Head.position.y
+		c.pose(1.)
+		check(absf(helmet-c.joints.Head.position.y)<.1,"helmet clears the chest before the last step")
+		var lit=c.eyes.emission_energy_multiplier
+		c.pose(0.)
+		check(before==0. and lit>0. and c.eyes.emission_energy_multiplier==0. and c.lights_on==on,"eyes dim and original headlights return after unfolding")
+	var dim=c.headlights.emission_energy_multiplier
+	c.lamp(true)
+	check(c.headlights.emission_energy_multiplier>dim,"lighting raises lens brightness above running lights")
+	c.lamp(false)
 	var ok=true
 	for i in 10:
 		c.slow=i%2==1
 		c.destination=1
 		for j in 105:c.morph(.1)
-		ok=ok and c.eyes.emission_enabled and c.fraction==1.
+		ok=ok and c.eyes.emission_energy_multiplier>0. and c.fraction==1.
 		c.destination=0
 		for j in 105:c.morph(.1)
 		for node in c.fixed_pose:
@@ -52,6 +67,10 @@ func run():
 		c.destination=0
 		g.robot("end")
 	check(ok,"10 complete reversible cycles and snaps")
+	for i in 2:
+		for length in [1.59,2.01]:
+			var root_point=c.exhaust(i,Vector3(.18,.18,length))*Vector3(0,0,-.5)
+			check(root_point.distance_to(c.to_global(Vector3(-.231+.462*i,.337,2.4345)))<.015,"car boost begins on its exhaust throughout the pulse")
 	game.p.settings.no_class=true
 	g.select("track")
 	g.change(1)
