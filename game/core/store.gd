@@ -208,6 +208,7 @@ func whole(n,lo=0,hi=100000000000):
 
 func validated(p):
 	if not p or p.theme not in ["comet","castle"] or p.nickname.length()>10:return {}
+	if p.has("notebook") and not preload("res://core/notes.gd").valid(p.notebook):return {}
 	var palace=p.get("palace",{})
 	if not palace is Dictionary:return {}
 	for k in ["dress","hair","crown","sticker","cheek","lips","roof","food"]:

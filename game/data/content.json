@@ -140,7 +140,7 @@
     {
       "id": "driver_lines",
       "source": "data/voice.json",
-      "sha256": "031aa8e441c10ee48b6845ec7d21b5540cec56ea8d75f172626315e166c8da61"
+      "sha256": "24b0d1f8a43a52365291e4bd93d7f749c53507403965d2fd96e5c7bcae9045ab"
     },
     {
       "id": "stage_map",
@@ -160,7 +160,7 @@
     {
       "id": "coast",
       "source": "coast.gd",
-      "sha256": "4a85298f27874a3d44a0ab5877d6f0b6a19df57cc342beabe04a62450e5206da"
+      "sha256": "b1d06f81a153a5a552266ce621fe09791e98b12d674c32c04aab00686b1a2129"
     },
     {
       "id": "island",
@@ -746,6 +746,436 @@
       "id": "driver_next",
       "source": "assets/driver/next.mp3",
       "sha256": "465f216c0974ccc98b015411680e61872fb7b80b4a13ad3a04d5b9ab0a467661"
+    },
+    {
+      "id": "driver_note_00",
+      "source": "assets/driver/note_00.mp3",
+      "sha256": "30b55e09938520d662eb9a5698ef059608d67f6e49d9a674d22eab851ab2e18e"
+    },
+    {
+      "id": "driver_note_01",
+      "source": "assets/driver/note_01.mp3",
+      "sha256": "3034d3cd744a77cda8642fba063f0bf9be9896753edc3875e7b3d5d89c1ecc5e"
+    },
+    {
+      "id": "driver_note_02",
+      "source": "assets/driver/note_02.mp3",
+      "sha256": "9ebb9d84889571dd5cf09c075956405c146f01fed9319450410db59048bcffc9"
+    },
+    {
+      "id": "driver_note_03",
+      "source": "assets/driver/note_03.mp3",
+      "sha256": "c63c8ed7e43bd30ecac2684f08e904e1bdfa01bdb57393d39f43b61417e6aae3"
+    },
+    {
+      "id": "driver_note_04",
+      "source": "assets/driver/note_04.mp3",
+      "sha256": "9f0e62aa630b524f5d25a63dc36f1622d253fe502009c94903c6404a1485f00a"
+    },
+    {
+      "id": "driver_note_05",
+      "source": "assets/driver/note_05.mp3",
+      "sha256": "62dcf056f2f6eef9490e04809490beeaf749ccb6f77935745edbdac694b9fa7c"
+    },
+    {
+      "id": "driver_note_06",
+      "source": "assets/driver/note_06.mp3",
+      "sha256": "eed54388d4aeb052edeb9e05f1d7fbcd246e14f48989f4b13bd24442ad4511d8"
+    },
+    {
+      "id": "driver_note_07",
+      "source": "assets/driver/note_07.mp3",
+      "sha256": "aa53c91cd62472a98b467648315fe23325d85e084635318419aa93e3dd3a4978"
+    },
+    {
+      "id": "driver_note_08",
+      "source": "assets/driver/note_08.mp3",
+      "sha256": "7ce7c4c3dc845dd91e959a51f2f94b810f05a3b14db42a051324ba0e537d294a"
+    },
+    {
+      "id": "driver_note_09",
+      "source": "assets/driver/note_09.mp3",
+      "sha256": "f30b8ce986176c79c32e48b52f16fa39b3c8503b3d1206bbada0ee95a7ee9c7f"
+    },
+    {
+      "id": "driver_note_10",
+      "source": "assets/driver/note_10.mp3",
+      "sha256": "9e3d130f68c2c5084b27e63c44dc2ebae517b7e6f4a83c36ba89b611e355d019"
+    },
+    {
+      "id": "driver_note_11",
+      "source": "assets/driver/note_11.mp3",
+      "sha256": "9c816fe74499dc4b7daf30066d7777c2f6c9f02f41a31d648c386d5d9f995d8d"
+    },
+    {
+      "id": "driver_note_12",
+      "source": "assets/driver/note_12.mp3",
+      "sha256": "5dc32f4f7a1d3b797daeee69f3dc24808cacd7fbfafa5e5864ea3b8c7159534c"
+    },
+    {
+      "id": "driver_note_13",
+      "source": "assets/driver/note_13.mp3",
+      "sha256": "fbcd6056760b1980f7ab09acfb055b9750530c756404bf46d7d063407c9c32ef"
+    },
+    {
+      "id": "driver_note_14",
+      "source": "assets/driver/note_14.mp3",
+      "sha256": "0f50ef71bd0c667dd0c660499381b57320746d5dfab726ee8228c4309f57b03f"
+    },
+    {
+      "id": "driver_note_15",
+      "source": "assets/driver/note_15.mp3",
+      "sha256": "fb890eb632e891a569c41a6946b6ad92ba9557a7464db333d96d162a774610e6"
+    },
+    {
+      "id": "driver_note_16",
+      "source": "assets/driver/note_16.mp3",
+      "sha256": "48120578ff3ead2170a2637182c3d75e2569cc04e911160322fd6012ee1c4955"
+    },
+    {
+      "id": "driver_note_17",
+      "source": "assets/driver/note_17.mp3",
+      "sha256": "3edff653c319a764d1e3296fdf1ab221beb9018f49d5ac6b25417644c2f286da"
+    },
+    {
+      "id": "driver_note_18",
+      "source": "assets/driver/note_18.mp3",
+      "sha256": "57b4c50bd0b699a3feb8b2ee0df1e74d64661edad891e09a3aaad3a9cd4ab232"
+    },
+    {
+      "id": "driver_note_19",
+      "source": "assets/driver/note_19.mp3",
+      "sha256": "3afa318bb88ebc0c63dce2ef5afd3f9b315aa59596156c7483930a028365529e"
+    },
+    {
+      "id": "driver_note_20",
+      "source": "assets/driver/note_20.mp3",
+      "sha256": "8f03aab87a0c9f9be40bd1daa6f3fbf2807632b04616bbeba1c8190330317206"
+    },
+    {
+      "id": "driver_note_21",
+      "source": "assets/driver/note_21.mp3",
+      "sha256": "4d06560c9b7ac5e03d1c4535b809ec12e040bd93c6997920dd84549e65480390"
+    },
+    {
+      "id": "driver_note_22",
+      "source": "assets/driver/note_22.mp3",
+      "sha256": "e5355ada0db414b679a7bbc26feb7c9e2191f27b8d53717910b2c41669f9e047"
+    },
+    {
+      "id": "driver_note_23",
+      "source": "assets/driver/note_23.mp3",
+      "sha256": "60f9bd9a40afe5044865517a9a6bcbab3d918989c51017864611671601c5b235"
+    },
+    {
+      "id": "driver_note_24",
+      "source": "assets/driver/note_24.mp3",
+      "sha256": "241820880d76bc028dda2ad5ff09be29037a498e90fe9ebabd86ece9a7e9b29b"
+    },
+    {
+      "id": "driver_note_25",
+      "source": "assets/driver/note_25.mp3",
+      "sha256": "0f2da7d7d2050f8e1b61f7a9b927cbe8b42f197b86964b761d1f641768e3cffb"
+    },
+    {
+      "id": "driver_note_26",
+      "source": "assets/driver/note_26.mp3",
+      "sha256": "f63a71045f9ed2ad33c8e18864198e1cb765468d9806c6587282f0722d563ca6"
+    },
+    {
+      "id": "driver_note_27",
+      "source": "assets/driver/note_27.mp3",
+      "sha256": "3d9e09a40f411eef882769689e83dcb80c51f2d1b51b1993c1a33e8c0c519fc8"
+    },
+    {
+      "id": "driver_note_28",
+      "source": "assets/driver/note_28.mp3",
+      "sha256": "7664f6830dceb1f1e8995b62ced6b5c5b12fb45dbafa1a17a65d79e6bb20e81f"
+    },
+    {
+      "id": "driver_note_29",
+      "source": "assets/driver/note_29.mp3",
+      "sha256": "d3caf57703fb6738abc23b92b56a8e93d2444cfb220232a97fd4ec64e7b76c08"
+    },
+    {
+      "id": "driver_note_30",
+      "source": "assets/driver/note_30.mp3",
+      "sha256": "dec3e42083de73c815271e68a3889cd9e50c977728231fd53ba469bf524c2388"
+    },
+    {
+      "id": "driver_note_31",
+      "source": "assets/driver/note_31.mp3",
+      "sha256": "65666f3befa6fa3beca00bfd27c5d7f45a85da12f8fb5b757e03df649dba4a22"
+    },
+    {
+      "id": "driver_note_32",
+      "source": "assets/driver/note_32.mp3",
+      "sha256": "8fd220fb1ea2f337f07f88a745c91fc2e2685838f5de7dd00b34e16f3caea9b1"
+    },
+    {
+      "id": "driver_note_33",
+      "source": "assets/driver/note_33.mp3",
+      "sha256": "a224142ae01a493d6b66c5b12cd5e923df3b73f723b7e1946c9713c36fd0e224"
+    },
+    {
+      "id": "driver_note_34",
+      "source": "assets/driver/note_34.mp3",
+      "sha256": "7f4fcf5b46bb17e88d8d8e499c3c2b3f6ad73b827e9de83cb0f9a8d19f2e88ed"
+    },
+    {
+      "id": "driver_note_35",
+      "source": "assets/driver/note_35.mp3",
+      "sha256": "6d6abaa783a3b5260fb45416106be2f6e73ae518b391323c7d339c3ea3f53b3d"
+    },
+    {
+      "id": "driver_note_36",
+      "source": "assets/driver/note_36.mp3",
+      "sha256": "7308d450c92532343c7953352a28da16627767cd2f806d8a86c8d3085a289a2f"
+    },
+    {
+      "id": "driver_note_37",
+      "source": "assets/driver/note_37.mp3",
+      "sha256": "b652c13d606a30c31f906771f072d4323c563ca9ff2bba9995a4ba368b24ab80"
+    },
+    {
+      "id": "driver_note_38",
+      "source": "assets/driver/note_38.mp3",
+      "sha256": "1b171d5409b1e1db4afe4074118303b8877e396eb73579c1ea0a317fa120a100"
+    },
+    {
+      "id": "driver_note_39",
+      "source": "assets/driver/note_39.mp3",
+      "sha256": "0c32ee16dcff2d423cce711240fcdef05023e3d5d9dbd6851dd645941a433eb4"
+    },
+    {
+      "id": "driver_note_40",
+      "source": "assets/driver/note_40.mp3",
+      "sha256": "8783730b808cfafce1137d2c7713d8fc33f7d7c8b747553396d89b97e4c89fa5"
+    },
+    {
+      "id": "driver_note_41",
+      "source": "assets/driver/note_41.mp3",
+      "sha256": "7ecb0fd3c8848140fb83d1045551ddc79f59c67b959a8705578b7ec3ff38c2ce"
+    },
+    {
+      "id": "driver_note_42",
+      "source": "assets/driver/note_42.mp3",
+      "sha256": "acc93acca1f15f987d4c66a4198be6743e07c4186835b6eff7e1a06fc16bac45"
+    },
+    {
+      "id": "driver_note_43",
+      "source": "assets/driver/note_43.mp3",
+      "sha256": "9ac69202b83331286f86d1d5e026a149c5982b6925ace5aca5040c4e1200f52f"
+    },
+    {
+      "id": "driver_note_44",
+      "source": "assets/driver/note_44.mp3",
+      "sha256": "dba6db17a2658c30796d0413152fa7a7ac2597145bde1f48e00b369457b08c00"
+    },
+    {
+      "id": "driver_note_45",
+      "source": "assets/driver/note_45.mp3",
+      "sha256": "752ab2262b279f32cbaa485f0cbca2f857d75a9b1bfaf411b6db3f5681e854b6"
+    },
+    {
+      "id": "driver_note_46",
+      "source": "assets/driver/note_46.mp3",
+      "sha256": "f24cf3ade6934d097bc774942f4bc5815d1a4893ab184018663c6d6f33739440"
+    },
+    {
+      "id": "driver_note_47",
+      "source": "assets/driver/note_47.mp3",
+      "sha256": "11e0c3671cbc5b41fe40b3502a76828e7d4434c1a5ae3dd88cfa378219152e92"
+    },
+    {
+      "id": "driver_note_48",
+      "source": "assets/driver/note_48.mp3",
+      "sha256": "2316550da44e370a0e629343ce86fa23763fe95513743077f918faa17d5d7827"
+    },
+    {
+      "id": "driver_note_49",
+      "source": "assets/driver/note_49.mp3",
+      "sha256": "ebd58d1d13710b2f6dcd16bdba7ae695f4bcbd067e39db14c3b739365947904e"
+    },
+    {
+      "id": "driver_note_50",
+      "source": "assets/driver/note_50.mp3",
+      "sha256": "517cd8ce44b4a08a6a91883a146720df239761ff8310330f63b4729f8eff3ea0"
+    },
+    {
+      "id": "driver_note_51",
+      "source": "assets/driver/note_51.mp3",
+      "sha256": "5173f32aee37ccfa99a938d50c803927a960822ba8e11639c53da74c6eda0f1a"
+    },
+    {
+      "id": "driver_note_52",
+      "source": "assets/driver/note_52.mp3",
+      "sha256": "c11887793437f63232024d255fd2d9710077f12c936c7c30dcc4f6c414093438"
+    },
+    {
+      "id": "driver_note_53",
+      "source": "assets/driver/note_53.mp3",
+      "sha256": "d655f4bc3f28a20c56b9b0a39a5f33443b33ea8a8d491851bb1e02839b8f0ec1"
+    },
+    {
+      "id": "driver_note_54",
+      "source": "assets/driver/note_54.mp3",
+      "sha256": "560ae0bc62455632208a94e4266371e4aa0b8e2da051ebf12313c3405812b77f"
+    },
+    {
+      "id": "driver_note_55",
+      "source": "assets/driver/note_55.mp3",
+      "sha256": "34fbf283301d18f69089b0e23e84be6cc2abc090845af1568bb3593e85b9c621"
+    },
+    {
+      "id": "driver_note_56",
+      "source": "assets/driver/note_56.mp3",
+      "sha256": "600453b16088b9f5d59faedc1245a53af2cf8f3e2e51315d6ff5c2f6da840360"
+    },
+    {
+      "id": "driver_note_57",
+      "source": "assets/driver/note_57.mp3",
+      "sha256": "8e77e006d1a936e3f804618e4389fe05c4f7d286efe6b98f0d1288013f3c4b0c"
+    },
+    {
+      "id": "driver_note_58",
+      "source": "assets/driver/note_58.mp3",
+      "sha256": "d93c62e82bf88921ad4bd8b309e34f19b9442d7c3edb238dd89cdc375f0487b4"
+    },
+    {
+      "id": "driver_note_59",
+      "source": "assets/driver/note_59.mp3",
+      "sha256": "1000577fd445c9565a12727fd328b3d28bd2c8bf4773f72cf9bcc7c58cceacb4"
+    },
+    {
+      "id": "driver_note_60",
+      "source": "assets/driver/note_60.mp3",
+      "sha256": "ca73d58c000061514400824cc78c0d25cd9f09740a22d357c0b5fcc1e22bed4f"
+    },
+    {
+      "id": "driver_note_61",
+      "source": "assets/driver/note_61.mp3",
+      "sha256": "d4664f427df99454c58874cf541b9088158f6ce4ba2710d5ffb9a1d209019251"
+    },
+    {
+      "id": "driver_note_62",
+      "source": "assets/driver/note_62.mp3",
+      "sha256": "b5b92ab2a13ed29ebf582b4d2e571dd33adb52866beacb7de1ee044de871f84e"
+    },
+    {
+      "id": "driver_note_63",
+      "source": "assets/driver/note_63.mp3",
+      "sha256": "1bb0a14bc64c1385b769c86bd9e21b87e398917111e5dac46e7e32d6afe60749"
+    },
+    {
+      "id": "driver_note_64",
+      "source": "assets/driver/note_64.mp3",
+      "sha256": "23759adb2eaa0ae37bf8a34c19fd7285802ce942adc4bd37e425894069647ba7"
+    },
+    {
+      "id": "driver_note_65",
+      "source": "assets/driver/note_65.mp3",
+      "sha256": "b2a7d7f545c6eb4d072367159ab0e7b570f55181b873cdad8124548fb3b11c34"
+    },
+    {
+      "id": "driver_note_66",
+      "source": "assets/driver/note_66.mp3",
+      "sha256": "cd6efe779a25af99ebae62140f58509ace64e60c8b9fb631d8ba9ce434467485"
+    },
+    {
+      "id": "driver_note_67",
+      "source": "assets/driver/note_67.mp3",
+      "sha256": "d8ed65b6df49f974cb07e9b99cc37c0c8fbf3b103ffdcfa7fa4eee36fd8dc740"
+    },
+    {
+      "id": "driver_note_68",
+      "source": "assets/driver/note_68.mp3",
+      "sha256": "2f39a565b37438fa8bb9daacd7406872b1be265e7c5345e81cd059a85fabcad1"
+    },
+    {
+      "id": "driver_note_69",
+      "source": "assets/driver/note_69.mp3",
+      "sha256": "e51bb678dd81075384905b918b634803d7e10255185faf373c768b2bef0c0799"
+    },
+    {
+      "id": "driver_note_70",
+      "source": "assets/driver/note_70.mp3",
+      "sha256": "35f8f425dc79dc3d917858ba20c1b3b93e54c43465839472cd3296bd948deb55"
+    },
+    {
+      "id": "driver_note_71",
+      "source": "assets/driver/note_71.mp3",
+      "sha256": "c23311071eab5198a4e40aa22404ccdff6d26de917bccaf754b0a1877b760ce2"
+    },
+    {
+      "id": "driver_note_72",
+      "source": "assets/driver/note_72.mp3",
+      "sha256": "897c22bb0eabba68706eeda2bfd07ae5317be1d7d6309a9be36e0443bd668430"
+    },
+    {
+      "id": "driver_note_73",
+      "source": "assets/driver/note_73.mp3",
+      "sha256": "e3588af1edca0ae19105a72316a7f3254408d2abf4d9c8210e0e265f04a548e2"
+    },
+    {
+      "id": "driver_note_74",
+      "source": "assets/driver/note_74.mp3",
+      "sha256": "aa4f08fc6d8b352071309232a0412ec1460fb49c2bde8164bbeaede740c0e735"
+    },
+    {
+      "id": "driver_note_75",
+      "source": "assets/driver/note_75.mp3",
+      "sha256": "9436b944ed2308691343ad8fafbfaa776458d1c28e0bc7a779450ab4d1291b02"
+    },
+    {
+      "id": "driver_note_76",
+      "source": "assets/driver/note_76.mp3",
+      "sha256": "f782aa2646fac41197e9bc5f4d6edc05e651d88d3ff2226de9d3d515bb641984"
+    },
+    {
+      "id": "driver_note_77",
+      "source": "assets/driver/note_77.mp3",
+      "sha256": "7a5fd3c9f6bcfc69efcc4403178c7b0a6c801337dec9f834fd2474513713219d"
+    },
+    {
+      "id": "driver_note_78",
+      "source": "assets/driver/note_78.mp3",
+      "sha256": "83de3879557a75c1432f661e786cb46eef0992dc1502d70279012590c6931546"
+    },
+    {
+      "id": "driver_note_79",
+      "source": "assets/driver/note_79.mp3",
+      "sha256": "db62a0537a0d49a3547bce0c0c30358a11cad7c5f565308ec0b25f721af19e19"
+    },
+    {
+      "id": "driver_note_80",
+      "source": "assets/driver/note_80.mp3",
+      "sha256": "e36044cc7a22f2e4d39e1e3dca5b055cc034c23cf0a21412671ea068c420eb85"
+    },
+    {
+      "id": "driver_note_81",
+      "source": "assets/driver/note_81.mp3",
+      "sha256": "4e7d606309eda2219566e75fd0cda28f3f02316e3910fddd7c92754138469336"
+    },
+    {
+      "id": "driver_note_82",
+      "source": "assets/driver/note_82.mp3",
+      "sha256": "d6b89ff2276ba91966526b02228602e5d3e0f7d86203864514afd72f525ff2bf"
+    },
+    {
+      "id": "driver_note_83",
+      "source": "assets/driver/note_83.mp3",
+      "sha256": "bea1a62136370fdf14e8e528ab7ffc6294277b6415059a22b1bbcfd607c96cf3"
+    },
+    {
+      "id": "driver_note_84",
+      "source": "assets/driver/note_84.mp3",
+      "sha256": "2c71649f640df22c7be8e5deedaa9e82df421d381cca26b2c1e99fca2c5c98f8"
+    },
+    {
+      "id": "driver_note_85",
+      "source": "assets/driver/note_85.mp3",
+      "sha256": "db5d2dc4d4bb1aff9b28b0a123ed3ba98cd1d15355a677a5f1cada681b3161fd"
     },
     {
       "id": "driver_one",

@@ -537,7 +537,7 @@ func _input(e):
 			else:pause_game()
 			return
 		if paused:return
-		var k=keys.press(e,mode=="typing")
+		var k=keys.press(e,mode in ["typing","castle","free"])
 		if not e.pressed and mode=="course":
 			school.release_key(e.physical_keycode if e.physical_keycode else e.keycode)
 			return
@@ -546,6 +546,9 @@ func _input(e):
 			draw_ui()
 			voice.say(prompt)
 		if not k:return
+		if mode in ["free","castle"] and k in [KEY_ENTER,KEY_KP_ENTER]:
+			typing.join(self)
+			return
 		match mode:
 			"home":
 				if k==KEY_LEFT:welcome.enter(self,"comet")

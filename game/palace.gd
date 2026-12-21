@@ -216,6 +216,7 @@ func panel(g):
 	var room=data.room
 	var color=AQUA if praise else "ffdfaa"
 	u.button("回首页",27,26,148,g.home,UI.WHITE,24,66)
+	g.typing.invitation(g)
 	if not sleeping() and g.typing.allowed(g):u.button("连打练习",193,26,160,g.typing.open.bind(g),AQUA,23,66)
 	if not sleeping() and available(g):u.button("边玩边学" if quiet else "自由玩",981,26,151,toggle.bind(g),PINK,23,66)
 	u.button("Ⅱ",1149,26,99,g.pause_game,NAVY,30,66,"暂停")

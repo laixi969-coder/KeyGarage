@@ -62,14 +62,14 @@ func recenter(w):
 	for jet in jets:jet.hide()
 	camera(w,0.)
 
-func advance(w,sim,dt,axis):
+func advance(w,sim,dt,axis,cruising=false):
 	var speed=w.speed
 	var before=distance
 	distance=maxf(0.,distance+speed*dt)
 	if speed<0 and distance==0:w.speed=0.
 	clock+=dt
 	finish=maxf(0,finish-dt)
-	var slip=sim.level==5 and sim.keys.down(KEY_SPACE) and speed>6
+	var slip=not cruising and sim.level==5 and sim.keys.down(KEY_SPACE) and speed>6
 	sim.steer=move_toward(sim.steer,axis,dt*6.)
 	var sideways=-sim.steer*minf(8.5,absf(speed)*.46)*signf(speed)
 	lateral=lerpf(lateral,sideways,1.-exp(-dt*(4. if slip else 10.)))
@@ -86,7 +86,7 @@ func advance(w,sim,dt,axis):
 		if sector() in [0,6,7]:
 			for rotor in rotors:rotor.rotate_object_local(Vector3.BACK,dt*.63)
 		for i in jets.size():
-			jets[i].visible=speed>21 and (sim.nitro>0 or (sim.level==5 and sim.keys.down(KEY_SHIFT)))
+			jets[i].visible=not cruising and speed>21 and (sim.nitro>0 or (sim.level==5 and sim.keys.down(KEY_SHIFT)))
 			jets[i].transform=(w.driver.transform*w.car.exhaust(i)).scaled_local(Vector3(.18,.18,1.8+.21*sin(clock*24)))
 	var lap=floori(distance/length)
 	# Reversing across the line cannot refill stars or win another lap.

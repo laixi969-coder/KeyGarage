@@ -66,3 +66,7 @@ W1–W3 保留为下一平台任务，具体见 docs/09_PLATFORMS.md。后续课
 ## 2026-12-20 · 0.6.8 休息时选车与家长加时
 
 原休息页没有时长解释或选车入口。welcome.gd 现在区分当日用完与提前休息，garage.gd 允许预选并保存车型，parent.gd 验证口令后可仅为当前档案加五分钟，main.gd 在休息页跨日后自动回首页。bash scripts/build_mac.sh、bash scripts/previous.sh、导出包界面与隔离启动检查通过。19 组回归见 evidence/0.6.8。跨日由测试档案模拟，未做整夜待机测试。
+
+## 2026-12-20 · 0.6.9
+
+完成 game/core/notes.gd、typing.gd、note_panel.gd 的场景回信、短句、拼音选字和本地复习调度。家长可看独立复习次数。验证命令为 bash scripts/build_mac.sh、bash scripts/previous.sh、bash scripts/clean_start.sh 与 bash scripts/upgrade.sh，加跑导出包图形脚本。核对档案互不串写、键盘与油门隔离、退出重开、跨日模拟、语音资源和词库。后续由家庭观察孩子会不会自己改错，以及隔天能否减少提示。

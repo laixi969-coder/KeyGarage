@@ -1,0 +1,53 @@
+extends SceneTree
+# Run unchanged under both 0.6.8 and the current export, in an isolated home.
+func _initialize():run.call_deferred()
+
+func run():
+	var tmp=OS.get_environment("KEYGARAGE_TEMP")
+	var args=OS.get_cmdline_user_args()
+	if tmp.is_empty() or not OS.get_user_data_dir().begins_with(tmp+"/") or args.size()!=1 or args[0] not in ["seed","upgrade","verify"]:
+		quit(1)
+		return
+	var stage=args[0]
+	var g=preload("res://main.tscn").instantiate()
+	root.add_child(g)
+	if g.qa or g.mode!="home" or g.db.ids().size()!=2 or not g.guardian.guard.exists():
+		quit(1)
+		return
+	g.welcome.enter(g,"castle")
+	if g.mode!="castle" or not g.palace.sleeping() or g.p.palace.built!=4 or g.p.coins!=0 or g.p.has("notebook"):
+		quit(1)
+		return
+	g.home()
+	g.welcome.enter(g,"comet")
+	if g.mode!="garage" or g.p.coins!=7 or g.p.has("palace"):
+		quit(1)
+		return
+	g.voice.enabled=false
+	if stage=="seed":
+		g.garage.select_vehicle(true)
+		g.p.settings.minutes=35
+		g.typing.open(g)
+		g.typing.key(g,KEY_X)
+		g.typing.key(g,KEY_BACKSPACE)
+		g.typing.key(g,KEY_A)
+		g.typing.key(g,KEY_S)
+		g.typing.key(g,KEY_ENTER)
+	if not g.world.car.biking or g.p.settings.minutes!=35 or g.p.get("edits")!=1 or g.p.get("typed")!=(2 if stage=="verify" else 1):
+		quit(1)
+		return
+	if stage=="upgrade":
+		if g.p.has("notebook"):
+			quit(1)
+			return
+		g.typing.open(g)
+		g.typing.select(g,"memory")
+		for k in [KEY_SPACE,KEY_A,KEY_S,KEY_ENTER]:g.typing.key(g,k)
+	if stage!="seed" and (g.p.get("typed")!=2 or not g.p.get("notebook",{}).get("cards",{}).has("memory.AS")):
+		quit(1)
+		return
+	if not g.save():
+		quit(1)
+		return
+	print("PASS ",ProjectSettings.get_setting("application/config/version")," ",stage," preserves driver, motorcycle, typing corrections, minutes and separate sleeping castle")
+	g.quit()

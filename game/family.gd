@@ -194,6 +194,7 @@ func activate_profile(data):
 	g.reminder=""
 	g.voice.stop()
 	g.palace=g.palace.get_script().new()
+	g.typing=g.typing.get_script().new()
 	g.activate()
 	g.save()
 

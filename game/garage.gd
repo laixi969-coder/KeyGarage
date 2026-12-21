@@ -61,7 +61,7 @@ func on_event(key):
 		return
 	if key=="coast":
 		if g.Rewards.earn(g.p,"coast"):g.schedule_save()
-		if not g.reminder:g.voice.say("跑完一圈啦，继续出发")
+		if g.mode=="free" and not g.reminder:g.voice.say("跑完一圈啦，继续出发")
 		return
 	if key=="bump":
 		if cooldown<=0:g.voice.fx(true)
@@ -208,6 +208,7 @@ func dashboard():
 			u.panel(535,693,170,68,u.NAVY)
 			meter=u.text("L%d   %d km/h"%[drive.level,abs(g.world.speed)*3.6],535,693,170,68,24)
 			letters.panel(g)
+			g.typing.invitation(g)
 			if drive.level==5:u.text("Shift  加速",839,695,178,66,22)
 		"robot":
 			var c=g.world.car

@@ -237,7 +237,25 @@ func report():
 			family.preview=family.Plan.parse("今天在车库复习"+"、".join(keys),p)
 			page(3),ui.SKY,21,51)
 	ui.text("时段内练习 %.1f 分钟，占 %.0f%%。掌握等级按累计记录计算。手指图仅作示范。"%[stats.practice/60,stats.percent],115,621,1054,45,20,ui.SKY,0)
-	ui.text("连打累计    送出 %d 行    一次打对 %d 行    使用退格 %d 次"%[p.get("typed",0),p.get("clean_typing",0),p.get("edits",0)],115,658,1054,36,19,ui.WHITE,0)
+	ui.text("连打累计    送出 %d 行    一次打对 %d 行    使用退格 %d 次"%[p.get("typed",0),p.get("clean_typing",0),p.get("edits",0)],115,658,708,36,19,ui.WHITE,0)
+	ui.button("打字与复习",825,659,306,typing_report,ui.SKY,20,53)
+
+func typing_report():
+	if not unlocked:return
+	shell("打字与复习   /   "+game.p.nickname)
+	var book=game.p.get("notebook",{})
+	var notes=preload("res://core/notes.gd")
+	var count=notes.due(game.p,game.clock.date).size()
+	ui.text("累计送出   ·   本档案",116,164,990,50,24,ui.SKY,0)
+	for i in 3:
+		var x=116+i*351
+		ui.panel(x,237,326,136,ui.NAVY,24)
+		ui.text(["无提示练习","英文短句","拼音词句"][i],x,245,326,52,24,ui.SKY)
+		ui.text("%d 次"%book.get(notes.TYPES[i],0),x,298,326,55,33)
+	ui.text("今天待复习  %d 项     ·     累计复习  %d 次     ·     其中独立完成  %d 次"%[count,book.get("review",0),book.get("recalled",0)],110,406,1060,63,25,ui.SUN)
+	ui.text("复习时，答案藏好后一次打对且没有查看提示，才算独立完成。",118,497,1030,48,22)
+	ui.text("首次完成后隔天再练。借助提示或改错后，第二天再来。",118,546,1030,48,22)
+	ui.button("返回学习报告",392,630,496,page.bind(1),ui.WHITE,23,61)
 
 var calibration=""
 func calibrate():
@@ -254,7 +272,7 @@ func courses():
 	shell("练习室内容与提示")
 	var settings=game.p.settings
 	if not settings.has("hidden"):settings.hidden=[]
-	ui.text("选择练习室里开放的项目。首周和家长任务使用各自的练习安排。",116,165,1046,52,22,ui.SKY,0)
+	ui.text("连打练习也控制电台和纸条。英语单词、拼音加油、复习车队分别控制对应内容。",116,165,1046,52,22,ui.SKY,0)
 	for i in game.school.TYPES.size():
 		var skill=game.school.TYPES[i]
 		var off=skill in settings.hidden

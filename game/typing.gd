@@ -1,128 +1,325 @@
 extends RefCounted
-# The buffer is temporary. Store only completed lines and edit counts.
+
 const UI=preload("res://ui.gd")
 const Lesson=preload("res://core/lesson.gd")
+const Notes=preload("res://core/notes.gd")
+const NotePanel=preload("res://note_panel.gd")
 const WORDS=["CAR","CAT","SUN","DOG","BUS","BED","RED CAR","MY CAT","GO HOME","A STAR"]
+const LABELS={"classic":"连打","memory":"无提示","sentence":"短句","pinyin":"拼音","review":"隔日复习"}
+var origin=""
+var kind="classic"
+var card=""
+var topic=""
+var review=false
+var group=""
 var line=""
 var buffer=""
 var clean=true
 var edits=0
 var wait=0.
 var success=0.
-var group=""
 var show_hint=false
+var assisted=false
+var preview=0.
+var syllable=0
+var choices=""
+var wrong_choice=false
+var queue=[]
+var requested=""
+var round_number=0
+var place=""
+var helped={}
+var corrected={}
+var classic_pair=""
 
 func allowed(g):
-	return g.clock.left>180 and g.school.available("symbol") and g.school.available("typing")
+	return g.clock.left>180 and Notes.permitted(g.p,"memory")
 
-func open(g):
+func in_scene(g):
+	if not allowed(g):return false
+	if g.mode=="castle":return not g.palace.quiet and not g.palace.sleeping() and not g.palace.cooldown
+	return g.mode=="free" and g.garage.letters.phase!=g.garage.Letters.Phase.QUIET
+
+# One optional invitation. It never takes steering or abandons a pending key.
+func invitation(g):
+	if not in_scene(g):return
+	var palace=g.mode=="castle"
+	var u=g.ui
+	var x=946 if palace else 30
+	var y=556 if palace else 377
+	var due=Notes.due(g.p,g.clock.date)
+	var color="ffcade" if palace else UI.SKY
+	var title="魔法纸条" if palace else "打字电台"
+	var task=g.palace.activity() if palace else ("自动巡航" if g.world.coast else "停车回信")
+	if due and Notes.offer_review(g.p,g.clock.date):task="有隔日复习"
+	u.button("",x,y,303,join.bind(g),color,23,104,title)
+	u.text(title,x+9,y+6,285,45,27,UI.INK)
+	u.text(task+"  ·  按回车",x+4,y+51,295,44,20,UI.INK)
+
+func join(g):
+	if not in_scene(g):return
+	if g.mode=="free" and (g.garage.drive.in_air or g.world.speed<0):
+		g.prompt="向前开稳再回信"
+		g.draw_ui()
+		return
+	open(g,g.mode)
+
+func open(g,source=""):
 	if not allowed(g):return
 	g.voice.stop()
-	g.keys.fence()
-	g.mode="typing"
+	g.keys.clear()
+	success=0.
+	requested=""
+	origin=source
+	queue=Notes.due(g.p,g.clock.date)
+	topic=Notes.location(g)
+	place=""
 	group=Lesson.focus_group(g.p)
+	if source=="free":
+		if g.garage.letters.group:group=g.garage.letters.group
+		place="打字电台  ·  "+(g.world.coast.STOPS[g.world.coast.sector()]+"  ·  自动巡航" if g.world.coast else "临时停靠")
+	elif source=="castle":
+		if g.palace.group:group=g.palace.group
+		place="魔法纸条  ·  "+g.palace.activity()
+	round_number=0
+	g.mode="typing"
+	var start="classic"
+	if source:
+		var book=g.p.get("notebook",{})
+		var cycle=["memory","pinyin","sentence"].filter(func(k):return Notes.permitted(g.p,k))
+		var count=int(book.get("memory",0)+book.get("sentence",0)+book.get("pinyin",0))
+		start=cycle[count%cycle.size()]
+	if queue and Notes.offer_review(g.p,g.clock.date):start="review"
+	select(g,start)
+
+func select(g,mode):
+	if success or not allowed(g) or (mode!="classic" and not Notes.permitted(g.p,mode)):return
+	if mode=="review" and not queue:return
+	if mode==requested:return
+	requested=mode
+	round_number=0
 	next(g)
 
 func next(g):
-	var number=int(g.p.get("typed",0))
-	var practice=group+group+group
-	var start=number%group.length()
-	var trio=practice.substr(start,3)
-	line=[trio.left(2),trio.left(3),trio.left(2)+" "+trio.right(2),trio+" "+trio.reverse()][mini(3,number)]
-	if number>=3 and not g.p.settings.get("letters","") and Lesson.total(g.p)==26:
-		line=WORDS[(number-3)%WORDS.size()]
-	success=0.
 	buffer=""
 	clean=true
 	edits=0
-	cue(g)
+	show_hint=false
+	assisted=false
+	preview=0.
+	success=0.
+	wait=0.
+	card=""
+	choices=""
+	wrong_choice=false
+	syllable=0
+	kind=requested
+	review=kind=="review"
+	var number=int(g.p.get("typed",0))
+	var count=int(g.p.get("notebook",{}).get("memory",0))
+	var practice=group+group+group
+	if review:
+		card=queue[0]
+		kind=card.get_slice(".",0)
+	elif kind=="classic":
+		var trio=practice.substr(number%group.length(),3)
+		classic_pair=trio.left(2)
+		line=[trio.left(2),trio,trio.left(2)+" "+trio.right(2),trio+" "+trio.reverse()][mini(3,number)]
+		if number>=3 and not g.p.settings.get("letters","") and Lesson.total(g.p)==26 and g.school.available("word"):
+			line=WORDS[(number-3)%WORDS.size()]
+			classic_pair=""
+	elif kind=="memory":
+		card="memory."+practice.substr(count%group.length(),2 if count<3 else 3)
+	else:
+		var pool=["tower","palace","roof","gown","hair","flower","crown","red","pink","heart","cake","bread","pancake","meal","water","table","night","quilt","dream","moon","lamp"] if g.p.theme=="castle" else ["go","fuel","car","bike","home","road","race"]+Notes.ISLAND
+		card=kind+"."+pool[(pool.find(topic)+round_number)%pool.size()]
+	assisted=helped.has(card)
+	if card:clean=not corrected.has(card)
+	if kind=="memory" or (kind=="sentence" and review):
+		preview=2.6 if kind=="memory" else 4.5
+	if kind=="pinyin":set_syllable()
+	elif card:line=Notes.text(card)
+	if kind=="classic":cue(g)
+	else:
+		g.draw_ui()
+		repeat(g)
+
+func content():
+	return Notes.content(card)
+
+func change_length(g):
+	if success or review or kind!="pinyin":return
+	card=card.trim_suffix("+") if card.ends_with("+") else card+"+"
+	clean=true
+	edits=0
+	assisted=helped.has(card)
+	if card:clean=not corrected.has(card)
+	show_hint=false
+	syllable=0
+	set_syllable()
+	g.draw_ui()
+	repeat(g)
+
+func set_syllable():
+	line=Notes.spelling(content()[1].split(" ")[syllable])
+	buffer=""
+	choices=""
+	wrong_choice=false
 
 func wanted():
 	if not line.begins_with(buffer):return "delete"
+	if choices:return "pick"
 	if buffer==line:return "return"
 	var k=line[buffer.length()]
 	return "space" if k==" " else k
 
 func cue(g):
 	wait=0.
-	show_hint=g.p.get("typed",0)<2 or wanted().length()>1
+	if kind=="classic":show_hint=g.p.get("typed",0)<2 or wanted().length()>1
 	g.draw_ui()
-	if not g.reminder:repeat(g)
+	if kind=="classic" and not g.reminder:repeat(g)
 
 func repeat(g):
 	if success or g.reminder:return
-	var k=wanted()
-	g.voice.say({"delete":"按退格键改一改","return":"按回车键送出","space":"按一下空格"}.get(k,"找一找 "+k))
+	if kind=="classic" or show_hint:
+		var k=wanted()
+		g.voice.say({"delete":"按退格键改一改","return":"按回车键送出","space":"按一下空格","pick":"选出刚才拼的字"}.get(k,"找一找 "+k))
+	elif choices:g.voice.say("选出刚才拼的字")
+	elif kind=="pinyin":g.voice.say("拼一拼，"+content()[0])
+	elif preview>0:g.voice.say("记住它，再自己打出来")
+	elif kind=="memory" or review:g.voice.say("自己试试看")
+	else:g.voice.say("把这句话打出来吧")
+
+func help(g):
+	if success or not allowed(g):return
+	assisted=true
+	helped[card]=true
+	preview=0.
+	show_hint=true
+	g.draw_ui()
+	repeat(g)
 
 func tick(g,dt):
 	if not allowed(g):
-		g.open_garage()
+		leave(g)
 		return
+	if origin=="free" and g.world.coast:g.garage.drive.cruise(dt)
+	if origin=="castle":g.palace.stage.advance(dt)
 	if success:
 		success=maxf(0.,success-dt)
-		if not success:next(g)
+		if not success:
+			if origin:leave(g,true)
+			elif review and (not queue or not Notes.offer_review(g.p,g.clock.date)):leave(g)
+			else:
+				round_number+=1
+				next(g)
+		return
+	if preview:
+		preview=maxf(0.,preview-dt)
+		if not preview:g.draw_ui()
 		return
 	wait+=dt
-	if not show_hint and wait>=g.p.settings.get("wait",6):
+	if kind=="classic" and not show_hint and wait>=g.p.settings.get("wait",6):
 		show_hint=true
+		g.draw_ui()
+
+func leave(g,completed=false):
+	g.keys.fence()
+	if not g.reminder:g.voice.stop()
+	buffer=""
+	if origin=="free":
+		if g.world.coast and (completed or success):g.garage.drive.nitro=1.5
+		g.mode="free"
+		g.prompt=g.garage.guide()
+		g.draw_ui()
+		if g.garage.letters.phase==g.garage.Letters.Phase.FIND and not g.reminder:g.garage.letters.repeat(g)
+	elif origin=="castle":
+		g.mode="castle"
+		g.palace.pending_voice=true
+		g.draw_ui()
+	else:g.open_garage()
+	origin=""
+	success=0.
+
+func finish(g):
+	if success or not allowed(g):return
+	var p=g.p
+	p.typed=p.get("typed",0)+1
+	if clean:p.clean_typing=p.get("clean_typing",0)+1
+	p.edits=p.get("edits",0)+edits
+	if not p.has("notebook"):p.notebook={"cards":{}}
+	if card:
+		var recalled=(kind=="memory" or review) and clean and not assisted
+		Notes.record(p,card,g.clock.date,review,recalled)
+		helped.erase(card)
+		corrected.erase(card)
+	elif classic_pair:Notes.schedule(p.notebook,"memory."+classic_pair,g.clock.date)
+	queue=Notes.due(p,g.clock.date)
+	success=1.45
+	if origin=="castle":
+		g.palace.question={}
+		g.palace.perform(g)
+	else:
+		if origin=="free":
+			g.garage.letters.rest(g)
+		g.voice.fx()
+		if not g.reminder:g.voice.say("电台收到，继续出发" if origin else "找对啦")
+	g.schedule_save()
+	g.draw_ui()
+
+func pick(g,index):
+	if success or not choices or not allowed(g) or index<0 or index>=choices.length():return
+	if choices[index]!=content()[0][syllable]:
+		clean=false
+		if card:corrected[card]=true
+		wrong_choice=true
+		g.draw_ui()
+		return
+	syllable+=1
+	if syllable==content()[0].length():
+		choices=""
+		finish(g)
+	else:
+		set_syllable()
+		g.voice.fx()
+		if not g.reminder:g.voice.say("拼对啦，继续")
 		g.draw_ui()
 
 func key(g,k):
 	if success or not allowed(g):return
+	if preview:
+		if k in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE]:
+			preview=0.
+			g.draw_ui()
+		return
+	if choices and k!=KEY_BACKSPACE:
+		if k>=KEY_1 and k<=KEY_3:pick(g,k-KEY_1)
+		elif k==KEY_SPACE:pick(g,0)
+		return
 	if k in [KEY_ENTER,KEY_KP_ENTER]:
-		if buffer!=line:
-			repeat(g)
-			return
-		g.p.typed=g.p.get("typed",0)+1
-		if clean:g.p.clean_typing=g.p.get("clean_typing",0)+1
-		g.p.edits=g.p.get("edits",0)+edits
-		g.schedule_save()
-		success=1.55
-		g.voice.fx()
-		if not g.reminder:g.voice.say("找对啦")
-		g.draw_ui()
+		if buffer==line:finish(g)
+		elif kind=="classic":repeat(g)
 		return
 	if k==KEY_BACKSPACE:
 		if not buffer:return
 		buffer=buffer.left(-1)
+		choices=""
+		wrong_choice=false
 		edits+=1
 		clean=false
+		if card:corrected[card]=true
 	elif (k>=KEY_A and k<=KEY_Z) or k==KEY_SPACE:
 		if wanted() in ["delete","return"]:return
 		buffer+=" " if k==KEY_SPACE else String.chr(k)
 		if not line.begins_with(buffer):clean=false
+		if card and not clean:corrected[card]=true
+		if kind=="pinyin" and line==buffer:
+			var han=content()[0][syllable]
+			var others=Notes.CHOICES[han]
+			choices=others.insert(posmod(int(g.p.get("typed",0))+syllable+han.unicode_at(0),others.length()+1),han)
+			if not g.reminder:g.voice.say("选出刚才拼的字")
 	else:return
 	cue(g)
 
 func panel(g):
-	var u=g.ui
-	var k=wanted()
-	var current=buffer.length()-int(k=="delete")
-	u.panel(0,0,1280,800,"0e1c39e8",0)
-	u.button("回城堡" if g.p.theme=="castle" else "回车库",32,38,155,g.open_garage,UI.WHITE,24,68)
-	u.text("连打练习",292,35,696,62,38)
-	u.text("已送出  %d  行"%g.p.get("typed",0),861,40,287,62,23,UI.SKY)
-	u.button("Ⅱ",1151,38,95,g.pause_game,UI.NAVY,26,68,"暂停")
-	u.panel(198,137,884,331,UI.NAVY,32,"7184ac",8)
-	var msg={"delete":"按退格键，擦掉这一个","return":"按回车键送出","space":"按一下长长的空格键"}.get(k,"从左往右，照着打")
-	if success:msg="★   送出啦！" if clean else "★   自己改对啦！"
-	if g.reminder:msg=g.reminder
-	u.text(msg,213,151,854,55,28,UI.SUN)
-	var width=91
-	for i in line.length():
-		var x=640+width*(i-line.length()*.5)
-		var focus=i==current and not success
-		var accent=UI.SUN if focus else UI.WHITE
-		u.panel(x,227,80,84,accent,15)
-		u.text(line[i] if line[i]!=" " else "空格",x,226,80,84,43 if line[i]!=" " else 24,UI.INK)
-		var wrong=k=="delete" and focus
-		u.panel(x,329,80,78,"ff91a1" if wrong else ("72eac6" if i<buffer.length() else "2d486b"),15)
-		if i<buffer.length():u.text(buffer[i] if buffer[i]!=" " else "空格",x,328,80,78,40 if buffer[i]!=" " else 23,UI.INK)
-		elif focus:u.panel(x+21,385,38,5,UI.SUN,2)
-	if not success:
-		u.button("重听",1102,232,143,repeat.bind(g),UI.SKY,23,65)
-		var board=preload("res://keyboard.gd").new()
-		board.target=k
-		board.level=2 if show_hint else 0
-		board.low=g.world.low
-		u.add_child(board)
+	NotePanel.draw(g,self)

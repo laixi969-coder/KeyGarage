@@ -1,0 +1,14 @@
+#!/bin/bash
+# Run both real exports against the same isolated two-child family.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+temp="$(mktemp -d)"
+run_app() {
+  KEYGARAGE_TEMP="$temp" HOME="$temp" "$1/Contents/MacOS/KeyGarage" --resolution 1152x720 --script "$PWD/game/tests/$2.gd" -- "$3"
+}
+run_app "$1" clean_start first
+run_app "$1" upgrade seed
+run_app "$2" upgrade upgrade
+run_app "$2" upgrade verify
+temp="$(mktemp -d)"
+KEYGARAGE_TEMP="$temp" HOME="$temp" "$2/Contents/MacOS/KeyGarage" --headless --fixed-fps 60 --quit-after 4000 --script "$PWD/game/tests/note_catalog.gd"
