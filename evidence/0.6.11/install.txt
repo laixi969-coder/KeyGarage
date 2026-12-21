@@ -1,0 +1,4 @@
+PASS upgraded in isolation, prior app compressed and source retired
+PASS reinstall from ZIP and previous build path, still a single archive
+PASS desktop protected
+PASS unarchived file prevents removal

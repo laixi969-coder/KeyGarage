@@ -3,6 +3,17 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 src="$1"
+source_dir="$(dirname "$src")"
+# A completed install keeps the ZIP. Retrying that build uses the same ZIP.
+if [[ "$(basename "$src")" == 小小车库.app && ! -e "$src" && -f "$source_dir/KeyGarage-mac.zip" ]]; then
+  src="$source_dir/KeyGarage-mac.zip"
+fi
+if [[ "$src" == *.zip && -f "$src" ]]; then
+  unpack="$(mktemp -d)"
+  trap 'rm -rf -- "$unpack"' EXIT
+  ditto -x -k "$src" "$unpack"
+  src="$unpack/小小车库.app"
+fi
 desktop="$HOME/Desktop"
 dst="$desktop/小小车库.app"
 archive_root="$PWD/dist/旧版归档.noindex"
@@ -46,4 +57,15 @@ diff -qr "$src" "$dst"
 for old in "$desktop"/小小车库-备份-????????-??????-*.app; do
   if is_keygarage "$old"; then archive_bundle "$old"; fi
 done
+# Only retire project builds. Foreign source locations belong to their owners.
+if [[ -n "$archive" ]]; then
+  python3 scripts/archive_mac.py "$archive"/*.app
+fi
+# Both the unpacked build and its ZIP may be passed to this installer.
+build="$source_dir/小小车库.app"
+if [[ -d dist/mac && -f "$source_dir/KeyGarage-mac.zip" &&
+      "$(cd "$source_dir/.." && pwd -P)" == "$(cd dist/mac && pwd -P)" ]] &&
+   is_keygarage "$build" && diff -qr "$build" "$dst" >/dev/null; then
+  python3 scripts/archive_mac.py "$build"
+fi
 echo "$dst"

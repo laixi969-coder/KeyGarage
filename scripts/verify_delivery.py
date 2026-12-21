@@ -1,14 +1,16 @@
 """Validate the release, handbook links, source asset inventory and test transcripts."""
 from pathlib import Path
+from archive_mac import check_zip
 import csv, json, plistlib, re, hashlib, subprocess, sys
 root=Path(__file__).resolve().parents[1]
 folder=Path(sys.argv[1]).resolve()
 app=folder/'小小车库.app'
 desktop=Path.home()/'Desktop/小小车库.app'
-version=plistlib.loads((app/'Contents/Info.plist').read_bytes())['CFBundleShortVersionString']
+version=plistlib.loads((desktop/'Contents/Info.plist').read_bytes())['CFBundleShortVersionString']
 assert f'config/version="{version}"' in (root/'game/project.godot').read_text()
 subprocess.run(['codesign','--verify','--deep','--strict',str(desktop)],check=True)
-subprocess.run(['diff','-qr',str(app),str(desktop)],check=True)
+if app.exists():subprocess.run(['diff','-qr',str(app),str(desktop)],check=True)
+check_zip(folder/'KeyGarage-mac.zip', desktop)
 print("Signed desktop bundle matches",version)
 digest=hashlib.sha256((folder/'KeyGarage-mac.zip').read_bytes()).hexdigest()
 evidence=root/'evidence'/version
