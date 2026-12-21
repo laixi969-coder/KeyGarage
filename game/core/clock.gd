@@ -27,6 +27,9 @@ func grant_five(p):
 	today.ended=false
 	today.extra=today.get("extra",0)+300
 	start(p)
+	# Only rearm thresholds the extended session will cross again.
+	for n in [300,180,60,0]:
+		if n<left:seen.erase(n)
 
 func advance(dt,paused=false):
 	var alerts=[]

@@ -1,0 +1,419 @@
+Mac development pack · Godot 4.5.1 · Metal · M6 · 1152 × 720 · synthetic profiles
+Selected final rerun logs, excluding file paths. Wall clock for voice and drive. Fixed steps for visual checks.
+First repair_mac run lost focus on the visual fallback and failed. The isolated rerun is shown below.
+
+RUN old
+PASS wait for matching release
+PASS first release one trial
+PASS focus release does not score
+PASS release exercise completed
+PASS separate pinyin and English cursors
+PASS resume mid syllable
+PASS independent Han cursor
+PASS five learning steps drive complete 3D transformation
+PASS review weak key after two different actions
+PASS rolling seven local dates exclude eighth
+PASS rest setting skips learning
+PASS valid full archive parses
+PASS preview has no write
+PASS import once with new id, preserve source
+PASS reject invalid appearance even with matching digest
+PASS lock invalidates pending import
+PASS read real 0.5.2 synthetic archive
+
+RUN compat
+PASS 11 outfit slots seed
+PASS 11 outfit slots legacy
+PASS 11 outfit slots verify
+
+RUN upgrade
+PASS first visit opens parent setup under isolated temporary home
+PASS second normal instance refused before loading profiles
+PASS 0.6.11 seed preserves both finishes, fittings, driver, motorcycle, typing corrections, minutes and separate sleeping castle
+PASS 0.6.11 upgrade preserves both finishes, fittings, driver, motorcycle, typing corrections, minutes and separate sleeping castle
+PASS old wardrobe updated and reloaded on the same child
+PASS 0.6.11 verify preserves both finishes, fittings, driver, motorcycle, typing corrections, minutes and separate sleeping castle
+PASS 108 complete deliveries, including all words and sentences, survived save and reload
+PASS 284 offline speech resources loaded from the release
+
+RUN audit
+PASS new calendar day clears rest without changing history
+PASS next day releases deferred key even before 24 hours
+PASS exiting the replacement course cannot release a parked car
+PASS garage replacement clears the stop and retains the original error
+PASS a failed write preserves the only recoverable temporary snapshot
+PASS a retry promotes a verified snapshot
+PASS a future backup cannot be replaced by an older writer
+PASS same ID cannot restore a different world over this child
+PASS saving unchanged restored progress preserves the pre-restore backup
+PASS empty optional course never offers a broken resume button
+PASS reject a spelling paired with a different English word
+PASS reject a spelling paired with the wrong character
+PASS reject a stop that credits another key
+PASS decline redirected save.tmp and preserve its destination
+PASS decline redirected write.tmp and preserve its destination
+PASS decline redirected prior.tmp and preserve its destination
+PASS decline redirected archive.tmp and preserve its destination
+PASS a redirected profile directory cannot replace a sibling
+PASS new allowance rearms each upcoming reminder once across reload
+PASS the end alert is single-use
+PASS the selected parent guide overrides an automatic first hint
+PASS resuming a missed key preserves first input and assistance
+PASS a revoked lesson leaves no dead resume action
+PASS resume uses the same quiet period as starting a lesson
+PASS audit complete
+
+RUN parent_flow
+PASS set guardian password from login form
+PASS blank name reports the problem instead of success
+PASS invalid minutes show the range without modifying the allowance
+PASS invalid input retains the editable settings
+PASS Tab and Enter can save the corrected parent setting
+PASS recovery key shown only on issue
+PASS reset from original form
+PASS child course visibility and hint setting
+PASS local chooser opens
+PASS guardian previews then imports a copy
+PASS report range selected
+PASS automatic relock
+
+RUN repair_mac
+PASS damaged active driver reaches recovery
+PASS test-only parent created
+PASS authenticated choice keeps bad original
+PASS settings preview plays the local driver
+PASS parent mute interrupts the preview
+PASS entered wash after parent ended play
+PASS pause is active during wash
+PASS early rest blocks pause shortcut
+PASS silent mode offers visual learning
+PASS early guess ignored until utterance ends
+PASS replay completes on Mandarin voice
+PASS audible question can count
+PASS interrupted audio has no score
+PASS retry after blocked close
+MAC CHECK COMPLETE
+
+RUN road_letters
+PASS stopped companion shows and voices A
+PASS stopped companion shows and voices S
+PASS stopped companion shows and voices D
+PASS stopped companion shows and voices S
+PASS second pass repeats a letter after a different key
+PASS correct responses release the throttle
+PASS quiet driving hides signs and roof badges
+PASS other drivers in track
+PASS other drivers in city
+PASS road letters complete
+
+RUN speech
+PASS bundled prompts decode and fit the playback window
+PASS A to Z are playable without a system voice
+PASS welcome reaches the audio mixer
+PASS repeat starts playback
+PASS mute stops a live recording
+PASS early input cannot score
+PASS replay waits for its own completion
+PASS pause cancels the question
+PASS resume plays a complete question
+PASS completed recording scores once
+PASS interrupted audio cannot score
+PASS missing recording and no system voice offer visual practice
+PASS missing recording uses system speech on Mac
+PASS parent can select a system speaker
+PASS parent can switch back to the driver
+PASS speech complete
+
+RUN save_drive
+DRIVE records=0 mode=free speed=18.94943241699 normal_count=479 normal_median_ms=16.662 p95_ms=16.938 autosave_intervals_ms=[16.578, 16.85, 16.729, 16.351]
+DRIVE records=3000 mode=free speed=18.8084914813563 normal_count=479 normal_median_ms=16.666 p95_ms=16.938 autosave_intervals_ms=[18.763, 18.582, 19.469, 18.645]
+DRIVE records=0 mode=free speed=18.94943241699 normal_count=479 normal_median_ms=16.659 p95_ms=16.886 autosave_intervals_ms=[16.816, 16.675, 16.845, 16.654]
+DRIVE COMPLETE
+
+RUN continuity
+PASS new driver gets the gold coupe
+PASS car live preview
+PASS style_car has visible body paint in the rendered centre
+PASS car live armour preview
+PASS car repaint without losing robot
+PASS preview_car has visible body paint in the rendered centre
+PASS car preview reverses without losing fittings
+PASS car fitted at displayed price
+PASS car arbitrary keys keep colour and fittings
+PASS car cancelled preview restores all parts
+PASS car persisted through reload
+PASS parked_car has visible body paint in the rendered centre
+PASS rear_car has visible body paint in the rendered centre
+PASS car island uses parked configuration
+PASS ride_car has visible body paint in the rendered centre
+PASS car blocks keeps fittings
+PASS car reset in blocks
+PASS car track keeps fittings
+PASS car reset in track
+PASS car city keeps fittings
+PASS car reset in city
+PASS car stunt keeps fittings
+PASS car reset in stunt
+PASS car base keeps fittings
+PASS car armour colour
+PASS mech_car has visible body paint in the rendered centre
+PASS car robot reversal
+PASS car saved computer work
+PASS car wall lesson
+PASS bike live preview
+PASS style_bike has visible body paint in the rendered centre
+PASS bike live armour preview
+PASS bike repaint without losing robot
+PASS preview_bike has visible body paint in the rendered centre
+PASS bike preview reverses without losing fittings
+PASS bike fitted at displayed price
+PASS bike arbitrary keys keep colour and fittings
+PASS bike cancelled preview restores all parts
+PASS bike persisted through reload
+PASS parked_bike has visible body paint in the rendered centre
+PASS rear_bike has visible body paint in the rendered centre
+PASS bike island uses parked configuration
+PASS ride_bike has visible body paint in the rendered centre
+PASS bike blocks keeps fittings
+PASS bike reset in blocks
+PASS bike track keeps fittings
+PASS bike reset in track
+PASS bike city keeps fittings
+PASS bike reset in city
+PASS bike stunt keeps fittings
+PASS bike reset in stunt
+PASS bike base keeps fittings
+PASS bike armour colour
+PASS mech_bike has visible body paint in the rendered centre
+PASS bike robot reversal
+PASS bike saved computer work
+PASS bike wall lesson
+PASS car survives bike changes
+PASS legacy installed colour is not charged on a rim change
+PASS factory paint respects model and companion
+PASS undo recovers rally kit
+PASS previously fitted legacy colour is still owned
+PASS family track lock covers all long roads
+PASS continuous closed route 2
+PASS stamp each district once after a correct key
+PASS repeated delivery gives no duplicate prize
+PASS continuous closed route 3
+PASS stamp each district once after a correct key
+PASS repeated delivery gives no duplicate prize
+PASS unfinished mission reopens on the same long route
+PASS each correct answer adds exactly one visible part, no credit for X
+PASS completed save stays complete without another job
+PASS only the roof control changes roof colour
+PASS rebuild retains the roof, badge and next group
+PASS return to the same first attempt after visiting a finished room
+PASS free replay does not award coins or practice credit twice
+PASS direct selection only changes the chosen accessory
+PASS outfit preserves makeup
+PASS wrong key cannot arrange flower 0
+PASS wrong key cannot arrange flower 1
+PASS wrong key cannot arrange flower 2
+PASS three chosen vases finish the table
+PASS flower colours and bunny progress persist
+PASS six hops lead to a real ending
+PASS replay only resets this activity
+PASS all seven activities light the completed castle
+PASS lantern festival survives a restart
+PASS malformed activity rejected
+PASS malformed activity rejected
+PASS malformed activity rejected
+PASS browsing uses play time but does not count as typing practice
+PASS gallery cancel preserves clothing and the same key
+PASS no exchange on a wrong answer
+PASS keyboard applies only the selected look and preserves makeup
+PASS wear full outfit 0 without clearing makeup
+PASS distinct visible skirt 0
+PASS wear full outfit 1 without clearing makeup
+PASS distinct visible skirt 1
+PASS wear full outfit 2 without clearing makeup
+PASS distinct visible skirt 2
+PASS wear full outfit 3 without clearing makeup
+PASS distinct visible skirt 3
+PASS wear full outfit 4 without clearing makeup
+PASS distinct visible skirt 4
+PASS wear full outfit 5 without clearing makeup
+PASS distinct visible skirt 5
+PASS wear full outfit 6 without clearing makeup
+PASS distinct visible skirt 6
+PASS wear full outfit 7 without clearing makeup
+PASS distinct visible skirt 7
+PASS wear full outfit 8 without clearing makeup
+PASS distinct visible skirt 8
+PASS wear full outfit 9 without clearing makeup
+PASS distinct visible skirt 9
+PASS wear full outfit 10 without clearing makeup
+PASS distinct visible skirt 10
+PASS free outfits give no extra typing credit
+PASS next wraps to the first dress
+PASS previous wraps to the last dress
+PASS hair and hairpin changes keep the full gown
+PASS outfit survives sleep and reload
+PASS invalid dress slot rejected
+PASS invalid dress slot rejected
+PASS invalid dress slot rejected
+PASS invalid dress slot rejected
+PASS return_home shows the saved cherry dress
+PASS home after castle shows the saved rally car
+PASS home after castle shows the fitted purple bike
+PASS preview never activates or creates a sibling
+PASS garage visible with the same car on entry
+PASS driver_home shows the saved cherry dress
+PASS sibling round trip keeps the chosen look
+PASS time reminder ends browsing and retires the question
+PASS rest starts on time without changing clothes
+PASS continuity complete
+
+RUN motorcycle
+PASS legacy profile starts with original car
+PASS preview the striped coupe
+PASS preview leaves the car kit untouched
+PASS garage selects two wheels without car parts
+PASS preview the green motorcycle
+PASS preview separate paint and high screen
+PASS cancel clears preview
+PASS motorcycle loadout saved and restored without charging coins
+PASS reject invalid bike option { "paint": 6 }
+PASS reject invalid bike option { "wings": 3 }
+PASS reject invalid bike option { "rim": -1 }
+PASS reject invalid bike option { "screen": 2.1 }
+PASS reject invalid bike option { "selected": "yes" }
+PASS reject invalid bike option []
+PASS undo restores only bike upgrades
+PASS car paint rims and body preserved
+PASS selected bike carries the rider onto the island
+PASS bike stops at the letter companion
+PASS answer while accelerating and banking left
+PASS boost stays attached to the leaning exhaust
+PASS bike straightens after releasing steering
+PASS bike rides in city
+PASS bike rides in track
+PASS bike rides in blocks
+PASS bike rides in stunt
+PASS bike completes the vertical loop
+PASS wall lesson keeps the selected rider
+PASS motorcycle can launch through the wall
+PASS bike arrives in base without car or pilot
+PASS front and rear swing to different shoulders
+PASS motorcycle gets its own robot helmet and armour
+PASS original wheels lights and optional wings mount on the robot
+PASS restores every fitted bike part after a full cycle
+PASS slow motion stops on the first joint
+PASS backward step returns to motorcycle
+PASS skipping to the end cannot double a reward
+PASS returns from robot to saved bike
+PASS resume assembly with the current motorcycle
+PASS five-key course finishes the bike robot
+PASS switching back restores original car robot
+PASS switching back again leaves no car body
+PASS fresh profile never inherits the last rider
+PASS motorcycle complete
+
+RUN palace
+PASS girls entrance creates an independent profile with family limits
+PASS paused castle ignores input
+PASS mistake does not place a piece
+PASS nine steps finish the castle with three interleaved letters ASDSDADAS
+PASS switching rooms cannot erase a first attempt
+PASS gown hair and tiara change on separate turns
+PASS blue gown and flower crown
+PASS a missed letter keeps the existing outfit
+PASS rose set applies only after answering
+PASS snow set applies to the same child
+PASS automatic note at the wardrobe after nine letters
+PASS declining a note preserves the pending action
+PASS blush lip colour and painted stars
+PASS serve selected cake
+PASS dining and building count as distinct practice settings
+PASS two bites finish the meal
+PASS lights out stops lessons
+PASS garage profile retains bike coins and learning
+PASS another letter cannot replace a needed correction
+PASS backspace and return complete one corrected line
+PASS next level introduces a real space
+PASS third line submitted with space
+PASS two saves only and castle resumes asleep
+PASS each item in the castle survives switching profiles
+PASS wake up to play again
+PASS direct actions without learning do not score
+PASS new visit advances the group with continuous typing disabled
+PASS return to same room without storing incomplete typing
+PASS no-class survives reopening
+PASS out-of-range room state rejected
+PASS castle respects time limit
+PASS palace complete
+
+RUN notes
+PASS all 36 English lines and 72 spoken Chinese targets have playable keys and candidates
+PASS local midnight and leap day yield a single review
+PASS assisted review due the following day
+PASS an independent review advances three calendar days
+PASS next independent review advances seven calendar days
+PASS disabled topics are excluded from review
+PASS family key selection limits the deck
+PASS three automatic reviews per local day leave optional cards available
+PASS old records seed next-day recall without counting skips or mutating the profile
+PASS malformed note data rejected
+PASS malformed note data rejected
+PASS malformed note data rejected
+PASS malformed note data rejected
+PASS malformed note data rejected
+PASS malformed note data rejected
+PASS malformed note data rejected
+PASS motorcycle opens a job while holding throttle
+PASS radio ignores repeated physical key
+PASS stopped radio isolates held throttle
+PASS radio input cannot steer
+PASS paused practice freezes input and travel
+PASS memory delivery scores once and schedules tomorrow
+PASS same trip resumes with no fabricated single-key attempts
+PASS radio message matches the current coast sector
+PASS unfinished line cannot be sent
+PASS correction and spaces produce a sentence
+PASS drive only suppresses invitations
+PASS car stops for a city reply and returns to the same city
+PASS dinner uses the selected food for a Chinese sentence
+PASS wrong homophone serves nothing
+PASS selecting the characters serves the cake without a false clean credit
+PASS a bedtime sentence changes into sleepwear
+PASS memory hides automatically without letter hints
+PASS hinted memory covers the doll without independent credit
+PASS good night switches off lights and further jobs
+PASS quiet castle ignores invitation key
+PASS driver and castle counters stay independent after reload
+PASS review takes priority on the next trip
+PASS return persists an unfinished radio card before the next frame
+PASS skipping keeps review pending
+PASS reloading a parked radio task cannot bypass the review
+PASS independent next-day response saved separately
+PASS castle notes and meal survive profile switching
+PASS castle can recall a Chinese sentence after restart
+PASS last three minutes close unsubmitted exercise without a reward
+PASS notes complete
+
+RUN vehicle_views
+PASS vehicle views complete
+
+Earlier diagnostic run on the review pack · six motorcycle returns to garage · frame intervals in ms, setup and first interval separate
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+SCREEN (1152, 720)
+LONG track frame 147 at 0.000 ms 45.2 cpu/pre 0.5 pre/post 40.3 after 4.4
+RESULT track 357 frames 59.90 fps p95 17.16 max 45.17 slow 1 setup 19.69 first 53.77 draws 591 primitives 629074 stops 1
+RESULT garage 120 frames 60.01 fps p95 16.82 max 16.97 slow 0 setup 4.93 first 9.70 draws 95 primitives 1118546 stops 0
+RESULT bike 540 frames 60.00 fps p95 17.02 max 24.04 slow 0 setup 9.08 first 8.25 draws 123 primitives 1732824 stops 0
+RESULT garage 120 frames 60.02 fps p95 16.96 max 17.27 slow 0 setup 2.75 first 14.09 draws 98 primitives 1138712 stops 0
+RESULT bike 540 frames 60.00 fps p95 16.99 max 18.92 slow 0 setup 4.17 first 12.71 draws 124 primitives 1733257 stops 0
+RESULT garage 120 frames 60.00 fps p95 17.02 max 17.26 slow 0 setup 3.09 first 13.27 draws 99 primitives 1139490 stops 0
+RESULT bike 540 frames 60.00 fps p95 17.03 max 18.33 slow 0 setup 3.83 first 13.08 draws 124 primitives 1733257 stops 0
+RESULT garage 120 frames 60.00 fps p95 17.06 max 17.39 slow 0 setup 2.53 first 13.78 draws 99 primitives 1139490 stops 0
+RESULT bike 540 frames 60.00 fps p95 17.05 max 19.12 slow 0 setup 4.79 first 11.95 draws 124 primitives 1733257 stops 0
+RESULT garage 120 frames 60.00 fps p95 16.95 max 17.07 slow 0 setup 3.00 first 13.61 draws 99 primitives 1139490 stops 0
+RESULT bike 540 frames 60.00 fps p95 16.94 max 18.25 slow 0 setup 4.09 first 12.90 draws 124 primitives 1733257 stops 0
+RESULT garage 120 frames 60.01 fps p95 17.00 max 17.28 slow 0 setup 2.77 first 13.94 draws 99 primitives 1139490 stops 0
+RESULT bike 539 frames 59.89 fps p95 17.03 max 33.30 slow 0 setup 4.14 first 12.94 draws 124 primitives 1733715 stops 0
+RESULT garage 120 frames 60.01 fps p95 16.91 max 17.22 slow 0 setup 3.63 first 12.95 draws 99 primitives 1139490 stops 0

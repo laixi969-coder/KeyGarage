@@ -15,7 +15,7 @@
     {
       "id": "gowns",
       "source": "core/gowns.gd",
-      "sha256": "4a3d124e0c70f99092ddbdaaf913fd5eeb598443cc4755da0e3d1de5f6862f40"
+      "sha256": "5aef7e57b686c64debfb078b91cd7cd7dfaab921f72b96c23464c949ca626ae4"
     },
     {
       "id": "hair_mask",
@@ -85,7 +85,12 @@
     {
       "id": "cards",
       "source": "school.gd",
-      "sha256": "4c1375b3f877293fd516e74deef22a810158a3700c01b2d2ab2e42fe3183bcd9"
+      "sha256": "44be7a429083289f8f496a29496fd39b639f68554159d319efa20473f3ce65a9"
+    },
+    {
+      "id": "vocabulary",
+      "source": "core/vocabulary.gd",
+      "sha256": "b1a8c30854240d0f600c35c6806d8ba420d530061f6040631d33616847e63a1f"
     },
     {
       "id": "robot",
@@ -150,7 +155,7 @@
     {
       "id": "panel",
       "source": "ui.gd",
-      "sha256": "634dfdd7d4f006ae0e5e344417ad897def207e095428f333179e2b35c5cc5055"
+      "sha256": "26e9944345a802da32f06356547e9b6705902ba0084f933f738e306dfd17d6fc"
     },
     {
       "id": "solar",
@@ -285,7 +290,7 @@
     {
       "id": "road_letters",
       "source": "road_letters.gd",
-      "sha256": "c6b1fbecb7b2724440e4d78e36db56d8fbf6974bd733df2b86d455b29c114a3c"
+      "sha256": "661129f7f071899e92ea91daff264c90115aa14120dd1f00c7dfd706ea360612"
     },
     {
       "id": "traffic",
@@ -305,7 +310,7 @@
     {
       "id": "letters",
       "source": "core/lesson.gd",
-      "sha256": "386b276c054f7abc22299aa950bb7dab0094d742bc7b3cb0f542eed3d0bb4f6d"
+      "sha256": "4028bcb6f2f514d646d9de714943804333e3b8613fd6c949b4576c1b5f511730"
     },
     {
       "id": "driver_again",

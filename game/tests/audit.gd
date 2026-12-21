@@ -24,7 +24,7 @@ func run():
 	g.qa=true
 	root.add_child(g)
 	db=g.db
-	var tests=["erase","restore","legacy_actions","recovery","write_failure","rest","retention","large_save","plan_skip","repeats","sound","retry_async","day_change"]
+	var tests=["erase","restore","legacy_actions","recovery","write_failure","rest","retention","large_save","plan_skip","repeats","sound","retry_async","day_change","snapshots","restore_edges","linked_files","extension","resume_edges"]
 	for label in tests:
 		if not OS.get_cmdline_user_args() or label in OS.get_cmdline_user_args():
 			await call(label)
@@ -173,18 +173,19 @@ func retention():
 	var recent=old.duplicate()
 	recent.at=now
 	b.trials=[old,recent]
+	b.checkpoint={"target":"D","hint":2,"attempt":{"key":"X","shown":old.at,"at":old.at,"latency":200}}
 	var dir=db.root+b.id+"/"
 	DirAccess.make_dir_recursive_absolute(dir)
 	var body=JSON.stringify(b)
 	var raw=JSON.stringify({"version":1,"body":body,"digest":body.sha256_text()})
-	var copies=["save.json","save.bak","export.json","save.tmp","archive.tmp","prior.tmp"]
+	var copies=["save.json","save.bak","export.json","save.tmp","write.tmp","archive.tmp","prior.tmp"]
 	for name in copies:put(dir+name,raw)
 	put(dir+"family-copy.json",raw)
 	db.expire_details()
 	var clean=true
 	for name in copies:
 		var value=db.read(dir+name,b.id)
-		if not value or value.trials.size()!=1 or value.trials[0].at!=now:clean=false
+		if not value or value.trials.size()!=1 or value.trials[0].at!=now or value.checkpoint.has("attempt") or value.checkpoint.target!="D":clean=false
 	check(clean and FileAccess.get_file_as_string(dir+"family-copy.json")==raw,"expire details on inactive managed copies only")
 	db.commit_snapshot(b)
 	db.export_profile(b)
@@ -374,4 +375,116 @@ func day_change():
 	g.open_garage()
 	g.play()
 	g.school.key("A")
-	check(g.p.checkpoint.is_empty(),"garage replacement clears pending road question")
+	check(g.p.checkpoint.is_empty() and g.p.trials.back().first_key=="X","garage replacement clears the stop and retains the original error")
+
+func snapshots():
+	var b=db.fresh()
+	b.coins=26
+	db.commit_snapshot(b)
+	var dir=db.root+b.id+"/"
+	DirAccess.rename_absolute(dir+"save.json",dir+"save.tmp")
+	var recovered=db.load_profile(b.id)
+	var broken=recovered.duplicate(true)
+	broken.coins=-1
+	check(not db.commit_snapshot(broken) and db.load_profile(b.id).get("coins")==26,"a failed write preserves the only recoverable temporary snapshot")
+	b.coins=28
+	check(db.commit_snapshot(b) and db.load_profile(b.id).get("coins")==28,"a retry promotes a verified snapshot")
+	var future='{"version":999}'
+	put(dir+"save.bak",future)
+	b.coins=30
+	check(not db.commit_snapshot(b) and FileAccess.get_file_as_string(dir+"save.bak")==future and db.load_profile(b.id).coins==28,"a future backup cannot be replaced by an older writer")
+
+func restore_edges():
+	var b=db.fresh()
+	var dir=db.root+b.id+"/"
+	b.coins=20
+	db.commit_snapshot(b)
+	var other=b.duplicate(true)
+	other.theme="castle"
+	db.export_profile(other)
+	check(not db.restore(b.id) and db.load_profile(b.id).theme=="comet","same ID cannot restore a different world over this child")
+	db.commit_snapshot(b)
+	db.export_profile(b)
+	b.coins=80
+	db.commit_snapshot(b)
+	var restored=db.restore(b.id)
+	db.commit_snapshot(restored)
+	check(restored.coins==20 and db.preview(dir+"save.bak").coins==80,"saving unchanged restored progress preserves the pre-restore backup")
+	b.course={}
+	db.export_profile(b)
+	check(not db.preview(dir+"export.json").has("course"),"empty optional course never offers a broken resume button")
+	b.course={"kind":"word","sequence":"CAR","index":1,"pos":1}
+	check(not db.write(dir+"export.json",b) and not db.preview(dir+"export.json"),"reject a spelling paired with a different English word")
+	b.course={"kind":"pinyin","sequence":"MA","index":0,"pos":1}
+	check(not db.write(dir+"export.json",b) and not db.preview(dir+"export.json"),"reject a spelling paired with the wrong character")
+	b.erase("course")
+	b.checkpoint={"target":"S","skill":"symbol.A","hint":0}
+	check(not db.write(dir+"export.json",b) and not db.preview(dir+"export.json"),"reject a stop that credits another key")
+
+func linked_files():
+	var b=db.fresh()
+	var dir=db.root+b.id+"/"
+	db.commit_snapshot(b)
+	var marker=db.root+"marker.txt"
+	put(marker,"untouched")
+	var folder=DirAccess.open(dir)
+	for name in ["save.tmp","write.tmp","prior.tmp","archive.tmp"]:
+		var linked=folder.create_link(ProjectSettings.globalize_path(marker),name)==OK
+		b.coins+=1
+		var ok=db.export_profile(b) if name=="archive.tmp" else db.commit_snapshot(b)
+		check(linked and not ok and FileAccess.get_file_as_string(marker)=="untouched","decline redirected "+name+" and preserve its destination")
+		if folder.is_link(name):folder.remove(name)
+		put(marker,"untouched")
+	var alias=db.id()
+	var linked=DirAccess.open(db.root).create_link(ProjectSettings.globalize_path(dir),alias)==OK
+	var copy=db.fresh()
+	copy.id=alias
+	check(linked and not db.commit_snapshot(copy) and db.load_profile(b.id).get("id")==b.id,"a redirected profile directory cannot replace a sibling")
+	if linked:DirAccess.open(db.root).remove(alias)
+
+func extension():
+	var b=db.fresh()
+	var timer=preload("res://core/clock.gd").new()
+	timer.start(b)
+	var today=b.usage[timer.date]
+	today.time=900.
+	today.seen=[300,180,60,0]
+	timer.grant_five(b)
+	var first=timer.advance(120.)
+	today.time+=120.
+	timer.start(b)
+	var rest=timer.advance(120.)
+	check(first.has(180) and rest==[60] and timer.advance(60.)==[0],"new allowance rearms each upcoming reminder once across reload")
+	check(timer.advance(1.).is_empty(),"the end alert is single-use")
+
+func resume_edges():
+	g.p=db.fresh()
+	g.activate()
+	g.open_garage()
+	g.p.settings.guide=1
+	g.play()
+	check(g.hint==1,"the selected parent guide overrides an automatic first hint")
+	g.open_garage()
+	g.p.settings.guide=0
+	g.p.checkpoint={}
+	g.school.start("symbol","A")
+	g.school.key("X")
+	g.open_garage()
+	g.save()
+	g.p=db.load_profile(g.p.id)
+	g.school.resume_course()
+	g.school.key("A")
+	var t=g.p.trials.back()
+	check(t.result=="assisted" and t.first_key=="X" and t.hint>0,"resuming a missed key preserves first input and assistance")
+	g.p.plans=[g.school.Plan.parse("今天在车库练习D",g.p)]
+	g.school.do_plan()
+	g.open_garage()
+	g.p.plans.clear()
+	g.school.open()
+	check(not g.ui.get_children().any(func(n):return n is Button and n.text=="接着玩"),"a revoked lesson leaves no dead resume action")
+	g.school.choose(5)
+	g.open_garage()
+	g.school.open()
+	g.clock.left=179.
+	g.school.resume_course()
+	check(g.mode=="school","resume uses the same quiet period as starting a lesson")

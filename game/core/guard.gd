@@ -79,6 +79,8 @@ func issue():
 	return token
 
 func write(doc):
+	var store=preload("res://core/store.gd")
+	if not store.local_path(file) or not store.local_path(file+".tmp"):return false
 	var f=FileAccess.open(file+".tmp",FileAccess.WRITE)
 	if not f:return false
 	f.store_string(JSON.stringify(doc))

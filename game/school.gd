@@ -3,9 +3,9 @@ const Plan=preload("res://core/plan.gd")
 const CHOICES=["字母车牌","大小写","基准键","十指练习","听音找键","英语单词","拼音加油","汉字车站","小电脑","松开按键","变形口令","复习车队"]
 const TYPES=["symbol","case","home","finger","sound","word","pinyin","han","computer","release","assembly","review"]
 const LETTERS="ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-const WORDS=["CAR","BUS","RED","SUN","STAR","VAN","MAP","GO","STOP","BLUE","TREE","ROAD","BIKE","WHEEL","KEY","HILL","MOON","BOAT","JET","RAIN","FAST","TURN","LIGHT","GREEN","BRIDGE","ROBOT"]
+const WORDS=preload("res://core/vocabulary.gd").WORDS
 const MEANINGS=["汽车","公共汽车","红色","太阳","星星","面包车","地图","出发","停","蓝色","树","道路","自行车","车轮","钥匙","山丘","月亮","小船","喷气机","雨","快","转弯","灯","绿色","桥","机器人"]
-const PINYIN=["CHE","MA","LU","SHAN","YUN","QIAO","SHU","HE","DENG","FEI","FENG","YU","TIAN","SHUI","MU","MEN","HUA","XING","YUE","CHUAN","HONG","LAN","PAO","HUO","REN","SHOU"]
+const PINYIN=preload("res://core/vocabulary.gd").PINYIN
 const HAN=["车","马","路","山","云","桥","树","河","灯","飞","风","雨","天","水","木","门","花","星","月","船","红","蓝","跑","火","人","手"]
 const TONES=["chē","mǎ","lù","shān","yún","qiáo","shù","hé","dēng","fēi","fēng","yǔ","tiān","shuǐ","mù","mén","huā","xīng","yuè","chuán","hóng","lán","pǎo","huǒ","rén","shǒu"]
 var releasing=false
@@ -49,7 +49,7 @@ func menu():
 		u.text(CHOICES[i],x,y+70,248,53,25)
 	u.button("回车库",46,690,176,g.open_garage,u.WHITE)
 	u.button("首周  ·  第 %d 站"%(int(g.p.get("week",0))%7+1),472,686,336,weekly,u.SUN,26,72,"首周小任务")
-	if g.p.has("course") and available(g.p.course.kind):u.button("接着玩",975,685,273,resume_course,u.SUN)
+	if can_resume():u.button("接着玩",975,685,273,resume_course,u.SUN)
 
 func weekly():
 	if g.clock.left<=180:return
@@ -165,16 +165,23 @@ func sound_fallback():
 	u.button("回车库",298,423,269,g.open_garage,u.WHITE)
 	u.button("看字母练习",619,423,353,start.bind("symbol",g.target),u.SUN)
 
-func do_plan():
+func can_resume():
+	var c=g.p.get("course",{})
+	if not c or g.clock.left<=180 or not available(c.kind):return false
+	if c.kind!="plan":return true
+	var item=Plan.current(g.p)
+	return item and item.targets[int(item.progress)]==c.sequence
+
+func do_plan(saved={}):
 	var item=Plan.current(g.p)
 	if not item or g.clock.left<=180 or not available("plan"):return
 	mission=item
 	g.world.enter(item.zone,g.p)
-	start("plan",item.targets[int(item.progress)])
+	start("plan",item.targets[int(item.progress)],0,saved)
 
 func resume_course():
+	if not can_resume():return
 	var c=g.p.course
-	if not available(c.kind):return
 	if c.kind=="assembly":
 		g.world.enter("base",g.p)
 		g.world.car.destination=g.world.car.STOPS[int(c.pos)]
@@ -183,18 +190,18 @@ func resume_course():
 		mission=g.lesson.week[int(g.p.get("week",0))%7]
 		g.world.enter(mission.zone if g.garage.allowed(mission.zone) else "garage",g.p)
 	elif c.kind=="plan":
-		do_plan()
+		do_plan(c)
 		return
 	index=c.index
-	start(c.kind,c.sequence,int(c.pos))
+	start(c.kind,c.sequence,int(c.pos),c)
 
-func start(skill,letters_text,offset=0):
+func start(skill,letters_text,offset=0,saved={}):
 	kind=skill
 	sequence=letters_text
 	pos=offset
-	advance()
+	advance(saved)
 
-func advance():
+func advance(saved={}):
 	releasing=false
 	var k=sequence[pos]
 	if kind=="sound" and not g.voice.can_listen(k):
@@ -206,15 +213,9 @@ func advance():
 	if kind in ["word","pinyin"]:id=kind+"."+sequence+"."+str(pos)
 	g.p.course={"kind":kind,"sequence":sequence,"pos":pos,"index":index}
 	g.target=k
-	g.wrong=0
-	g.timer=0.
-	g.first=null
-	g.first_at=0
-	g.speech_end=0
-	g.reaction=0.
 	g.hint=0 if kind in ["case","sound","plan","symbol"] else maxi(0,g.p.skills.get(id,{}).get("last_hint",4)-1)
 	if kind=="symbol" and g.p.checkpoint.get("target")==k:
-		g.hint=int(g.p.checkpoint.get("hint",0))
+		saved=g.p.checkpoint
 	if kind=="week":
 		var last=g.p.skills.get(id,{}).get("last_hint",4)
 		g.hint=mini(g.lesson.HINTS[mission.assist],maxi(0,last-1))
@@ -223,7 +224,9 @@ func advance():
 			g.world.target.show()
 	if kind=="review":g.hint=maxi(0,g.p.skills.get(id,{}).get("last_hint",1)-1)
 	if kind!="sound" and g.p.settings.get("guide",0)>0:g.hint=int(g.p.settings.guide)
-	g.shown_at=int(Time.get_unix_time_from_system())
+	g.reset_prompt(saved)
+	if saved.has("attempt"):g.p.course.attempt=saved.attempt
+	g.p.course.hint=g.hint
 	g.save()
 	var line="找一找 "+k
 	if kind=="week":line=mission.say
@@ -277,6 +280,7 @@ func key(letter):
 	if letter!=g.target:
 		g.wrong+=1
 		g.hint=3 if g.wrong>=2 else mini(3,g.hint+1)
+		g.remember_prompt()
 		g.draw_ui()
 		return
 	if kind=="release":

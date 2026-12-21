@@ -139,6 +139,12 @@ func action(p,which):
 	for m in p.skills.values():
 		if m.waiting and m.actions.size()<2 and not m.actions.has(which):m.actions.append(which)
 
+# Keep only the first mistaken key of the current prompt, never a typed line.
+static func remember(question,hint,first,shown,first_at,reaction):
+	question.hint=hint
+	if first!=null and not question.has("attempt"):
+		question.attempt={"key":first,"shown":shown,"at":first_at,"latency":int(reaction*1000)}
+
 func record(p,t):
 	var symbol=t.skill=="symbol."+t.target
 	var prev=finds(p,t.target) if symbol else 0

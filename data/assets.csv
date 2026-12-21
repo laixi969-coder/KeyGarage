@@ -1,7 +1,7 @@
 id,type,source,license,author,version,cost,sha256,status
 spoon,glb,game/assets/comet/palace.glb,project-original,KeyGarage,0.6.11,0,998cbc6d525ac8c66cf4dcc318df70381d7e44f19dbc7bf2de51224753d93a2d,included
 castle_scene,gd,game/palace_stage.gd,project-original,KeyGarage,0.6.11,0,9cc7e76b628718ad6ab0f2bbd245987d56461f8a63918901fa76729268fd3682,included
-gowns,gd,game/core/gowns.gd,project-original,KeyGarage,0.6.11,0,4a3d124e0c70f99092ddbdaaf913fd5eeb598443cc4755da0e3d1de5f6862f40,included
+gowns,gd,game/core/gowns.gd,project-original,KeyGarage,0.6.11,0,5aef7e57b686c64debfb078b91cd7cd7dfaab921f72b96c23464c949ca626ae4,included
 hair_mask,svg,game/assets/comet/hair.svg,project-original,KeyGarage,0.6.11,0,90876cbc1aba178049900d75cb17b6ef26c910d9cb381023745e474c62be2bd3,included
 companions,glb,game/assets/comet/convoy.glb,project-original,KeyGarage,0.6.11,0,dab0f71f1f4794670e6e3b7f42f9cabcfe359099e2e92f486609b84939737e1b,included
 car_comet,glb,game/assets/comet/comet.glb,project-original,KeyGarage,0.6.11,0,4d50541d78fbdcb47f790872da37e8406fc03c72dfde44bd0ececed0f24147e4,included
@@ -15,7 +15,8 @@ arm,glb,game/assets/comet/service.glb,project-original,KeyGarage,0.6.11,0,8a5345
 abs_block,glb,game/assets/comet/snap.glb,project-original,KeyGarage,0.6.11,0,e2ee83de172382574dbf9495e1ecdb69991ab40f311c8ba6189ebaf33b3d8cb4,included
 districts,gd,game/landmarks.gd,project-original,KeyGarage,0.6.11,0,d95a52b7fbcd3814d544a853f68c9fe9ff61dce9b04f1c59367f5457fc4c0e85,included
 map,gd,game/minimap.gd,project-original,KeyGarage,0.6.11,0,18743052e766cee2b0ff8f67a87afa0fb4f293f84671470b46220ef2b2f1ce9c,included
-cards,gd,game/school.gd,project-original,KeyGarage,0.6.11,0,4c1375b3f877293fd516e74deef22a810158a3700c01b2d2ab2e42fe3183bcd9,included
+cards,gd,game/school.gd,project-original,KeyGarage,0.6.11,0,44be7a429083289f8f496a29496fd39b639f68554159d319efa20473f3ce65a9,included
+vocabulary,gd,game/core/vocabulary.gd,project-original,KeyGarage,0.6.11,0,b1a8c30854240d0f600c35c6806d8ba420d530061f6040631d33616847e63a1f,included
 robot,glb,game/assets/comet/mecha.glb,project-original,KeyGarage,0.6.11,0,337376c7c9685da9c2696d7b2ba61bdfc06b5553da9392fb2d62cdf588006f66,included
 icon,svg,game/assets/icon.svg,project-original,KeyGarage,0.6.11,0,ae80f47a89ccaf35f1688409c69fe3f720ea53463405c7e3e266a744bbddfa51,included
 zones,gd,game/zone_badge.gd,project-original,KeyGarage,0.6.11,0,25099e68a9f11580e707bd02564b95596f5d4f0537279e9acdb8e18792bd423d,included
@@ -28,7 +29,7 @@ transform,gd,game/vehicle.gd,project-original,KeyGarage,0.6.11,0,a67ea30059983dc
 audio,gd,game/core/voice.gd,project-original,KeyGarage,0.6.11,0,dac10c6cb582e59701b52e6cd1e6d84cec2c09c1c2b320976054174448908bbb,included
 week,json,game/data/week1.json,project-supplied,KeyGarage,0.6.11,0,0e25f42c4aa70a802f5b76dc84d0419a1e6063c6e6b15bcdf3147de8200051fd,included
 keyboard,gd,game/keyboard.gd,project-original,KeyGarage,0.6.11,0,5c6be47f4b33ae8ff664388ed03492863a186950019be207a6e74528fba32479,included
-panel,gd,game/ui.gd,project-original,KeyGarage,0.6.11,0,634dfdd7d4f006ae0e5e344417ad897def207e095428f333179e2b35c5cc5055,included
+panel,gd,game/ui.gd,project-original,KeyGarage,0.6.11,0,26e9944345a802da32f06356547e9b6705902ba0084f933f738e306dfd17d6fc,included
 solar,png,game/assets/comet/solar.png,project-ai-art,KeyGarage,0.6.11,0,69273ee929a4fd09d6eaf96eb9207a5a30c7dfd4dae475dd972f9961f12fd456,included
 viper,png,game/assets/comet/viper.png,project-ai-art,KeyGarage,0.6.11,0,6861d5c136c993ce2b6400e2ee435ad89ccd3d604ed37ce56b75f9337bad6032,included
 sisters,png,game/assets/comet/sisters.png,project-ai-art,KeyGarage,0.6.11,0,59c4fbabed03d5dd0085ffef94f639cd434eefe83d6e010285b40cd44ac3bab5,included
@@ -55,11 +56,11 @@ prop_shader,gdshader,game/prop.gdshader,project-original,KeyGarage,0.6.11,0,142e
 wayside_shader,gdshader,game/wayside.gdshader,project-original,KeyGarage,0.6.11,0,45e8658f9706d0b4ba58b09a940d65a25e2835c731bf4ce316f96de99227d3e9,included
 driver_lines,json,game/data/voice.json,project-original,KeyGarage,0.6.11,0,24b0d1f8a43a52365291e4bd93d7f749c53507403965d2fd96e5c7bcae9045ab,included
 stage_map,gd,game/rally.gd,project-original,KeyGarage,0.6.11,0,9c8225ba2632902db495e4e59588f0ab39fbe2dc88287b5a5f8653f8f55b35e2,included
-road_letters,gd,game/road_letters.gd,project-original,KeyGarage,0.6.11,0,c6b1fbecb7b2724440e4d78e36db56d8fbf6974bd733df2b86d455b29c114a3c,included
+road_letters,gd,game/road_letters.gd,project-original,KeyGarage,0.6.11,0,661129f7f071899e92ea91daff264c90115aa14120dd1f00c7dfd706ea360612,included
 traffic,gd,game/traffic.gd,project-original,KeyGarage,0.6.11,0,0cfd4639a78ce48b1d1a6bf03ecad69740ed99a7e9a344328ed7cf9afa3dd296,included
 coast,gd,game/coast.gd,project-original,KeyGarage,0.6.11,0,9071ea6622242ca23b7a28a7624414e011c305fc048babe998c234f3a98887ff,included
 island,gd,game/island.gd,project-original,KeyGarage,0.6.11,0,ce12fedabfbb08d3263b471d09bcf478033af9ad842ace0690185189a7564fc5,included
-letters,gd,game/core/lesson.gd,project-original,KeyGarage,0.6.11,0,386b276c054f7abc22299aa950bb7dab0094d742bc7b3cb0f542eed3d0bb4f6d,included
+letters,gd,game/core/lesson.gd,project-original,KeyGarage,0.6.11,0,4028bcb6f2f514d646d9de714943804333e3b8613fd6c949b4576c1b5f511730,included
 driver_again,mp3,game/assets/driver/again.mp3,project-ai-voice,KeyGarage,0.6.11,0,11f17c5490d63901c617eae1e9d0b4946d46925138227b5b1004a20fb344f97d,included
 driver_album,mp3,game/assets/driver/album.mp3,project-ai-voice,KeyGarage,0.6.11,0,612f2fb7e19a29e45adbecdf14894923c0c1c0d04b3a256a4adca0085dda80c9,included
 driver_auto,mp3,game/assets/driver/auto.mp3,project-ai-voice,KeyGarage,0.6.11,0,8423624581d8bfe892cf4dba2db779179e5591519a00b813a07a327014781593,included

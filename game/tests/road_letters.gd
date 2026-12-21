@@ -192,13 +192,16 @@ func run():
 	g.p.checkpoint={"target":"S","skill":"symbol.S","hint":1,"zone":"blocks"}
 	g.garage.select("track",true)
 	check(await next_sign()=="S","road can continue a saved letter")
+	tap(KEY_X)
 	g.open_garage()
+	g.p=g.db.load_profile(g.p.id)
 	check(g.p.checkpoint.target=="S" and not g.p.trials,"exit keeps an unanswered checkpoint")
 	g.garage.select("track",true)
 	await next_sign()
 	tap(KEY_S)
 	g.save()
 	var loaded=g.db.load_profile(g.p.id)
+	check(loaded.trials.size()==1 and loaded.trials[0].first_key=="X" and loaded.trials[0].result=="assisted","exiting a stopped car cannot turn a correction into a first-try success")
 	check(not loaded.checkpoint and loaded.trials.size()==1 and g.lesson.finds(loaded,"S")==1 and not g.lesson.lit(loaded,"S"),"road answer clears only the matching checkpoint and survives reload")
 	fresh()
 	g.p.settings.ratio=50

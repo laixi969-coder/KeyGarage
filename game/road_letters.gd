@@ -70,11 +70,15 @@ func present(g):
 	stage=Lesson.stage_of(target) if not g.p.settings.get("letters","") else -1
 	phase=Phase.FIND
 	remaining=0.
-	hint=int(g.p.settings.get("guide",0)) if g.p.settings.get("guide",0) else int(q.get("hint",0))
+	hint=int(g.p.settings.get("guide",0))
+	if not hint or q.has("attempt"):hint=maxi(hint,q.get("hint",0))
 	age=0.
-	shown=int(Time.get_unix_time_from_system())
+	var attempt=q.get("attempt",{})
+	shown=attempt.get("shown",int(Time.get_unix_time_from_system()))
 	heard=0
-	first=null
+	first=attempt.get("key")
+	pressed_at=attempt.get("at",0)
+	reaction=attempt.get("latency",0)/1000.
 	cleared=false
 	g.p.checkpoint=q.duplicate()
 	g.p.checkpoint.zone=g.world.zone
@@ -91,7 +95,7 @@ func repeat(g):
 func help(g):
 	if not stopped():return
 	hint=maxi(2,hint)
-	g.p.checkpoint.hint=hint
+	Lesson.remember(g.p.checkpoint,hint,first,shown,pressed_at,reaction)
 	g.schedule_save()
 	g.draw_ui()
 	if not g.reminder:repeat(g)

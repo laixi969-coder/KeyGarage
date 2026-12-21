@@ -128,7 +128,7 @@ func enter(g,theme):
 # never turn into a new blank child or silently redirect to another child.
 func last_key(db,theme):
 	var path=db.root+"last-"+theme
-	return FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else ""
+	return FileAccess.get_file_as_string(path) if db.local_path(path) and FileAccess.file_exists(path) else ""
 
 # Reading a card must never activate, save or create the other player.
 func preview(g,theme):

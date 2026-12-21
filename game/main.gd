@@ -80,7 +80,7 @@ func _ready():
 	db.retry_removals()
 	db.expire_details()
 	var available=db.ids()
-	if not qa and FileAccess.file_exists("user://active"):
+	if not qa and db.local_path("user://active") and FileAccess.file_exists("user://active"):
 		var last=FileAccess.get_file_as_string("user://active")
 		if last in available:available.insert(0,last)
 	p=db.fresh() if available.is_empty() else db.load_profile(available[0])
@@ -167,7 +167,7 @@ func save_error(reason):
 
 func show_failure(confirm=false):
 	if not info:return
-	ui.clear()
+	ui.clear(true)
 	ui.panel(120,160,1040,480,UI.NAVY,32)
 	ui.text("放弃这次未保存的进度？" if confirm else "进度还没保存",144,206,990,74,36,UI.SUN)
 	ui.text(info,150,303,980,60,24)
@@ -219,11 +219,12 @@ func activate():
 		lesson=Lesson.new()
 		lesson_owner=p.id
 	db.trim(p)
-	if not qa:
-		var active=FileAccess.open("user://active",FileAccess.WRITE)
-		if active:active.store_string(p.id)
-	var last=FileAccess.open(db.root+"last-"+p.theme,FileAccess.WRITE)
-	if last:last.store_string(p.id)
+	var markers=[db.root+"last-"+p.theme]
+	if not qa:markers.append("user://active")
+	for path in markers:
+		if db.local_path(path):
+			var marker=FileAccess.open(path,FileAccess.WRITE)
+			if marker:marker.store_string(p.id)
 	voice.soft=p.settings.get("low",false)
 	voice.quiet=p.settings.get("quiet",false)
 	clock.start(p)
@@ -303,16 +304,22 @@ func play():
 	save()
 	begin_question()
 
+func reset_prompt(saved):
+	var attempt_data=saved.get("attempt",{})
+	first=attempt_data.get("key")
+	first_at=attempt_data.get("at",0)
+	speech_end=0
+	wrong=int(first!=null)
+	timer=0.
+	reaction=attempt_data.get("latency",0)/1000.
+	shown_at=attempt_data.get("shown",int(Time.get_unix_time_from_system()))
+	if first!=null or not p.settings.get("guide",0):
+		hint=maxi(hint,saved.get("hint",0))
+
 func begin_question():
 	rally.begin(self)
-	first=null
-	first_at=0
-	speech_end=0
-	wrong=0
-	timer=0.
-	reaction=0.
-	shown_at=int(Time.get_unix_time_from_system())
-	hint=int(p.settings.get("guide",0)) if p.settings.get("guide",0) else int(p.checkpoint.get("hint",0))
+	hint=int(p.settings.get("guide",0))
+	reset_prompt(p.checkpoint)
 	world.target.text=target
 	world.target.visible=world.zone=="blocks"
 	show_mode("ask","找一找 "+target)
@@ -327,7 +334,7 @@ func attempt(letter):
 	else:
 		wrong+=1
 		hint=3 if wrong>=2 else mini(hint+1,3)
-		p.checkpoint.hint=hint
+		remember_prompt()
 		draw_ui()
 		voice.say("看看这里")
 
@@ -716,9 +723,16 @@ func tour():
 	quit()
 
 
+func remember_prompt():
+	if mode=="course":
+		Lesson.remember(p.course,hint,first,shown_at,first_at,reaction)
+	if mode=="ask" or (mode=="course" and school.kind=="symbol" and p.checkpoint.get("target")==target):
+		Lesson.remember(p.checkpoint,hint,first,shown_at,first_at,reaction)
+	schedule_save()
+
 func help():
 	hint=mini(3,hint+1)
-	if mode=="ask" and p.checkpoint:p.checkpoint.hint=hint
+	remember_prompt()
 	draw_ui()
 
 func tick(dt):

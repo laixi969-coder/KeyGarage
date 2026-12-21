@@ -1,6 +1,8 @@
 extends RefCounted
 
 const VERSION = 1
+const Vocabulary=preload("res://core/vocabulary.gd")
+const Gowns=preload("res://core/gowns.gd")
 const UNREADABLE="存档无法读取，已保留原文件"
 const MAX_BYTES = 12*1024*1024
 var root := "user://profiles/"
@@ -14,9 +16,29 @@ func fresh() -> Dictionary:
 	"coins":0,"awards":{},"trials":[],"skills":{},"checkpoint":{},"settings":{},
 	"usage":{},"visits":{},"plans":[],"wardrobe":{"rim":2,"fin":0},"album":[]}
 
+# All app-managed paths are under user://. Check each existing component
+# before opening it. A user-selected external import is read-only.
+static func local_path(path:String) -> bool:
+	if not path.begins_with("user://"):return false
+	var parent="user://"
+	for name in path.trim_prefix("user://").split("/",false):
+		if name in [".",".."]:return false
+		var folder=DirAccess.open(parent)
+		if folder and folder.is_link(name):return false
+		parent=parent.path_join(name)
+	return true
+
+func plain_files(key,names):
+	if not legal(key) or not local_path(root+key):return false
+	var folder=DirAccess.open(root+key)
+	if folder:
+		for name in names:
+			if folder.is_link(name):return false
+	return true
+
 func ids() -> PackedStringArray:
 	var result := PackedStringArray()
-	if DirAccess.dir_exists_absolute(root):
+	if local_path(root) and DirAccess.dir_exists_absolute(root):
 		for key in DirAccess.get_directories_at(root):
 			if legal(key): result.append(key)
 	return result
@@ -55,7 +77,9 @@ func read(path:String, key:String, expected_body="") -> Dictionary:
 
 func load_profile(key:String) -> Dictionary:
 	error = ""
-	if not legal(key): return {}
+	if not plain_files(key,["save.json","save.bak","save.tmp"]):
+		error="档案路径不可用，请检查是否为链接"
+		return {}
 	for suffix in ["json","bak","tmp"]:
 		var p = read(root+key+"/save."+suffix,key)
 		if error!="": return {}
@@ -68,8 +92,15 @@ var retention_warning=false
 
 static func trim(p):
 	var cutoff=int(Time.get_unix_time_from_system())-DETAIL_DAYS*86400
+	var changed=false
+	for q in [p.get("course",{}),p.checkpoint]:
+		if not q is Dictionary or not q.get("attempt") is Dictionary:continue
+		var at=q.attempt.get("at")
+		if (at is int or at is float) and at<cutoff:
+			q.erase("attempt")
+			changed=true
 	var current=p.trials.filter(func(t):return t.at>=cutoff)
-	if current.size()==p.trials.size():return false
+	if current.size()==p.trials.size():return changed
 	p.trials=current
 	return true
 
@@ -98,9 +129,21 @@ func expire_details():
 				retention_warning=true
 	error=""
 
+# A v1 reader only knows the first three dresses. Keep a compatible
+# colour on disk, with the full slot alongside it. Never mutate live clothes.
+func snapshot_body(p):
+	var outfit=p.get("palace",{})
+	var slot=outfit.get("dress",0) if outfit is Dictionary else 0
+	if not whole(slot,3,Gowns.SETS.size()-1):return JSON.stringify(p)
+	var copy=p.duplicate()
+	copy.palace=outfit.duplicate()
+	copy.palace.gown=slot
+	copy.palace.dress=Gowns.legacy_slot(slot)
+	return JSON.stringify(copy)
+
 func write(path:String, p:Dictionary) -> bool:
 	trim(p)
-	var body = JSON.stringify(p)
+	var body = snapshot_body(p)
 	var f = FileAccess.open(path,FileAccess.WRITE)
 	if not f: return false
 	f.store_string(JSON.stringify({"version":VERSION,"body":body,"digest":body.sha256_text()}))
@@ -109,13 +152,27 @@ func write(path:String, p:Dictionary) -> bool:
 
 func commit_snapshot(p:Dictionary) -> bool:
 	error=""
-	if not legal(p.id) or p.version!=VERSION: return false
+	if p.version!=VERSION or not plain_files(p.id,["save.json","save.bak","save.tmp","write.tmp","prior.tmp"]):
+		error="请检查档案版本和存档路径，不能使用链接"
+		return false
 	var dir = root+p.id+"/"
 	if DirAccess.make_dir_recursive_absolute(dir)!=OK: return false
 	var dest = dir+"save.json"
 	var previous = read(dest,p.id)
 	if error!="": return false
-	if not write(dir+"save.tmp",p): return false
+	var backup=read(dir+"save.bak",p.id)
+	if error!="":return false
+	trim(p)
+	# Opening a profile or returning home must not rotate away the last
+	# distinct recovery point. Keep the first backup on a new profile.
+	if previous and backup and previous==p:return true
+	var temp=dir+"save.tmp"
+	if FileAccess.file_exists(temp):
+		# After interruption this file can be the only readable copy.
+		read(temp,p.id)
+		if error or not write(dir+"write.tmp",p):return false
+		if DirAccess.rename_absolute(dir+"write.tmp",temp)!=OK:return false
+	elif not write(temp,p):return false
 	if not previous.is_empty():
 		if trim(previous):
 			if not write(dir+"prior.tmp",previous):return false
@@ -123,14 +180,15 @@ func commit_snapshot(p:Dictionary) -> bool:
 		if DirAccess.rename_absolute(dir+"prior.tmp",dir+"save.bak")!=OK: return false
 	elif FileAccess.file_exists(dest):
 		if DirAccess.copy_absolute(dest,dir+"damaged-"+id())!=OK: return false
-	return DirAccess.rename_absolute(dir+"save.tmp",dest)==OK
+	return DirAccess.rename_absolute(temp,dest)==OK
 
 func export_profile(p):
+	if not plain_files(p.id,["archive.tmp","export.json"]):return false
 	var folder=root+p.id+"/"
 	return write(folder+"archive.tmp",p) and DirAccess.rename_absolute(folder+"archive.tmp",folder+"export.json")==OK
 
 func restore(key):
-	if not legal(key):return {}
+	if not plain_files(key,["save.json","export.json"]):return {}
 	var path=root+key+"/"
 	error=""
 	read(path+"save.json",key)
@@ -139,13 +197,14 @@ func restore(key):
 	if not data:return {}
 	var current=load_profile(key)
 	if current:
+		if data.theme!=current.theme:return {}
 		data.usage=current.usage
 		data.settings=current.settings
 	elif error!=UNREADABLE:return {}
 	if not commit_snapshot(data):return {}
 	return data
 
-const OWNED_FILES=["save.json","save.bak","save.tmp","prior.tmp","archive.tmp","export.json","certificate.html","trim.tmp"]
+const OWNED_FILES=["save.json","save.bak","save.tmp","write.tmp","prior.tmp","archive.tmp","export.json","certificate.html","trim.tmp"]
 const REMOVING="removing-"
 var cleanup_pending=false
 
@@ -153,6 +212,7 @@ func owned(name):
 	return name in OWNED_FILES or (name.begins_with("damaged-") and legal(name.trim_prefix("damaged-")))
 
 func checked_files(name):
+	if not local_path(root):return null
 	var base=DirAccess.open(root)
 	if not base or base.is_link(name):return null
 	var dir=DirAccess.open(root+name)
@@ -175,7 +235,7 @@ func finish_removal(name):
 
 func retry_removals():
 	cleanup_pending=false
-	if not DirAccess.dir_exists_absolute(root):return
+	if not local_path(root) or not DirAccess.dir_exists_absolute(root):return
 	for name in DirAccess.get_directories_at(root):
 		if name.begins_with(REMOVING) and legal(name.trim_prefix(REMOVING)):
 			if not finish_removal(name):cleanup_pending=true
@@ -220,7 +280,12 @@ func validated(p):
 			if not d.get(field) is bool:return {}
 	var palace=p.get("palace",{})
 	if not palace is Dictionary:return {}
-	if not whole(palace.get("dress",0),0,preload("res://core/gowns.gd").SETS.size()-1):return {}
+	if not whole(palace.get("dress",0),0,Gowns.SETS.size()-1):return {}
+	if palace.has("gown"):
+		if not whole(palace.gown,3,Gowns.SETS.size()-1) or not whole(palace.get("dress"),0,2):return {}
+		# If the old app switched dresses, honour the newly chosen colour.
+		if palace.dress==Gowns.legacy_slot(palace.gown):palace.dress=palace.gown
+		palace.erase("gown")
 	for k in ["hair","crown","sticker","cheek","lips","roof","food"]:
 		if not whole(palace.get(k,0),0,2):return {}
 	if not whole(palace.get("built",0),0,9) or not whole(palace.get("sleep",0),0,3) or not whole(palace.get("meal",0),0,3):return {}
@@ -283,9 +348,20 @@ func validated(p):
 		if c.get("kind") not in ["word","case","home","pinyin","symbol","finger","sound","week","plan","review","assembly","release"]:return {}
 		if not alphabet(c.get("sequence"),26) or not whole(c.get("pos"),0,c.sequence.length()-1) or not whole(c.get("index"),0,25):return {}
 		if c.kind=="assembly" and c.sequence!="ASDFJ":return {}
+		if c.kind in ["word","pinyin"]:
+			var words=Vocabulary.WORDS if c.kind=="word" else Vocabulary.PINYIN
+			if c.index>=words.size() or c.sequence!=words[int(c.index)]:return {}
+	else:p.erase("course")
+	for q in [c,p.checkpoint]:
+		if not whole(q.get("hint",0),0,3):return {}
+		if q.has("attempt"):
+			var a=q.attempt
+			if not a is Dictionary or a.size()!=4 or not alphabet(a.get("key"),1) or not q.get("hint",0):return {}
+			for field in ["shown","at","latency"]:
+				if not whole(a.get(field)):return {}
 	if p.checkpoint:
-		if not alphabet(p.checkpoint.get("target"),1) or not whole(p.checkpoint.get("hint",0),0,3):return {}
-		if not p.checkpoint.get("skill","") is String:return {}
+		if not alphabet(p.checkpoint.get("target"),1):return {}
+		if p.checkpoint.has("skill") and p.checkpoint.skill!="symbol."+p.checkpoint.target:return {}
 	for plan in p.plans:
 		if not plan is Dictionary or not plan.get("targets") is Array or plan.targets.is_empty() or plan.targets.size()>4:return {}
 		if not whole(plan.get("skips",0)) or not plan.get("skipped_on","") is String:return {}

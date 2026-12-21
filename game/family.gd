@@ -62,7 +62,7 @@ func certificate():
 	var p=g.p
 	var r=g.lesson.summary(p.trials)
 	var path=g.db.root+p.id+"/certificate.html"
-	var f=FileAccess.open(path,FileAccess.WRITE)
+	var f=FileAccess.open(path,FileAccess.WRITE) if g.db.local_path(path) else null
 	if not f:feedback("写入失败");return
 	f.store_string("""<!doctype html><meta charset="utf-8"><title>小小车库成长卡</title>
 <style>body{font:24px 'PingFang SC',sans-serif;text-align:center;color:#103257;padding:60px;border:12px double #e99821;margin:4vw}

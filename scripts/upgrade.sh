@@ -14,3 +14,12 @@ run_app "$2" upgrade upgrade
 run_app "$2" upgrade verify
 temp="$(mktemp -d)"
 KEYGARAGE_TEMP="$temp" HOME="$temp" "$2/Contents/MacOS/KeyGarage" --headless --fixed-fps 60 --quit-after 4000 --script "$PWD/game/tests/note_catalog.gd"
+if [[ "$KEYGARAGE_FROM_VERSION" == 0.6.11 ]]; then
+  temp="$(mktemp -d)"
+  outfit() {
+    KEYGARAGE_TEMP="$temp" HOME="$temp" "$1/Contents/MacOS/KeyGarage" --headless --script "$PWD/game/tests/outfit_compat.gd" -- "$2"
+  }
+  outfit "$2" seed
+  outfit "$1" legacy
+  outfit "$2" verify
+fi

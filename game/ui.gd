@@ -7,6 +7,7 @@ const WHITE = "f6fbff"
 var font = SystemFont.new()
 var speak:Callable
 var hover_text=""
+var keyboard_controls=false
 var delay=0.
 func _process(dt):
 	if hover_text:
@@ -19,7 +20,9 @@ func _init():
 	mouse_filter=MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 
-func clear():
+func clear(navigate=false):
+	# During play, letter and space events belong to the game.
+	keyboard_controls=navigate
 	hover_text=""
 	for c in get_children():
 		remove_child(c)
@@ -65,7 +68,7 @@ func text(t,x,y,w,h,sz=26,col=WHITE,align=HORIZONTAL_ALIGNMENT_CENTER):
 func button(t,x,y,w,action,bg=NAVY,sz=25,h=68,read=""):
 	var c=Button.new()
 	c.text=t
-	c.focus_mode=FOCUS_NONE
+	c.focus_mode=FOCUS_ALL if keyboard_controls else FOCUS_NONE
 	c.mouse_default_cursor_shape=CURSOR_POINTING_HAND
 	c.add_theme_font_override("font",font)
 	c.add_theme_font_size_override("font_size",sz)
@@ -81,6 +84,11 @@ func button(t,x,y,w,action,bg=NAVY,sz=25,h=68,read=""):
 	press.bg_color=Color(bg).darkened(.15)
 	press.shadow_size=0
 	c.add_theme_stylebox_override("pressed",press)
+	if keyboard_controls:
+		var ring=rect(x,y,w,h,"00000000",mini(24,h/2),SUN)
+		ring.set_border_width_all(4)
+		ring.set_expand_margin_all(4)
+		c.add_theme_stylebox_override("focus",ring)
 	c.pressed.connect(action)
 	if speak.is_valid():
 		var say_this=read if read else t

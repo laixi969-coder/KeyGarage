@@ -10,7 +10,7 @@ assets=[
 ("garage","assets/comet/hangar.glb"),("rally","assets/comet/rally.glb"),
 ("launch","assets/comet/launch.glb"),("arm","assets/comet/service.glb"),
 ("abs_block","assets/comet/snap.glb"),("districts","landmarks.gd"),
-("map","minimap.gd"),("cards","school.gd"),("robot","assets/comet/mecha.glb"),("icon","assets/icon.svg"),("zones","zone_badge.gd"),
+("map","minimap.gd"),("cards","school.gd"),("vocabulary","core/vocabulary.gd"),("robot","assets/comet/mecha.glb"),("icon","assets/icon.svg"),("zones","zone_badge.gd"),
 ("block_set","world.gd"),("circuit","tracks.gd"),("scenery","detail.gd"),
 ("showroom","display.gd"),("surface_finishes","finish.gd"),("transform","vehicle.gd"),("audio","core/voice.gd"),("week","data/week1.json"),
 ("keyboard","keyboard.gd"),("panel","ui.gd")]

@@ -27,7 +27,7 @@ func enter(extend=false):
 	login(extend)
 
 func shell(title):
-	ui.clear()
+	ui.clear(true)
 	ui.panel(0,0,1280,800,"07152ce9",0)
 	ui.panel(73,52,1134,696,"142e4f",35,"5e7797")
 	ui.text(title,117,80,715,56,32,ui.WHITE,0)
@@ -129,32 +129,41 @@ func page(which):
 	shell("家长空间   /   "+game.p.nickname)
 	for i in tabs().size():
 		ui.button(tabs()[i],118+173*i,158,159,page.bind(i),ui.SKY if tab==i else ui.NAVY,21,54)
-	if tab==0:controls()
-	elif tab==1:report()
-	else:more()
-	ui.text(msg,110,679,1060,47,19,ui.SUN)
+	if tab==0:controls(ui.text(msg,110,679,1060,47,19,ui.SUN))
+	else:
+		if tab==1:report()
+		else:more()
+		ui.text(msg,110,679,1060,47,19,ui.SUN)
 	msg=""
 
 func tabs():return ["游戏设置","学习报告","区域与奖励","安排任务","存档管理","练习明细"]
 
 func more():family.show(self)
 
-func controls():
+func controls(feedback):
 	var s=game.p.settings
 	var name_field=ui.field("昵称",120,249,279)
 	name_field.text=game.p.nickname
 	name_field.max_length=10
 	ui.button("保存昵称",414,249,155,func():
-		if name_field.text.strip_edges():game.p.nickname=name_field.text.strip_edges()
+		var nickname=name_field.text.strip_edges()
+		if not nickname:
+			feedback.text="请填写昵称"
+			name_field.grab_focus()
+			return
+		game.p.nickname=nickname
 		write(),ui.WHITE,20,55)
 	ui.text("每日分钟",612,248,141,57,23)
 	var mins=ui.field("15",760,248,130)
 	mins.text=str(int(s.get("minutes",15)))
 	ui.button("保存时长",900,248,232,func():
-		if mins.text.is_valid_int() and int(mins.text) in range(1,181):
-			s.minutes=int(mins.text)
-			game.p.usage[game.clock.date].erase("cap")
-			write(),ui.SUN,21,55)
+		if not mins.text.is_valid_int() or int(mins.text) not in range(1,181):
+			feedback.text="每日时长请输入 1 到 180 之间的整数"
+			mins.grab_focus()
+			return
+		s.minutes=int(mins.text)
+		game.p.usage[game.clock.date].erase("cap")
+		write(),ui.SUN,21,55)
 	ui.button("语音  "+("开" if s.get("voice",true) else "关"),120,338,218,toggle.bind("voice",true),ui.WHITE,23,60)
 	ui.button("试听",351,338,155,func():game.voice.say("你好，一起去车库吧"),ui.SKY,22,60)
 	ui.button("低动态  "+("开" if s.get("low",false) else "关"),519,338,260,toggle.bind("low",false),ui.WHITE,22,60)
@@ -166,8 +175,8 @@ func controls():
 		var value=letters.text.to_upper()
 		for ch in value:
 			if ch not in "ABCDEFGHIJKLMNOPQRSTUVWXYZ":
-				msg="请输入英文字母"
-				page(0)
+				feedback.text="自选字母请只填写 A 到 Z"
+				letters.grab_focus()
 				return
 		if value and game.p.checkpoint.get("target","") not in value:game.p.checkpoint={}
 		s.letters=value

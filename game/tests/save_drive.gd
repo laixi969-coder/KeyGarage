@@ -22,6 +22,9 @@ func run():
 		item.at=stamp-i*500
 		item.day=Time.get_date_string_from_unix_time(item.at)
 		sample.append(item)
+	# Hold teaching pauses constant across the empty / long / empty runs.
+	# The road_letters suite separately checks the mandatory stop and release.
+	g.p.settings.no_class=true
 	for size in [0,3000,0]:
 		g.p.trials=sample.slice(0,size)
 		g.garage.select("track")
@@ -42,6 +45,10 @@ func run():
 			else:regular.append(elapsed)
 			accum=g.auto_save
 			prev=now
+		if regular.is_empty() or saves.size()!=4 or g.mode!="free" or g.world.speed<=0 or g.garage.letters.stopped():
+			printerr("FAIL incomplete continuous drive sample")
+			quit(1)
+			return
 		regular.sort()
 		print("DRIVE records=",size," mode=",g.mode," speed=",g.world.speed," normal_count=",regular.size()," normal_median_ms=",regular[regular.size()/2]," p95_ms=",regular[int(regular.size()*.95)]," autosave_intervals_ms=",saves)
 	print("DRIVE COMPLETE")
