@@ -3,13 +3,15 @@ extends Node3D
 const Vehicle=preload("res://vehicle.gd")
 const LANES=[-4.25,4.25,0.]
 const GAPS=[10.,14.,24.]
+const BODIES=preload("res://assets/comet/convoy.glb")
+const HEADROOM=[2.25,2.02,1.53]
 var cars=[]
 var travel=0.
 var streets=Curve3D.new()
 var lead=0.
 
 func build(w):
-	var palette=["04d1ff","ffe329","d257ff","52ee85"]
+	var palette=["00c9ed","ff6738","b870ff","fbd735"]
 	# Leave the player's colour to the player.
 	var paint=w.car.active_paint().albedo_color
 	for tint in palette.duplicate():
@@ -22,8 +24,17 @@ func build(w):
 		cars.append(car)
 		car.paint.albedo_color=Color(palette[i])
 		car.rims.albedo_color=Color(["cce7ff","444161","ffc75d"][i])
-		car.parts.Spoiler.visible=i!=1
-		car.parts.Spoiler.scale.x=1.18 if i==2 else 1.
+		if i<2:
+			# The wheelbase is shared, so the same hubs can spin under either body.
+			var shell=BODIES.instantiate()
+			car.add_child(shell)
+			shell.get_node("Camper").visible=i==0
+			shell.get_node("Rover").visible=i==1
+			car.swap(shell,"Paint",car.paint)
+			car.swap(shell,"Ruby",car.rear)
+			car.body.hide()
+		else:
+			car.parts.Spoiler.scale.x=1.18
 	if w.zone=="city":
 		# A rounded loop through the underpass and three adjoining streets.
 		for i in 4:

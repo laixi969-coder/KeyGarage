@@ -12,10 +12,7 @@ const SEA="04b3cf"
 func dress(world):
 	w=world
 	root=w.scenery
-	if w.zone=="base":return
-	if w.zone=="garage":
-		harbor()
-		return
+	if w.zone in ["base","garage"]:return
 	for i in 11:
 		var a=TAU*i/11
 		var h=3.+(i%4)
@@ -58,34 +55,6 @@ func dress(world):
 					for i in 3:
 						for side in [-1,1]:
 							w.make(root,Vector3(x+side*1.07,.048,3-i*1.713),Vector3(2.52,.015,.446),SUN).rotation.y=-side*.45
-
-func harbor():
-	# Layered offshore buildings and sailboats behind the open hangar.
-	for i in 23:
-		var a=-1.37+i*.067
-		var h=2+abs((i*33)%19)*.5
-		var node=Node3D.new()
-		node.position=Vector3(sin(a)*64,0,cos(a)*64)
-		node.rotation.y=a
-		root.add_child(node)
-		w.make(node,Vector3(0,h*.5-.62,0),Vector3(4.5,h,4.5),["629bbb","517fa6","6798ad"][i%3])
-		w.make(node,Vector3(0,h-.62,0),Vector3(3.1,1.1,3.3),"8dcedd")
-		for j in range(1,int(h)-1,2):
-			w.make(node,Vector3(0,j+.1,-2.27),Vector3(3.739,.35,.076),"aedce4")
-	for i in 10:
-		var pos=Vector3(-38+i*4,-.762,21.3+sin(i)*4)
-		w.make(root,pos,Vector3(3.08,.051,.34),"7edbea","ball")
-	for i in [-1,1]:
-		var crane=Node3D.new()
-		crane.position=Vector3(-19+10*i,0,26)
-		root.add_child(crane)
-		for x in [-1,1]:
-			w.make(crane,Vector3(x,3.5,0),Vector3(.34,8,.34),SUN)
-		for j in 5:w.make(crane,Vector3(0,.7+1.439*j,0),Vector3(2.54,.211,.29),SUN).rotation.z=.585*pow(-1,j)
-		w.make(crane,Vector3(-2,7.428,0),Vector3(11,.52,.58),SUN)
-		w.make(crane,Vector3(2,7.019,0),Vector3(2.39,1.49,1.34),NAVY)
-		w.make(crane,Vector3(-5,5.939,0),Vector3(.081,3.5,.07),NAVY)
-		w.make(crane,Vector3(-5,3.766,0),Vector3(2.91,1.40,1.29),RED)
 
 func sign_text(parent,at,label,density):
 	var t=Label3D.new()

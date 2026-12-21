@@ -17,7 +17,6 @@ var geometry={}
 var target = Label3D.new()
 var speed := 0.0
 var impact := false
-var bypass=false
 var auto_run := false
 var low := false
 var road
@@ -25,6 +24,9 @@ var coast
 var traffic
 var elapsed := 0.0
 var sky=ProceduralSkyMaterial.new()
+var daylight=Sky.new()
+var seaside=Sky.new()
+var bay=Sky.new()
 var sun=DirectionalLight3D.new()
 var yaw=0.
 var rigs=[]
@@ -46,8 +48,15 @@ func _ready():
 	sky.ground_horizon_color=Color("a5d9f6")
 	sky.ground_bottom_color=Color("526884")
 	sky.sky_curve=.23
-	env.sky=Sky.new()
-	env.sky.sky_material=sky
+	daylight.sky_material=sky
+	var panorama=ShaderMaterial.new()
+	panorama.shader=preload("res://riviera.gdshader")
+	panorama.set_shader_parameter("vista",preload("res://assets/comet/riviera.png"))
+	seaside.sky_material=panorama
+	bay.sky_material=panorama.duplicate()
+	bay.sky_material.set_shader_parameter("horizon",.41)
+	bay.sky_material.set_shader_parameter("vertical",.63)
+	env.sky=daylight
 	env.background_mode=Environment.BG_SKY
 	env.ambient_light_source=Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_energy=.85
@@ -55,6 +64,7 @@ func _ready():
 	env.tonemap_exposure=.88
 	cam.environment=env
 	add_child(sun)
+	sun.shadow_blur=1.
 	sun.rotation_degrees=Vector3(-48,34,0)
 	sun.shadow_enabled=not low
 	sun.light_color=Color("ffe4c2")
@@ -167,7 +177,6 @@ func enter(which,long_route=false):
 	car.rear.emission_energy_multiplier=.7
 	elapsed=0
 	auto_run=false
-	bypass=false
 	impact=false
 	driver.transform=Transform3D.IDENTITY
 	driver.velocity=Vector3.ZERO
@@ -195,9 +204,11 @@ func enter(which,long_route=false):
 	spawn_points.clear()
 	zone=which
 	rigs.clear()
+	var indoor=zone in ["garage","base"] and not low
 	if zone=="castle":return
 	driver.show()
 	cam.projection=Camera3D.PROJECTION_PERSPECTIVE
+	sun.shadow_blur=1.
 	sun.rotation_degrees=Vector3(-48,34,0)
 	sun.shadow_enabled=not low
 	var palette={
@@ -211,15 +222,22 @@ func enter(which,long_route=false):
 	sky.sky_horizon_color=Color(palette[1])
 	sky.ground_horizon_color=Color(palette[1])
 	sky.sky_curve=.46
-	sun.light_color=Color(palette[2])
-	sun.light_energy=.49 if zone=="base" else 1.39
+	sun.light_color=Color("fff2e3" if indoor else palette[2])
+	sun.light_energy=1.21 if indoor else 1.39
 	var env=cam.environment
+	env.tonemap_mode=Environment.TONE_MAPPER_FILMIC
+	env.tonemap_exposure=.88
 	env.ambient_light_color=Color.WHITE
-	env.ambient_light_energy=.86 if zone in ["garage","base"] else .68
+	env.ambient_light_energy=.43 if indoor else .68
 	env.fog_enabled=zone not in ["base","garage"] and not low
 	env.fog_light_color=Color(palette[1])
 	env.fog_density=.0017 if long_route else .0021
-	env.fog_sky_affect=.11
+	var on_coast=long_route or zone in ["garage","track","blocks"]
+	env.sky=bay if zone=="garage" else (seaside if on_coast else daylight)
+	env.fog_sky_affect=0. if on_coast else .11
+	if long_route:
+		env.ambient_light_energy=.42
+		sun.light_energy=1.14
 	if zone in ["track","city"]:
 		traffic=preload("res://traffic.gd").new()
 		scenery.add_child(traffic)
@@ -229,7 +247,7 @@ func enter(which,long_route=false):
 		traffic.build(self)
 		coast.camera(self,0.)
 		return
-	if zone!="base":horizon()
+	if not on_coast and zone!="base":horizon()
 	if zone in ["garage","base"]:
 		var hangar=(preload("res://assets/comet/launch.glb") if zone=="base" else preload("res://assets/comet/hangar.glb")).instantiate()
 		scenery.add_child(hangar)
@@ -237,11 +255,12 @@ func enter(which,long_route=false):
 			for i in obj.mesh.get_surface_count():
 				var name_id=obj.mesh.surface_get_material(i).resource_name
 				if name_id in ["Rim","Accent"]:
-					obj.set_surface_override_material(i,mat("aeffff" if name_id=="Rim" else "03daf7",true))
-		for side in [-1,1]:
+					var accent="ffb64c" if zone=="garage" else "03daf7"
+					obj.set_surface_override_material(i,mat("fffbf2" if name_id=="Rim" else accent,true))
+		for side in ([-1,1] if zone=="base" else []):
 			var rig=preload("res://assets/comet/service.glb").instantiate()
 			scenery.add_child(rig)
-			rig.position=Vector3(side*(4.43 if zone=="base" else 4.85),-.04 if zone=="base" else -.225,2.31)
+			rig.position=Vector3(side*4.43,-.04,2.31)
 			rig.rotation.y=-side*2.04
 			rigs.append(rig)
 		if not low and DisplayServer.get_name()!="headless":
@@ -260,8 +279,9 @@ func enter(which,long_route=false):
 			l.omni_range=8
 			l.light_energy=2.45 if zone=="base" else 1.12
 			scenery.add_child(l)
-		make(scenery,Vector3(0,-.9,0),Vector3(200,.25,200),"227fae")
-		if zone=="base":car.reset_parts()
+		if zone=="base":
+			make(scenery,Vector3(0,-.9,0),Vector3(200,.25,200),"227fae")
+			car.reset_parts()
 		orbit=2.85 if zone=="base" else 2.42
 		zoom=7.95
 	elif zone=="blocks":
@@ -344,11 +364,7 @@ func wall_colors(stage):
 func drive(dt,axis=0.0):
 	elapsed+=dt
 	if auto_run:
-		if bypass:
-			var progress=-driver.position.z
-			driver.position.x=6.7*smoothstep(0.,8.,progress)*(1.-smoothstep(16.,25.,progress))
-			speed=move_toward(speed,8. if progress<24 else 0.,dt*14)
-		else:speed=move_toward(speed,22.0 if driver.position.z> -26 else 0.0,dt*19)
+		speed=move_toward(speed,22.0 if driver.position.z> -26 else 0.0,dt*19)
 	driver.velocity=-driver.basis.z*speed+Vector3.DOWN*2
 	driver.move_and_slide()
 	props_step()
@@ -358,7 +374,7 @@ func drive(dt,axis=0.0):
 func props_step():
 	for i in props.size():
 		var obj=props[i]
-		if obj.freeze and not (i<24 and bypass) and abs(obj.position.z-driver.position.z)<2.95 and abs(obj.position.x-driver.position.x)<4.13 and abs(speed)>1:
+		if obj.freeze and abs(obj.position.z-driver.position.z)<2.95 and abs(obj.position.x-driver.position.x)<4.13 and abs(speed)>1:
 			obj.freeze=false
 			obj.apply_central_impulse(Vector3(obj.position.x*1.55,randf_range(2,4.7),-abs(speed)*randf_range(.24,.57)))
 			obj.apply_torque_impulse(Vector3(randf_range(-2,2),.8,.42))
@@ -385,7 +401,7 @@ func camera_step(dt=0.):
 			# Retract into the service pit as the line of sight approaches the arm.
 			var mount=Vector2(rigs[i].position.x,rigs[i].position.z).normalized()
 			var retract=smoothstep(.64,.89,mount.dot(Vector2(sin(angle),cos(angle))))
-			rigs[i].position.y=(-.04 if zone=="base" else -.225)+.71*sin(t*PI)-4.1*retract
+			rigs[i].position.y=-.04+.71*sin(t*PI)-4.1*retract
 		var framing=lerpf(zoom,maxf(zoom,6.95),t)
 		# Inner edge of the projecting clamps is at 7.68 m. Leave room for the near plane.
 		var dist=minf(framing,7.22) if zone=="base" else framing

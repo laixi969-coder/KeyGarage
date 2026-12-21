@@ -53,10 +53,19 @@ func run():
 	var w=g.world
 	var c=w.car
 	check(c.body.visible and not c.biking and not g.p.has("bike"),"legacy profile starts with original car")
+	await press("同款改装")
+	check(g.mode=="style" and g.garage.draft.paint==2 and g.garage.draft.wardrobe.fin==0,"preview the striped coupe")
+	await press("取消")
+	check(g.p.wardrobe.fin==2 and g.p.wardrobe.rally,"preview leaves the car kit untouched")
 	await press("骑摩托")
 	check(c.biking and c.bike.visible and not c.bike.rider.visible and not c.kit.visible and not c.body.visible,"garage selects two wheels without car parts")
 	if not c.biking:quit(1);return
 	await shot("moto")
+	await press("同款改装")
+	check(g.mode=="style" and c.bike.paint.albedo_color.is_equal_approx(Color(c.COLORS[5])),"preview the green motorcycle")
+	await press("取消")
+	await press("旋转模型")
+	await press("双形态")
 	await press("改装")
 	await click(Vector2(75,571))
 	await press("换轮毂")
@@ -99,7 +108,7 @@ func run():
 	await frames(265)
 	var sign=g.garage.letters
 	var pos=w.coast.distance
-	check(w.speed>20 and sign.target=="A" and sign.marker.visible,"bike and letter companion travel together")
+	check(w.speed==0 and sign.target=="A" and sign.marker.visible,"bike stops at the letter companion")
 	await shot("ride")
 	key(KEY_A,true)
 	key(KEY_A,false)
@@ -121,6 +130,7 @@ func run():
 		await frames(55)
 		check(c.biking and c.bike.rider.visible and w.driver.position.length()>1 and w.speed>6,"bike rides in "+zone)
 		if zone=="stunt":
+			await press("只开车")
 			for i in 600:
 				if g.p.awards.has("loop"):break
 				await physics_frame

@@ -86,9 +86,8 @@ func run():
 		g.open_garage()
 	g.play()
 	g.attempt("Z")
-	g.finish("skip")
 	for frame in 265:await physics_frame
-	check(not g.world.impact and g.world.driver.position.z< -20,"optional bypass")
+	check(not g.world.impact and g.world.driver.position.z==0 and g.mode=="ask","a wrong key keeps the vehicle at the start")
 	g.play()
 	g.clock.left=.05
 	for i in 420:await physics_frame

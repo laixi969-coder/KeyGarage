@@ -39,7 +39,7 @@ func do_test():
 	tap(KEY_S)
 	tap(KEY_S)
 	check(game.hint==3 and game.p.coins==0,"demo and no loss")
-	game.finish("demo")
+	game.attempt(game.target)
 	var hits=0
 	var restored=true
 	for i in 20:
@@ -53,13 +53,13 @@ func do_test():
 			restored=restored and game.world.props.size()==38 and game.world.driver.position==Vector3.ZERO
 			for obj in game.world.props:
 				restored=restored and obj.visible and obj.freeze and obj.linear_velocity.length()<.001 and obj.angular_velocity.length()<.001
-			game.finish("demo")
+			game.attempt(game.target)
 	check(restored,"all 38 props back at rest, driver at start")
-	check(hits==20 and game.p.coins==5,"20 impacts, 5 coins")
+	check(hits==20 and game.p.awards.has("first_wall") and game.p.coins==15 and game.p.awards.has("stage.1") and game.p.awards.has("stage.2"),"20 impacts grant one wall reward and two stage rewards")
 	key(KEY_SPACE)
 	game.pause_game()
 	game.resume()
 	check(game.keys.held.is_empty(),"hold cleared")
 	var loaded=game.db.load_profile(game.p.id)
-	check(loaded.coins==5 and loaded.trials.size()==20,"reloaded assisted runs")
+	check(loaded.coins==game.p.coins and loaded.trials.size()==20,"reloaded assisted runs")
 	quit(int(failed))

@@ -62,14 +62,14 @@ func recenter(w):
 	for jet in jets:jet.hide()
 	camera(w,0.)
 
-func advance(w,sim,dt,axis,cruising=false):
+func advance(w,sim,dt,axis):
 	var speed=w.speed
 	var before=distance
 	distance=maxf(0.,distance+speed*dt)
 	if speed<0 and distance==0:w.speed=0.
 	clock+=dt
 	finish=maxf(0,finish-dt)
-	var slip=not cruising and sim.level==5 and sim.keys.down(KEY_SPACE) and speed>6
+	var slip=sim.level==5 and sim.keys.down(KEY_SPACE) and speed>6
 	sim.steer=move_toward(sim.steer,axis,dt*6.)
 	var sideways=-sim.steer*minf(8.5,absf(speed)*.46)*signf(speed)
 	lateral=lerpf(lateral,sideways,1.-exp(-dt*(4. if slip else 10.)))
@@ -86,7 +86,7 @@ func advance(w,sim,dt,axis,cruising=false):
 		if sector() in [0,6,7]:
 			for rotor in rotors:rotor.rotate_object_local(Vector3.BACK,dt*.63)
 		for i in jets.size():
-			jets[i].visible=not cruising and speed>21 and (sim.nitro>0 or (sim.level==5 and sim.keys.down(KEY_SHIFT)))
+			jets[i].visible=speed>21 and (sim.nitro>0 or (sim.level==5 and sim.keys.down(KEY_SHIFT)))
 			jets[i].transform=(w.driver.transform*w.car.exhaust(i)).scaled_local(Vector3(.18,.18,1.8+.21*sin(clock*24)))
 	var lap=floori(distance/length)
 	# Reversing across the line cannot refill stars or win another lap.
@@ -104,6 +104,10 @@ func advance(w,sim,dt,axis,cruising=false):
 	for i in [index,(index+1)%PICKS]:
 		var star=stars[i]
 		if not star.visible:continue
+		# A missed star must never fill the chase camera on a bend.
+		var gap=(i+.5)*stride-fposmod(distance,length)
+		if gap< -stride:gap+=length
+		star.scale=Vector3.ONE*lerpf(.001,.69,smoothstep(-.8,9.,gap))
 		star.rotation.y=atan2(w.driver.basis.z.x,w.driver.basis.z.z)+.45*sin(clock*3.)
 		if i==index and star.position.distance_to(w.driver.position+Vector3.UP*1.3)<2.55:
 			star.hide()

@@ -5,7 +5,7 @@ root=Path(__file__).resolve().parent.parent
 game=root/"game"
 version=re.search(r'config/version="([^"]+)"',(game/"project.godot").read_text())[1]
 assets=[
-("castle","assets/comet/palace.glb"),("castle_scene","palace_stage.gd"),("home_car","assets/comet/cars.png"),("home_castle","assets/comet/castle.png"),
+("spoon","assets/comet/palace.glb"),("castle_scene","palace_stage.gd"),("companions","assets/comet/convoy.glb"),
 ("car_comet","assets/comet/comet.glb"),("motorcycle","assets/comet/moto.glb"),("rider","motorcycle.gd"),("wheels","assets/comet/wheel.glb"),
 ("garage","assets/comet/hangar.glb"),("rally","assets/comet/rally.glb"),
 ("launch","assets/comet/launch.glb"),("arm","assets/comet/service.glb"),
@@ -14,6 +14,10 @@ assets=[
 ("block_set","world.gd"),("circuit","tracks.gd"),("scenery","detail.gd"),
 ("transform","vehicle.gd"),("audio","core/voice.gd"),("week","data/week1.json"),
 ("keyboard","keyboard.gd"),("panel","ui.gd")]
+for name in ("solar","viper","sisters","violet","salon","rooms","garden","riviera","chateau","furniture","treats","wayside"):
+    assets.append((name,"assets/comet/"+name+".png"))
+for name in ("costume","ocean","riviera","showroom","studio","prop","wayside"):
+    assets.append((name+"_shader",name+".gdshader"))
 assets.append(("driver_lines","data/voice.json"))
 assets.extend([("stage_map","rally.gd"),("road_letters","road_letters.gd"),("traffic","traffic.gd"),("coast","coast.gd"),("island","island.gd"),("letters","core/lesson.gd")])
 lines=json.loads((game/"data/voice.json").read_text())
@@ -33,6 +37,7 @@ with (root/"data/assets.csv").open("w") as out:
         digest=hashlib.sha256(path.read_bytes()).hexdigest()
         inventory.append(dict(id=key,source=asset,sha256=digest))
         origin="project-supplied" if key=="week" else "project-original"
+        if path.suffix==".png":origin="project-ai-art"
         if path.suffix==".mp3":origin="project-ai-voice"
         writer.writerow((key,path.suffix[1:],"game/"+asset,origin,"KeyGarage",version,0,digest,"included"))
     writer.writerow(("voice_fallback","system-tts","macOS","system-only","Apple","host",0,"","runtime-only"))

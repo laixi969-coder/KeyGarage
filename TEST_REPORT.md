@@ -1,3 +1,12 @@
+# 0.6.10 · 实机场景、驾驶停车和旧档升级
+
+- 使用 Godot 4.5.1 执行 `bash scripts/build_mac.sh`，含 [20 组无界面回归](evidence/0.6.10/tests.txt)。公开代码工作区再次执行 `bash scripts/test.sh`。固定时间步用于复现行为，无法据此推断实际帧率。
+- [导出包记录](evidence/0.6.10/mac.txt)包括九个图形脚本、首次设置、重启、旧档、108 项交卷与 284 个语音资源加载。分别对 0.6.8 和 0.6.9 使用 `bash scripts/upgrade.sh`，由原版写入两个隔离的合成档案，新版读取并重开。另用 `bash scripts/previous.sh` 读取 0.5.2 序列化的合成存档。未使用孩子的真实档案做模拟输入。
+- [停车找键](evidence/0.6.10/letter.png)与[正确后继续](evidence/0.6.10/passed.png)。固定时间步等待 25 秒，输入加速、方向、回正、切档与电台命令时，里程、得分、位置和待答字母保持不变。关闭积木场后的替代练习也要先正确答题。
+- 早期测试发现护腿折叠穿地、错过的星星挡住车、床尾露出衣裙和快速回库可能读到旧回信。抬高折叠轨迹，收小近处星星，调整前后景遮挡，并在回库前完成写入。另有一次图形脚本在暂停断言前已搭上第一块，单独复跑及重新导出后均未复现，未能确认该次提前输入的来源。
+- [庭院](evidence/0.6.10/built.png)、[餐桌](evidence/0.6.10/meal.png)、[卧室](evidence/0.6.10/blanket.png)、[展厅](evidence/0.6.10/super.png)、[摩托机甲](evidence/0.6.10/spark.png)、[环岛伙伴](evidence/0.6.10/ride.png)。双形态插画与活动的三维模型分别制作。场景截图用合成档案和指定机位。录屏用自动输入和分段定位，城堡从搭建中途开始。没有经过长期家庭学习效果评估。
+- [压缩包校验值](evidence/0.6.10/SHA256SUMS)。本机临时签名，未做 Apple 公证或跨机验证。
+
 # 0.6.9 打字电台与魔法纸条
 
 [20 组回归](evidence/0.6.9/tests.txt) · [Mac 导出包与两版升级](evidence/0.6.9/mac.txt) · [环岛短句](evidence/0.6.9/short.png) · [拼音选字](evidence/0.6.9/candidates.png) · [隔日复习](evidence/0.6.9/recall.png) · [家长报告](evidence/0.6.9/report.png)

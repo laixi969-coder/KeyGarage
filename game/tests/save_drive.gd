@@ -12,7 +12,7 @@ func run():
 	g.open_garage()
 	g.play()
 	g.attempt("Q")
-	g.finish("skip")
+	g.attempt(g.target)
 	var template=g.p.trials.back().duplicate(true)
 	var stamp=int(Time.get_unix_time_from_system())
 	var sample=[]

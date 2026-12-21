@@ -21,6 +21,7 @@ var quiet=false
 var group=""
 var task=0
 var next_value=-1
+var look=""
 var question={}
 var hint=0
 var age=0.
@@ -53,6 +54,7 @@ func sleeping():
 	return data.room=="bed" and data.sleep==3
 
 func activity():
+	if look:return "换上"+look
 	match data.room:
 		"build":return PIECES[int(data.built)] if data.built<9 else "换屋顶颜色"
 		"bed":return BEDTIME[int(data.sleep)]
@@ -66,6 +68,7 @@ func visit(g,room):
 	if sleeping() and room!="bed":data.sleep=0
 	data.room=room
 	task=0
+	look=""
 	next_value=-1
 	cooldown=0.
 	praise=""
@@ -139,14 +142,25 @@ func choose(g,index):
 		data.food=index
 		g.schedule_save()
 	else:
+		look=""
 		task=index
 		next_value=-1
 	g.draw_ui()
 	if question:repeat(g)
 	elif data.room!="eat":perform(g)
 
+func outfit(g,label):
+	if cooldown or data.room!="dress":return
+	look=label
+	next_value=-1
+	if question:
+		g.draw_ui()
+		repeat(g)
+	else:perform(g)
+
 func swatch(g,index):
 	if cooldown>0:return
+	look=""
 	next_value=index
 	if question:
 		g.draw_ui()
@@ -191,8 +205,16 @@ func perform(g):
 					g.Rewards.earn(g.p,"palace")
 			else:data.roof=(int(data.roof)+1)%3
 		"dress","make":
-			var field=TASKS[data.room][task]
-			data[field]=next_value if next_value>=0 else (int(data[field])+1)%3
+			if look:
+				var snow=look=="冰雪公主"
+				data.dress=2 if snow else 0
+				data.hair=data.dress
+				data.crown=0 if snow else 1
+				data.sticker=1 if snow else 0
+				look=""
+			else:
+				var field=TASKS[data.room][task]
+				data[field]=next_value if next_value>=0 else (int(data[field])+1)%3
 			next_value=-1
 			task=(task+1)%3
 		"eat":
@@ -226,6 +248,10 @@ func panel(g):
 	u.panel(30,158,240,100,NAVY,25)
 	u.text(TITLES[ROOMS.find(room)],34,166,232,43,29,PINK)
 	u.text(activity(),32,210,236,40,22,UI.WHITE)
+	if room=="dress" and not g.reminder:
+		for i in 2:
+			var label=["玫瑰公主","冰雪公主"][i]
+			u.button(("✓  " if look==label else "")+label,378+i*351,26,174,outfit.bind(g,label),[PINK,AQUA][i],24,66)
 	if room in TASKS:
 		var field=TASKS[room][task]
 		for j in 3:

@@ -1,8 +1,10 @@
 extends Node3D
 
-const COLORS = ["ff5b12","02bfe3","ffe035","9857ed","f73349","57ef9d"]
+const COLORS = ["ff5b12","02bfe3","ffba07","9857ed","f73349","74d722"]
 var paint = StandardMaterial3D.new()
 var rims = StandardMaterial3D.new()
+var reflection=ShaderMaterial.new()
+var glazing=StandardMaterial3D.new()
 var headlights = StandardMaterial3D.new()
 var shadow
 var wheels = []
@@ -15,20 +17,26 @@ var body = preload("res://assets/comet/comet.glb").instantiate()
 
 func _init():
 	add_child(body)
+	reflection.shader=preload("res://studio.gdshader")
+	glazing.albedo_color=Color("102238")
+	glazing.metallic=.65
+	glazing.roughness=.14
+	swap(body,"Glass",glazing)
 	for m in body.find_children("*","MeshInstance3D",true,false):
 		parts[str(m.name)]=m
 	paint.albedo_color=Color(COLORS[0])
-	paint.metallic=.42
+	paint.metallic=.28
 	paint.clearcoat_enabled=true
-	paint.clearcoat=.64
+	paint.clearcoat=.85
+	paint.clearcoat_roughness=.12
 	rear.albedo_color=Color("ff183a")
 	rear.emission_enabled=true
 	rear.emission=Color("ff1521")
 	rear.emission_energy_multiplier=.7
 	swap(body,"Ruby",rear)
-	paint.roughness=.215
+	paint.roughness=.18
 	rims.albedo_color=Color("bedbf5")
-	rims.metallic=.68
+	rims.metallic=.77
 	rims.roughness=.2
 	headlights.albedo_color=Color("d6fbff")
 	headlights.emission=Color("bbfaff")
@@ -77,6 +85,10 @@ func active_paint():
 	return bike.paint if biking else paint
 
 func enter_zone(zone):
+	var studio=reflection if zone in ["base","garage"] else null
+	paint.next_pass=studio
+	glazing.next_pass=studio
+	if bike:bike.paint.next_pass=studio
 	if bike:
 		bike.visible=biking
 		bike.rider.visible=zone not in ["garage","base"]
@@ -96,7 +108,7 @@ func style(p):
 	body.scale.y=1.015 if rally else 1.
 	for w in wheels:w.scale=Vector3(1.11,1.,1.) if rally else Vector3.ONE
 	paint.albedo_color=Color(COLORS[int(p.paint)%COLORS.size()])
-	rims.albedo_color=Color(["c5e1ff","ffad2a","3b445c","34e3dd"][int(p.wardrobe.get("rim",0))])
+	rims.albedo_color=Color(["c5e1ff","ffad2a","252a33","34e3dd"][int(p.wardrobe.get("rim",0))])
 	parts.Spoiler.visible=p.wardrobe.get("fin",1)!=0
 	parts.Spoiler.scale.x=1.24 if p.wardrobe.get("fin",1)==2 else (1.18 if rally else 1.0)
 	wide=parts.Spoiler.scale.x
@@ -111,6 +123,7 @@ func style(p):
 			swap(bike,"Paint",bike.paint)
 			swap(bike,"MotoRim",bike.rims)
 			swap(bike,"Glint",headlights)
+			swap(bike,"Visor",glazing)
 			swap(bike,"Ruby",rear)
 			swap(bike,"Eyes",eyes)
 		bike.style(spec,Color(COLORS[int(spec.get("paint",1))]))
@@ -214,7 +227,9 @@ func pose(t):
 	var rise=smoothstep(.48,.89,t)
 	var look=smoothstep(.782,.972,t)
 	var lock=sin(smoothstep(.86,1.,t)*PI)
-	var h=.59*lift_up+.48*tuck+1.32*rise-.088*lock
+	# Clear the folded shin guards before planting the feet.
+	var clearance=.16*lift_up*(1.-rise)
+	var h=clearance+.59*lift_up+.48*tuck+1.32*rise-.088*lock
 	if not biking:
 		for n in parts:parts[n].position.y+=h
 		parts.Nose.position.z+=.73*arms
@@ -228,7 +243,7 @@ func pose(t):
 		parts.Spoiler.position.z-=1.11*rise
 		parts.Spoiler.position.y+=.65*rise
 		parts.Spoiler.scale.x+=.45*arms
-	var hip_h=.37+.367*lift_up+.44*tuck+.923*rise-.088*lock
+	var hip_h=clearance+.37+.367*lift_up+.44*tuck+.923*rise-.088*lock
 	var unfold=.26+.41*lift_up+.33*tuck
 	joints.Frame.position.y=hip_h+.13-.166*sin(PI*tuck)
 	joints.Frame.scale=Vector3(.63+.37*arms,.21+.35*tuck+.44*rise,.72+.28*tuck)
@@ -249,7 +264,7 @@ func pose(t):
 		var foot=joints["Foot"+n]
 		# Two rigid links from hip to ankle, flexing under the chassis as it locks.
 		var leg_scale=unfold
-		var knee_angle=acos(clampf((hip_h-.313*leg_scale)/(1.787*leg_scale),0.,1.))
+		var knee_angle=acos(clampf((hip_h-clearance-.313*leg_scale)/(1.787*leg_scale),0.,1.))
 		thigh.position.y=hip_h
 		thigh.rotation.x=knee_angle
 		thigh.scale=Vector3.ONE*leg_scale

@@ -18,15 +18,6 @@ func build(w):
 		"blocks":factory(w)
 		"stunt":skypark(w)
 		"track":speedway(w)
-		"garage":
-			for s in [-1,1]:
-				for i in 7:
-					tile(Vector3(s*(5.4+.18*i),-.192,1.23-.6*i),Vector3(.56,.033,.29),GOLD if i%2 else DARK)
-			for i in 5:
-				var p=Vector3(-20+4*i,-.071,18+4*i)
-				w.make(root,p,Vector3(3.9,.673,1.43),WHITE,"ball")
-				tile(p+Vector3.UP*1.58,Vector3(.081,3.25,.104),DARK)
-				for j in 7:tile(p+Vector3(.66-.083*j,.54+.366*j,0),Vector3(1.19-.164*j,.376,.089),RED if i%2 else WHITE)
 		"base":
 			for i in 32:
 				var a=TAU*i/32.

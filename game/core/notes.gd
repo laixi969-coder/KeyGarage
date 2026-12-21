@@ -211,20 +211,24 @@ static func valid(book):
 	var completed=book.get("memory",0)+book.get("sentence",0)+book.get("pinyin",0)
 	if book.get("independent",0)>completed or book.get("review",0)>completed:return false
 	for id in book.cards:
-		if not id is String or id.count(".")!=1:return false
-		var kind=id.get_slice(".",0)
-		var token=id.get_slice(".",1)
-		if kind not in TYPES:return false
-		if kind=="memory":
-			if token.is_empty() or token.length()>3:return false
-			for c in token:
-				if c not in "ABCDEFGHIJKLMNOPQRSTUVWXYZ":return false
-		elif kind=="pinyin" and token.ends_with("+"):
-			if not PHRASES.has(token.trim_suffix("+")):return false
-		elif not CARDS.has(token):return false
+		if not valid_card(id):return false
 		var card=book.cards[id]
 		if not card is Dictionary or card.size()!=2 or not integer(card.get("due")) or not integer(card.get("step")) or card.step>=INTERVALS.size():return false
 	return true
 
 static func integer(n):
 	return (n is int or n is float) and is_finite(n) and n>=0 and n<=1000000000 and floor(n)==n
+
+static func valid_card(id):
+	if not id is String or id.count(".")!=1:return false
+	var kind=id.get_slice(".",0)
+	var token=id.get_slice(".",1)
+	if kind not in TYPES:return false
+	if kind=="memory":
+		if token.is_empty() or token.length()>3:return false
+		for c in token:
+			if c not in "ABCDEFGHIJKLMNOPQRSTUVWXYZ":return false
+	elif kind=="pinyin" and token.ends_with("+"):
+		if not PHRASES.has(token.trim_suffix("+")):return false
+	elif not CARDS.has(token):return false
+	return true

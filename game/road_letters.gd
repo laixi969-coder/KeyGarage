@@ -1,9 +1,7 @@
 extends RefCounted
-# Each trip owns one optional, non-modal prompt. No unattempted prompt is a saved trial.
+# FIND owns the whole keyboard. Only a correct physical press releases travel.
 const UI=preload("res://ui.gd")
 const Lesson=preload("res://core/lesson.gd")
-const WASD=[KEY_W,KEY_A,KEY_S,KEY_D]
-const ARROWS=[KEY_UP,KEY_DOWN,KEY_LEFT,KEY_RIGHT]
 enum Phase { REST, FIND, WON, QUIET }
 var phase=Phase.REST
 var remaining=4.
@@ -21,13 +19,11 @@ var pressed_at=0
 var reaction=0.
 var hint=0
 var cleared=false
-var arrows=false
-var locked=false
-var passed=[]
-var misses=0
+func stopped():
+	return phase==Phase.FIND
 
 func allowed(g):
-	return g.mode=="free" and g.clock.left>180 and g.school.available("symbol")
+	return g.mode=="free" and g.school.available("symbol") and (g.clock.left>180 or stopped() or g.p.checkpoint)
 
 func ready_road(g):
 	var d=g.garage.drive
@@ -37,28 +33,23 @@ func ready_road(g):
 	return not d.in_air and not (w.road and w.road.loop_view>0) and not hands_busy and w.speed>=0 and d.collision_wait<=0
 
 func toggle(g):
-	if not allowed(g):return
+	if not allowed(g) or stopped():return
 	var quiet=phase!=Phase.QUIET
 	phase=Phase.QUIET if quiet else Phase.REST
 	remaining=.2
-	misses=0
 	if not g.reminder:g.voice.say("只开车" if quiet else "边开边学")
 	g.draw_ui()
 
-func rest(g,unanswered=false):
+func rest(g):
+	if stopped():return
 	phase=Phase.REST
 	var ratio=g.p.settings.get("ratio",0)
 	if not ratio:ratio=g.p.get("ratio",10)
 	var recent=Lesson.usage(g.p,g.clock.date)
-	# The family target controls spacing. Leave more free road after ignored prompts.
+	# Keep the family practice ratio and time for free travel.
 	remaining=lerpf(10.,5.,clampf((ratio-10.)/40.,0,1))
 	if recent.percent>=ratio:remaining+=4.
 	if finished:remaining+=12.
-	if unanswered:
-		misses=mini(3,misses+1)
-		passed.erase(target)
-		passed.append(target)
-		remaining+=misses*5.
 	g.draw_ui()
 
 # Keep the same keys even across laps and temporary switches to drive-only.
@@ -67,7 +58,7 @@ func question(g):
 		group=Lesson.focus_group(g.p)
 		base=Lesson.baseline(g.p,group)
 	finished=Lesson.baseline(g.p,group)>base
-	return g.lesson.choose(g.p,int(Time.get_unix_time_from_system()),passed,group)
+	return g.lesson.choose(g.p,int(Time.get_unix_time_from_system()),[],group)
 
 func present(g):
 	var q=question(g)
@@ -84,44 +75,36 @@ func present(g):
 	heard=0
 	first=null
 	cleared=false
-	locked=reserved(g)
+	g.p.checkpoint=q.duplicate()
+	g.p.checkpoint.zone=g.world.zone
+	g.p.checkpoint.hint=hint
+	g.garage.halt()
+	g.prompt="按对 "+target+" 再出发"
+	g.schedule_save()
 	g.draw_ui()
 	repeat(g)
 
-func reserved(g):
-	return g.garage.drive.level>=4 and target in "WASD" and (not arrows or driving_wasd(g))
-
-func driving_wasd(g):
-	for k in WASD:
-		if g.keys.down(k):return true
-	return false
-
 func repeat(g):
-	g.voice.say("用方向键开车，再找字母" if reserved(g) else "找一找 "+target)
+	g.voice.say("找一找 "+target)
+
+func help(g):
+	if not stopped():return
+	hint=maxi(2,hint)
+	g.p.checkpoint.hint=hint
+	g.schedule_save()
+	g.draw_ui()
+	if not g.reminder:repeat(g)
 
 func tick(g,dt):
 	if phase==Phase.QUIET:return
+	if stopped():
+		age+=dt
+		if not heard and not g.voice.speaking():heard=int(Time.get_unix_time_from_system())
+		if hint<2 and age>=g.p.settings.get("wait",6):help(g)
+		return
 	if not allowed(g):
 		if phase!=Phase.REST:
 			phase=Phase.REST
-			g.draw_ui()
-		return
-	if phase==Phase.FIND:
-		if locked!=reserved(g):
-			locked=reserved(g)
-			g.draw_ui()
-			if not g.reminder:repeat(g)
-		if locked:
-			# Keep a throttle that predates the sign from turning into an answer.
-			remaining-=dt
-			if remaining<=-14.:rest(g,true)
-			return
-		age+=dt
-		if not heard and not g.voice.speaking():heard=int(Time.get_unix_time_from_system())
-		var wait=g.p.settings.get("wait",6)
-		if age>=maxf(14.,wait+8.):rest(g,true)
-		elif age>=wait and hint<2:
-			hint=2
 			g.draw_ui()
 		return
 	remaining-=dt
@@ -134,28 +117,16 @@ func tick(g,dt):
 	g.lesson.action(g.p,"road.cruise")
 	present(g)
 
-# Return true only when this key belongs to the lesson instead of the car.
 func key(g,k):
-	var manual=g.garage.drive.level>=4
-	if manual and k in ARROWS:arrows=true
-	if manual and k in WASD:
-		if phase!=Phase.FIND or not arrows or k!=target.unicode_at(0) or not allowed(g):
-			arrows=false
-			return false
-		for other in WASD:
-			if other!=k and g.keys.down(other):return false
-	if manual and locked and not arrows:return false
-	if phase!=Phase.FIND or k<KEY_A or k>KEY_Z or not allowed(g):return false
+	if not stopped():return false
+	if k<KEY_A or k>KEY_Z:return true
 	var letter=String.chr(k)
-	# In L1 any key can propel the car. Never mark an unrelated throttle tap wrong.
-	if g.garage.drive.level==1 and letter!=target:return false
 	if first==null:
 		first=letter
 		pressed_at=int(Time.get_unix_time_from_system())
 		reaction=age
 	if letter!=target:
-		if hint<2:hint=2
-		g.draw_ui()
+		help(g)
 		return true
 	var new_key=not Lesson.lit(g.p,target)
 	var result="independent" if hint==0 and first==letter else "assisted"
@@ -164,15 +135,12 @@ func key(g,k):
 	g.lesson.record(g.p,{"skill":"symbol."+target,"day":g.clock.date,"shown":shown,"first_at":pressed_at,"speech_end":heard,"latency":int(reaction*1000),"target":target,"first_key":first,"hint":hint,"result":result,"zone":g.world.zone,"id":g.db.id(),"at":now})
 	if g.p.checkpoint.get("target","")==target:g.p.checkpoint={}
 	if result=="independent":g.Rewards.earn(g.p,"solo",0)
-	g.p.usage[g.clock.date].learn+=age
 	cleared=stage>=0 and new_key and Lesson.complete(g.p,stage)
 	finished=Lesson.baseline(g.p,group)>base
-	misses=0
-	passed.clear()
 	phase=Phase.WON
 	remaining=3. if cleared else 2.
-	if g.world.coast and g.world.speed>0 and g.garage.drive.level<=3:g.garage.drive.nitro=1.2
-	elif g.garage.drive.level==1:g.garage.drive.pulse=1.44
+	g.garage.release_stop()
+	g.prompt=g.garage.guide()
 	if not g.reminder:
 		var line="找对啦"
 		if cleared:line="二十六个字母，全部点亮啦" if Lesson.total(g.p)==26 else "闯关成功啦"
@@ -187,8 +155,9 @@ func key(g,k):
 func follow_car(g):
 	if not is_instance_valid(marker) or not marker.is_inside_tree():return
 	var w=g.world
-	var car=w.traffic.cars[group.find(target)]
-	var roof=car.position+Vector3.UP*1.64
+	var slot=group.find(target)
+	var car=w.traffic.cars[slot]
+	var roof=car.position+Vector3.UP*w.traffic.HEADROOM[slot]
 	var point=w.cam.unproject_position(roof)
 	marker.visible=not w.cam.is_position_behind(roof) and point.x>375 and point.x<1030 and point.y>202 and point.y<600
 	marker.position=(point-Vector2(36,88)).round()
@@ -198,12 +167,11 @@ func panel(g):
 	if not allowed(g):return
 	var u=g.ui
 	var quiet=phase==Phase.QUIET
-	u.button("边开边学" if quiet else "只开车",1061,692,182,toggle.bind(g),UI.SKY if quiet else UI.WHITE,24,68)
+	if not stopped():u.button("边开边学" if quiet else "只开车",1061,692,182,toggle.bind(g),UI.SKY if quiet else UI.WHITE,24,68)
 	if phase not in [Phase.FIND,Phase.WON]:return
 	var won=phase==Phase.WON
-	var needs_arrows=not won and reserved(g)
 	var accent="71ebbe" if won else UI.SUN
-	if g.world.coast and not needs_arrows:
+	if g.world.coast:
 		marker=u.panel(0,0,72,72,"0c2545",36,"ffffff",5)
 		var pin=u.panel(0,0,18,18,"0c2545",3)
 		pin.reparent(marker,false)
@@ -214,30 +182,31 @@ func panel(g):
 		var badge=u.text(target,0,-2,72,72,45,UI.INK)
 		badge.reparent(marker,false)
 		follow_car(g)
-	var assist=not won and not needs_arrows and hint>=2
+	var assist=not won and hint>=2
 	u.panel(30,132,304,219 if assist else 142,"0b203af5",23,accent,5)
-	if not won:u.button("",46,151,99,g.garage.request_quiz,accent,22,103,"找一找 "+target)
+	if not won:u.button("",46,151,99,help.bind(g),accent,22,103,"找一找 "+target)
 	else:u.panel(46,151,99,103,accent,17,UI.WHITE)
 	u.text(target,46,146,99,106,73,UI.INK)
 	var caption="自选字母" if stage<0 else ("复习挑战" if base>0 else "第 %d 关"%(stage+1))
 	if finished:caption="这组练好啦" if won else "巩固练习"
 	else:caption+=" · 找三次"
 	u.text(caption,151,145,173,31,20,UI.SKY)
-	var title="找一找"
-	if needs_arrows:title="换方向键"
-	elif won:title=("全部点亮" if Lesson.total(g.p)==26 else "★ 过关啦") if cleared else "找对啦"
+	var title="停车找键"
+	if won:title=("全部点亮" if Lesson.total(g.p)==26 else "★ 过关啦") if cleared else "找对啦"
 	elif first!=null:title="再试试"
 	u.text(title,150,177,175,40,29,accent)
-	if needs_arrows:u.text("松开 WASD" if arrows else "按 ↑ 开车",147,221,177,34,20)
-	else:
-		for j in group.length():
-			var k=group[j]
-			var x=237-group.length()*25+j*50
-			var count=Lesson.finds(g.p,k)-base
-			var color=accent if k==target else ("71ebbe" if count>=Lesson.REPEATS else "304a6c")
-			u.panel(x,218,44,39,color,10)
-			var ink=UI.WHITE if color=="304a6c" else UI.INK
-			u.text(k,x,216,44,32,20,ink)
-			for dot in Lesson.REPEATS:
-				u.panel(x+7+11*dot,247,8,6,ink if dot<count else ("5c7797" if ink==UI.WHITE else "00000036"),3)
+	for j in group.length():
+		var k=group[j]
+		var x=237-group.length()*25+j*50
+		var count=Lesson.finds(g.p,k)-base
+		var color=accent if k==target else ("71ebbe" if count>=Lesson.REPEATS else "304a6c")
+		u.panel(x,218,44,39,color,10)
+		var ink=UI.WHITE if color=="304a6c" else UI.INK
+		u.text(k,x,216,44,32,20,ink)
+		for dot in Lesson.REPEATS:
+			u.panel(x+7+11*dot,247,8,6,ink if dot<count else ("5c7797" if ink==UI.WHITE else "00000036"),3)
 	if assist:u.letter_keys(target,51,263)
+	if not won:
+		u.panel(425,685,430,80,"091b35fb",22,accent,4)
+		u.text("已停车   ·   按 "+target+" 继续",438,688,404,72,32,accent)
+		u.button("看提示",1061,692,182,help.bind(g),UI.SKY,24,68)

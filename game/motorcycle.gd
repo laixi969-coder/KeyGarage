@@ -1,7 +1,7 @@
 extends Node3D
 
 const RADIUS=.57
-const RIMS=["deebfd","ffb12a","323851","1cf6db"]
+const RIMS=["deebfd","ffb12a","242730","1cf6db"]
 var model=preload("res://assets/comet/moto.glb").instantiate()
 var paint=StandardMaterial3D.new()
 var rims=StandardMaterial3D.new()
@@ -22,10 +22,12 @@ func _init():
 	rear=parts.RearTyre
 	screen=parts.Windshield
 	rider=parts.Pilot
-	parts.SparkHead.hide()
-	paint.metallic=.38
-	paint.roughness=.21
+	for n in ["SparkHead","BladeL","BladeR"]:parts[n].hide()
+	paint.metallic=.27
+	paint.roughness=.185
 	paint.clearcoat_enabled=true
+	paint.clearcoat=.88
+	paint.clearcoat_roughness=.12
 	rims.metallic=.53
 	rims.roughness=.23
 
@@ -51,7 +53,7 @@ func animate(dt,speed,turn,spin,lift):
 # parked pose so reversing, seeking and restoring a lesson yield the same parts.
 func park():
 	for name in rest:parts[name].transform=rest[name]
-	parts.SparkHead.hide()
+	for n in ["SparkHead","BladeL","BladeR"]:parts[n].hide()
 
 func fold(name,mount,weight,lift):
 	var home=rest[name].translated(Vector3.UP*lift)
@@ -70,6 +72,9 @@ func unfold(joints,h,tuck,arms,rise):
 	for i in 2:
 		var side=2*i-1
 		var suffix="L" if i==0 else "R"
+		var blade=parts["Blade"+suffix]
+		blade.visible=true
+		blade.transform=joints["Shin"+suffix].transform
 		var tyre=front if i==0 else rear
 		var swing="Fork" if i==0 else "Swing"
 		var pivot=joints["Arm"+suffix].position
@@ -84,8 +89,8 @@ func unfold(joints,h,tuck,arms,rise):
 		tyre.transform=Transform3D(hub*Basis(Vector3.RIGHT,-PI*sweep),pos)
 		parts[swing].transform=Transform3D(hub*Basis(Vector3.RIGHT,(-1.58 if i==0 else -.22)*sweep),pos)
 		var elbow=joints["Elbow"+suffix].transform
-		var guard=elbow.translated_local(Vector3(side*.084,-.416,-.535))
-		guard.basis=Basis(Vector3.UP,side*1.27)*Basis(Vector3.RIGHT,-.33)
+		var guard=elbow.translated_local(Vector3(side*.041,-.31,-.26))
+		guard.basis=Basis(Vector3.UP,side*.93)*Basis(Vector3.RIGHT,-.33)
 		fold("Cowl"+suffix,guard,arms,h)
 		var pack=Vector3(side*.65,h+.86,.65)
 		var fins=Basis(Vector3.BACK,-side*.67)*Basis(Vector3.RIGHT,-1.26)

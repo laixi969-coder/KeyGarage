@@ -38,6 +38,7 @@ func run():
 		c.destination=0
 		g.robot("end")
 	check(ok,"10 complete reversible cycles and snaps")
+	game.p.settings.no_class=true
 	g.select("track")
 	g.change(1)
 	for i in 1600:await physics_frame
@@ -64,11 +65,14 @@ func run():
 	e.physical_keycode=KEY_A
 	e.pressed=true
 	game._input(e)
-	g.request_quiz()
+	game.p.settings.no_class=false
+	g.letters.present(game)
 	game._input(e)
-	check(game.first==null and game.keys.waiting,"wait for steering release")
+	check(g.letters.first==null and g.letters.stopped(),"wait for steering release")
 	e.pressed=false
 	game._input(e)
-	game.attempt(game.target)
-	check(game.mode=="free","return to free")
+	e.physical_keycode=g.letters.target.unicode_at(0)
+	e.pressed=true
+	game._input(e)
+	check(game.mode=="free" and not g.letters.stopped(),"return to free")
 	quit(int(failed))

@@ -1,6 +1,6 @@
 extends RefCounted
 const UI=preload("res://ui.gd")
-const COVERS=[preload("res://assets/comet/cars.png"),preload("res://assets/comet/castle.png")]
+const SALON=preload("res://assets/comet/salon.png")
 const WORLDS=["comet","castle"]
 var message=""
 
@@ -24,10 +24,16 @@ func panel(g):
 		var go=enter.bind(g,WORLDS[i])
 		u.button("",x,181,574,go,"213756" if not i else "472f58",28,524,title)
 		var cover=TextureRect.new()
-		cover.texture=COVERS[i]
+		cover.texture=SALON if i else g.garage.portrait()
 		cover.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 		cover.mouse_filter=Control.MOUSE_FILTER_IGNORE
 		u.place(cover,x+13,197,548,343)
+		if i:
+			var girls=TextureRect.new()
+			girls.texture=preload("res://assets/comet/sisters.png")
+			girls.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+			girls.mouse_filter=Control.MOUSE_FILTER_IGNORE
+			u.place(girls,x+39,203,495,330)
 		u.text(["跑车   ·   摩托车   ·   变形基地","搭城堡   ·   试衣间   ·   公主彩妆"][i],x+10,548,554,45,25,color)
 		u.button(["男孩   ·   小小车库    ▶","女孩   ·   星光城堡    ▶"][i],x+18,603,538,go,color,32,82,title)
 	if setup:u.button("家长首次设置",488,718,304,g.guardian.enter,UI.SUN,25,67)
@@ -48,7 +54,7 @@ func rest(g):
 	if castle:
 		u.panel(0,0,1280,800,"302641",0)
 		var cover=TextureRect.new()
-		cover.texture=COVERS[1]
+		cover.texture=SALON
 		cover.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 		cover.mouse_filter=Control.MOUSE_FILTER_IGNORE
 		u.place(cover,260,161,760,475)

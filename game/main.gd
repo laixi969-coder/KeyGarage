@@ -110,7 +110,7 @@ func _ready():
 			p.paint=3
 			open_garage()
 			play()
-			finish("demo")
+			attempt(target)
 			await get_tree().create_timer(2.).timeout
 			play()
 			print("Recovery checkpoint ",p.coins," ",p.trials.size()," ",p.checkpoint.has("target"))
@@ -235,6 +235,11 @@ func home():
 	show_mode("home","今天去哪儿玩")
 
 func open_garage():
+	# A return is a save boundary. A pending question can still be queued behind
+	# the last driving snapshot when a child exits immediately after it appears.
+	if (mode=="free" or (mode=="typing" and typing.origin=="free")) and not save():return
+	typing.origin=""
+	typing.committed=false
 	if mode=="home" and not qa and not guardian.guard.exists():
 		guardian.enter()
 		return
@@ -248,12 +253,19 @@ func open_garage():
 		palace.open(self)
 		return
 	world.enter("garage")
-	garage.invite_return=false
 	world.style(p)
+	garage.gallery=true
 	preview_paint=int(p.bike.get("paint",1) if world.car.biking else p.paint)
 	show_mode("garage","按空格出发" if rally.available(self) and lesson.total(p)>0 else "按一下键")
 
 func play():
+	if typing.pending(self):
+		for z in [p.dispatch.zone,"track","city","stunt","blocks"]:
+			if garage.allowed(z):
+				garage.select(z,z=="track" and p.dispatch.island)
+				return
+		garage.regions()
+		return
 	rally.current=-1
 	rally.cleared=false
 	note=""
@@ -263,8 +275,8 @@ func play():
 		question=lesson.choose(p,int(Time.get_unix_time_from_system()))
 	if not garage.allowed("blocks"):
 		if question and clock.left>180:
-			# The replacement course now owns this question's resume point.
-			p.checkpoint={}
+			# Keep the stop across exits from the alternate classroom.
+			p.checkpoint=question
 			school.start("symbol",question.target)
 		else:garage.regions()
 		return
@@ -298,15 +310,17 @@ func attempt(letter):
 		first_at=int(Time.get_unix_time_from_system())
 		reaction=timer
 	if letter==target:
-		finish("independent" if hint==0 else "assisted")
+		finish()
 	else:
 		wrong+=1
 		hint=3 if wrong>=2 else mini(hint+1,3)
+		p.checkpoint.hint=hint
 		draw_ui()
 		voice.say("看看这里")
 
-func finish(result):
+func finish():
 	if mode!="ask" or not p.checkpoint:return
+	var result="independent" if hint==0 and first==target else "assisted"
 	var new_key=rally.current>=0 and not lesson.lit(p,target)
 	lesson.record(p,{"skill":p.checkpoint.get("skill","symbol."+target),"day":clock.date,"shown":shown_at,"first_at":first_at,"speech_end":speech_end,"latency":int(reaction*1000),"target":target,"first_key":first,"hint":hint,"result":result,"zone":world.zone,"id":db.id(),"at":int(Time.get_unix_time_from_system())})
 	rally.cleared=new_key and lesson.complete(p,rally.current)
@@ -314,14 +328,7 @@ func finish(result):
 	p.checkpoint={}
 	save()
 	world.target.hide()
-	if world.zone!="blocks" or garage.invite_return:
-		garage.invite_return=false
-		garage.drive.nitro=1.1 if result!="skip" else 0.
-		world.speed=garage.saved_speed
-		show_mode("free",garage.guide())
-		return
 	world.car.lamp(true)
-	world.bypass=result=="skip" and wrong>0
 	world.auto_run=true
 	show_mode("drive","出发啦")
 
@@ -336,7 +343,9 @@ func on_hit():
 	draw_ui()
 
 func free_key(k):
-	if k!=KEY_SPACE:lesson.action(p,str(k))
+	if k!=KEY_SPACE:
+		garage.inspect_model()
+		lesson.action(p,str(k))
 	if not p.has("actions"):p.actions=[]
 	if k in [KEY_A,KEY_S,KEY_D] and not p.actions.has(k):
 		p.actions.append(k)
@@ -395,6 +404,7 @@ func draw_ui():
 	if mode=="typing":
 		typing.panel(self)
 		return
+	garage.showroom()
 	titlebar()
 	garage.dashboard()
 	if mode=="garage" and rally.available(self):
@@ -433,9 +443,8 @@ func draw_ui():
 		"ask":
 			if keys.waiting and prompt=="松开按键":return
 			if hint>0:board()
-			ui.button("绕过去" if wrong else "跳过",32,421,170,finish.bind("skip"),UI.WHITE,23,66,"跳过")
-			ui.button("提示",870,421,152,help,UI.WHITE,24,66,"提示")
-			ui.button("帮我开",1040,421,202,finish.bind("demo"),UI.SUN,25,66,"帮我开")
+			ui.button("回车库",32,421,170,open_garage,UI.WHITE,23,66)
+			ui.button("看提示",1040,421,202,help,UI.SUN,25,66)
 		"wash":
 			ui.button("跳过",1040,682,183,review,UI.WHITE)
 			if step==1 and not world.low:
@@ -452,7 +461,7 @@ func draw_ui():
 			pointer=ui.panel(0,0,28,28,"ffdf8077",14,"ffffff")
 		"drive":
 			ui.button("回车库",36,685,180,open_garage,UI.WHITE,24,70,"回车库")
-			if world.impact or world.bypass:
+			if world.impact:
 				if garage.allowed("track"):ui.button("环岛长途",518,685,244,garage.select.bind("track",true),UI.SKY,25,70)
 				if rally.current>=0 and rally.available(self):rally.result(self)
 				else:ui.button("↻   再撞一次",955,670,282,play,UI.SUN,30,90,"再撞一次")
@@ -570,20 +579,23 @@ func _input(e):
 				if k==KEY_SPACE:garage.robot("auto")
 				elif k in [KEY_A,KEY_S,KEY_D,KEY_F,KEY_J]:garage.robot("step")
 			"drive":
-				if (world.impact or world.bypass) and k==KEY_SPACE:play()
+				if (world.impact) and k==KEY_SPACE:play()
 		return
 	if paused or mode not in ["garage","style","robot"]:return
 	if e is InputEventMouseMotion and e.button_mask&MOUSE_BUTTON_MASK_LEFT:
+		if mode!="style":garage.inspect_model()
 		drag+=abs(e.relative.x)
 		world.orbit-=e.relative.x*.009
 	elif e is InputEventMouseButton:
 		if e.button_index==MOUSE_BUTTON_LEFT:
 			if e.pressed:drag=0
 			if e.double_click:
+				garage.inspect_model()
 				drag=7
 				world.zoom=7.95
 				world.orbit=2.42
 			elif mode=="garage" and not e.pressed and drag<6 and Rect2(210,218,855,397).has_point(e.position):
+				garage.inspect_model()
 				if world.car.biking:
 					garage.style()
 					return
@@ -595,7 +607,9 @@ func _input(e):
 					garage.style()
 					var old=int(p.wardrobe.get(part,1 if part=="fin" else 0))
 					garage.alter(part,(old+1)%(3 if part=="fin" else 4))
-		if e.pressed and e.button_index in [4,5]:world.zoom=clampf(world.zoom+(.38 if e.button_index==5 else -.38),5,7.95)
+		if e.pressed and e.button_index in [4,5]:
+			garage.inspect_model()
+			world.zoom=clampf(world.zoom+(.38 if e.button_index==5 else -.38),5,7.95)
 
 func _physics_process(dt):
 	if saving and not saving.is_alive():finish_save()
@@ -682,6 +696,7 @@ func tour():
 
 func help():
 	hint=mini(3,hint+1)
+	if mode=="ask" and p.checkpoint:p.checkpoint.hint=hint
 	draw_ui()
 
 func tick(dt):
@@ -689,7 +704,7 @@ func tick(dt):
 	var today=p.usage[clock.date]
 	dt=minf(dt,clock.left)
 	today.time+=dt
-	if mode in ["ask","course","han","computer","typing"] or (mode=="castle" and palace.question):today.learn+=dt
+	if mode in ["ask","course","han","computer","typing"] or (mode=="free" and garage.letters.stopped()) or (mode=="castle" and palace.question):today.learn+=dt
 	auto_save+=dt
 	if auto_save>=2:
 		auto_save=0

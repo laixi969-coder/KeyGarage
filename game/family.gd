@@ -188,7 +188,6 @@ func activate_profile(data):
 	g.garage.draft={}
 	g.info=""
 	g.garage.prior={}
-	g.garage.invite_return=false
 	g.lesson=g.lesson.get_script().new()
 	g.keys.clear()
 	g.reminder=""

@@ -1,5 +1,5 @@
 extends SceneTree
-# Run unchanged under both 0.6.8 and the current export, in an isolated home.
+# Run unchanged under 0.6.8, 0.6.9 and the current export, in an isolated home.
 func _initialize():run.call_deferred()
 
 func run():
@@ -36,10 +36,14 @@ func run():
 	if not g.world.car.biking or g.p.settings.minutes!=35 or g.p.get("edits")!=1 or g.p.get("typed")!=(2 if stage=="verify" else 1):
 		quit(1)
 		return
-	if stage=="upgrade":
-		if g.p.has("notebook"):
+	# The same corrected classic line began scheduling next-day review in 0.6.9.
+	if stage!="verify":
+		var prior=OS.get_environment("KEYGARAGE_FROM_VERSION")
+		var card=g.p.get("notebook",{}).get("cards",{}).get("memory.AS",{})
+		if (prior=="0.6.8" and g.p.has("notebook")) or (prior=="0.6.9" and not card.has("due")):
 			quit(1)
 			return
+	if stage=="upgrade":
 		g.typing.open(g)
 		g.typing.select(g,"memory")
 		for k in [KEY_SPACE,KEY_A,KEY_S,KEY_ENTER]:g.typing.key(g,k)

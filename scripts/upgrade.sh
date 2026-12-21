@@ -2,6 +2,8 @@
 # Run both real exports against the same isolated two-child family.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+KEYGARAGE_FROM_VERSION="$(plutil -extract CFBundleShortVersionString raw -o - "$1/Contents/Info.plist")"
+export KEYGARAGE_FROM_VERSION
 temp="$(mktemp -d)"
 run_app() {
   KEYGARAGE_TEMP="$temp" HOME="$temp" "$1/Contents/MacOS/KeyGarage" --resolution 1152x720 --script "$PWD/game/tests/$2.gd" -- "$3"

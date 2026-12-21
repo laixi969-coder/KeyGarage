@@ -201,15 +201,6 @@ func ground(dt,p):
 	w.car.rotation.x=lerpf(w.car.rotation.x,tilt,1.-exp(-dt*12))
 	return floor_h
 
-# Coast-only assisted travel while the keyboard belongs to a message.
-func cruise(dt):
-	pulse=0.
-	nitro=maxf(nitro-dt,0.)
-	reverse_hold=0.
-	w.speed=move_toward(w.speed,13.,dt*9.)
-	pitch=move_toward(pitch,0.,dt)
-	w.coast.advance(w,self,dt,0.,true)
-
 func step(dt):
 	var d=w.driver
 	var pos=d.position

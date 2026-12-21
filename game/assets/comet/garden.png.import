@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bsmoxm3ojavmf"
-path="res://.godot/imported/cars.png-f6a3a1bd7dc0c857a065a33879eb8f5e.ctex"
+uid="uid://dyhu1tatnsl52"
+path="res://.godot/imported/garden.png-26aa961a8f8bed3dba7ca3abf8077b85.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/comet/cars.png"
-dest_files=["res://.godot/imported/cars.png-f6a3a1bd7dc0c857a065a33879eb8f5e.ctex"]
+source_file="res://assets/comet/garden.png"
+dest_files=["res://.godot/imported/garden.png-26aa961a8f8bed3dba7ca3abf8077b85.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
@@ -37,4 +37,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

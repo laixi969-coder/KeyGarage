@@ -13,7 +13,7 @@ static func draw(g,t):
 	var standalone=t.origin==""
 	var show_keys=(t.kind=="classic" or t.show_hint) and not t.success and not t.choices
 	if standalone or show_keys:u.panel(0,0,1280,800,"1b173ab9" if castle else "071834ab",0)
-	var back="继续开车" if at_road else ("回城堡" if castle else "回车库")
+	var back=("继续开车" if t.success else "回车库") if at_road else ("回城堡" if castle else "回车库")
 	u.button(back,27,26,165,t.leave.bind(g),pale,24,66)
 	u.button("Ⅱ",1149,26,99,g.pause_game,dark,30,66,"暂停")
 	if t.success:
@@ -25,6 +25,7 @@ static func draw(g,t):
 		return
 	var tabs=[]
 	for k in t.LABELS:
+		if t.committed and k!=t.requested:continue
 		if k=="classic" and not standalone:continue
 		if k=="review" and not t.queue:continue
 		if k!="classic" and not Notes.permitted(g.p,k):continue
@@ -47,7 +48,7 @@ static func draw(g,t):
 	var heading=t.place if t.place else "连打练习   ·   已送出 %d 行"%g.p.get("typed",0)
 	if t.review:heading="隔日复习   ·   "+heading
 	u.text(heading,left+28,y+4,545,43,19 if compact else 22,accent,0)
-	if t.kind=="pinyin" and not t.review:
+	if t.kind=="pinyin" and not t.review and not t.committed:
 		u.button("拼词语" if t.card.ends_with("+") else "拼短句",722,y+(7 if compact else 13),133,t.change_length.bind(g),accent,20,46)
 	u.button("重听",868,y+(7 if compact else 13),99,t.repeat.bind(g),pale,19,46)
 	if t.kind!="classic":u.button("看提示",981,y+(7 if compact else 13),127,t.help.bind(g),UI.SUN,20,46)

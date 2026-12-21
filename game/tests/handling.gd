@@ -14,6 +14,7 @@ func run():
 	g=preload("res://main.tscn").instantiate()
 	g.qa=true
 	root.add_child(g)
+	g.p.settings.no_class=true
 	var w=g.world
 	var d=w.driver
 	var sim=g.garage.drive

@@ -213,6 +213,8 @@ func advance():
 	g.speech_end=0
 	g.reaction=0.
 	g.hint=0 if kind in ["case","sound","plan","symbol"] else maxi(0,g.p.skills.get(id,{}).get("last_hint",4)-1)
+	if kind=="symbol" and g.p.checkpoint.get("target")==k:
+		g.hint=int(g.p.checkpoint.get("hint",0))
 	if kind=="week":
 		var last=g.p.skills.get(id,{}).get("last_hint",4)
 		g.hint=mini(g.lesson.HINTS[mission.assist],maxi(0,last-1))
@@ -301,6 +303,7 @@ func record(result):
 			mission.progress+=1
 			mission.erase("skipped_on")
 	if result!="skip":
+		if kind=="symbol" and g.p.checkpoint.get("target")==g.target:g.p.checkpoint={}
 		g.world.car.lamp(true)
 		g.voice.fx()
 		pos+=1

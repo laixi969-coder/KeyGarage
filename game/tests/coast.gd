@@ -43,6 +43,7 @@ func run():
 		if car.paint.albedo_color not in colours:colours.append(car.paint.albedo_color)
 	check(colours.size()==3 and not w.traffic.find_children("*","CollisionObject3D",true,false),"three distinct companions without collision bodies")
 	print("COAST length_m=",trip.length)
+	g.garage.letters.remaining=8.
 	for i in 210:await physics_frame
 	check(w.speed>=12 and trip.distance>33,"youngest driver cruises without holding a key")
 	key(KEY_LEFT,true)
@@ -56,13 +57,15 @@ func run():
 	for i in 158:await physics_frame
 	check(w.speed>=21 and trip.score>=1,"space boosts and a star can be collected")
 	var lesson=g.garage.letters
-	check(g.mode=="free" and lesson.target=="A" and g.p.trials.is_empty(),"first letter appears automatically during the drive")
+	for i in 60:await physics_frame
+	check(g.mode=="free" and lesson.target=="A" and w.speed==0 and g.p.trials.is_empty(),"first letter appears automatically during the drive")
 	d=trip.distance
 	key(KEY_A,true)
 	key(KEY_A,false)
 	for i in 6:await physics_frame
 	check(g.mode=="free" and w.coast==trip and trip.distance>d and g.keys.down(KEY_SPACE) and g.p.trials.size()==1,"answer keeps the same road and never releases the throttle")
 	key(KEY_SPACE,false)
+	button("只开车").pressed.emit()
 	d=trip.distance
 	g.pause_game()
 	for i in 4:await physics_frame

@@ -44,7 +44,8 @@ func run():
 	check(g.p.skills.has("case.Q") and g.p.skills.has("symbol.Q"),"distinct case evidence")
 	g.p.settings.letters="Z"
 	g.play()
-	g.finish("demo")
+	g.help()
+	g.attempt(g.target)
 	var db=g.db
 	g.p.paint=2
 	g.save()

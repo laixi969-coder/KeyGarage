@@ -33,7 +33,7 @@ func revisit(g,i):
 func begin(g):
 	current=-1
 	cleared=false
-	if g.garage.invite_return or not available(g):return
+	if not available(g):return
 	current=Lesson.stage_of(g.target)
 	group=Lesson.focus_group(g.p)
 	base=Lesson.baseline(g.p,group)

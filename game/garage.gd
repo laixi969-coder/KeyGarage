@@ -9,16 +9,52 @@ var drive=preload("res://drive.gd").new()
 var prior={}
 const Letters=preload("res://road_letters.gd")
 var letters=Letters.new()
-var invite_return=false
 var cooldown=0.
 var saved_speed=0.
 var meter
 var stretch
 var mileage
 var score
+var gallery=true
+var backdrop=ShaderMaterial.new()
+
+func portrait():
+	return preload("res://assets/comet/viper.png") if g.p.get("bike",{}).get("selected",false) else preload("res://assets/comet/solar.png")
+
+func toggle_view():
+	gallery=not gallery
+	g.draw_ui()
+
+func inspect_model():
+	if gallery:
+		gallery=false
+		g.draw_ui()
+
+func showroom():
+	if g.mode!="garage" and not (g.mode=="robot" and g.world.car.fraction==1. and g.world.car.destination==1.):return
+	if gallery:
+		var canvas=TextureRect.new()
+		canvas.texture=portrait()
+		canvas.material=backdrop
+		canvas.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+		canvas.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		u.place(canvas,0,0,1280,800)
+	u.button("旋转模型" if gallery else "双形态",31,496,180,toggle_view,u.SKY,24,68)
+	if g.mode=="garage" and gallery:
+		u.button("同款改装",31,581,180,preview_set,u.SUN,24,68)
+
+func preview_set():
+	draft=outfit()
+	if g.world.car.biking:draft.bike.merge({"paint":5,"rim":2,"screen":1,"wings":false},true)
+	else:
+		draft.paint=2
+		draft.wardrobe.merge({"rim":2,"fin":0,"rally":false},true)
+	g.world.style(draft)
+	g.show_mode("style","试试这套改装")
 
 func setup(game):
 	g=game
+	backdrop.shader=preload("res://showroom.gdshader")
 	u=g.ui
 	drive.event.connect(on_event)
 
@@ -53,6 +89,8 @@ func select(z,long_route=false):
 		drive.start(g.world,g.keys,int(g.p.settings.get("lock",0)) if g.p.settings.get("lock",0)>0 else int(g.p.get("level",1)))
 		letters=Letters.new()
 		g.show_mode("free",guide())
+		if g.typing.pending(g):g.typing.open(g,"free")
+		elif g.p.checkpoint and letters.allowed(g):letters.present(g)
 
 func on_event(key):
 	if key!="bump":g.lesson.action(g.p,"drive."+key)
@@ -76,6 +114,7 @@ func on_event(key):
 	g.draw_ui()
 
 func change(delta):
+	if letters.stopped():return
 	if g.p.settings.get("lock",0)!=0:return
 	drive.level=clampi(drive.level+delta,1,5)
 	g.p.level=drive.level
@@ -124,8 +163,9 @@ func apply_outfit(look):
 	g.p.paint=look.paint
 	g.p.wardrobe=look.wardrobe
 	if look.bike:g.p.bike=look.bike
-	g.save()
-	g.open_garage()
+	if g.save():
+		g.open_garage()
+		inspect_model()
 
 func purchase():
 	var key="paint"+str(int(draft.paint))
@@ -166,6 +206,7 @@ func robot(action):
 			c.pose(c.destination)
 		"again":c.pose(0.);c.destination=1.
 	if c.destination==c.fraction:
+		if c.fraction==1.:gallery=true
 		g.prompt="按空格还原" if c.fraction==1. else ("按空格变身" if c.fraction==0. else "试试下一步")
 	g.voice.fx()
 	g.draw_ui()
@@ -194,14 +235,17 @@ func dashboard():
 			if g.world.zone in ["track","city"]:u.add_child(preload("res://minimap.gd").new(g.world))
 			u.button("回车库",32,692,154,g.open_garage,u.WHITE,24,68,"回车库")
 			if g.world.coast:
-				u.button("回正",204,692,122,reset,u.WHITE,24,68,"回到路中间")
+				if not letters.stopped():u.button("回正",204,692,122,reset,u.WHITE,24,68,"回到路中间")
 				u.panel(523,28,400,76,u.NAVY,23)
 				stretch=u.text("",534,32,378,37,23,u.SKY)
 				mileage=u.text("",534,66,378,32,18,u.WHITE)
 				u.panel(945,32,217,66,u.NAVY,22)
 				score=u.text("",945,32,217,66,25,u.SUN)
 				road_info()
-			else:u.button("复位",204,692,122,reset,u.WHITE,24,68,"重新开始")
+			elif not letters.stopped():u.button("复位",204,692,122,reset,u.WHITE,24,68,"重新开始")
+			if letters.stopped():
+				letters.panel(g)
+				return
 			if not g.p.settings.get("lock",0):
 				u.button("−",452,693,70,change.bind(-1),u.NAVY,35,68,"简单一点")
 				u.button("＋",718,693,70,change.bind(1),u.NAVY,35,68,"试试下一档")
@@ -251,6 +295,7 @@ func road_info():
 	score.text="★  %d   ·   %d 米"%[trip.score,int(trip.distance)]
 
 func reset():
+	if letters.stopped():return
 	if g.world.coast:
 		g.keys.clear()
 		drive.reset()
@@ -262,42 +307,23 @@ func reset():
 	g.keys.clear()
 	g.draw_ui()
 
-func request_quiz():
-	if not letters.allowed(g):return
-	if not g.world.coast and (not letters.ready_road(g) or abs(g.world.speed)>16):
-		g.prompt="慢下来再试"
-		g.draw_ui()
-		return
-	var question
-	if letters.phase==Letters.Phase.FIND:
-		if g.p.checkpoint and g.p.checkpoint.target!=letters.target:
-			letters.hint=3
-			letters.repeat(g)
-			g.draw_ui()
-			return
-		question={"target":letters.target,"skill":"symbol."+letters.target,"hint":letters.hint}
-	else:question=letters.question(g)
-	if not question:
-		g.prompt="先自由开一会儿"
-		g.draw_ui()
-		return
-	letters.phase=Letters.Phase.REST
-	letters.remaining=10.
-	letters.passed.clear()
-	invite_return=true
+func halt():
 	saved_speed=g.world.speed
 	g.world.speed=0.
+	g.world.driver.velocity=Vector3.ZERO
+	drive.pulse=0.
+	drive.nitro=0.
 	g.voice.rev(0)
-	g.p.checkpoint=question
-	g.p.checkpoint.zone=g.world.zone
-	g.target=g.p.checkpoint.target
-	g.save()
-	g.begin_question()
-	g.world.target.hide()
-	if g.keys.waiting:
-		g.prompt="松开按键"
-		g.draw_ui()
-		g.voice.say("车自己开啦，松开按键")
+	if g.world.coast:
+		for jet in g.world.coast.jets:jet.hide()
+	g.world.car.rear.emission_energy_multiplier=2.8
+
+func release_stop():
+	g.world.speed=saved_speed
+	saved_speed=0.
+	if g.world.coast and drive.level<=3:drive.nitro=1.2
+	elif drive.level==1:drive.pulse=1.44
+	g.world.car.rear.emission_energy_multiplier=.65
 
 func tick(dt):
 	if g.mode=="robot":
@@ -305,6 +331,7 @@ func tick(dt):
 		var prior_form=car.fraction
 		car.morph(dt)
 		if prior_form!=car.fraction and car.fraction==car.destination:
+			if car.fraction==1.:gallery=true
 			g.prompt="按空格还原" if car.fraction==1. else ("按空格变身" if car.fraction==0. else "试试下一步")
 			g.draw_ui()
 		for point in car.STOPS:
@@ -316,6 +343,9 @@ func tick(dt):
 			g.draw_ui()
 		g.world.camera_step()
 	else:
+		if letters.stopped():
+			letters.tick(g,dt)
+			return
 		cooldown-=dt
 		drive.step(dt)
 		g.voice.rev(g.world.speed)
