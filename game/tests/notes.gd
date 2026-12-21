@@ -131,7 +131,9 @@ func run():
 	key(KEY_A,true)
 	key(KEY_A,true,true)
 	await frames(24)
-	check(g.typing.buffer=="A" and g.world.coast.distance==before and g.world.speed==0 and absf(g.world.coast.lane)<.01,"stopped radio isolates held WASD and ignores key repeats")
+	check(g.typing.buffer=="A","radio ignores repeated physical key")
+	check(g.world.coast.distance==before and g.world.speed==0,"stopped radio isolates held throttle")
+	check(absf(g.world.coast.lane)<.01,"radio input cannot steer")
 	key(KEY_A,false)
 	g.pause_game()
 	var paused=g.world.coast.distance

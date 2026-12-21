@@ -41,6 +41,7 @@ func pending(g):
 func remember(g):
 	if origin!="free" or not card:return
 	var d={"card":card,"zone":g.world.zone,"island":g.world.coast!=null,"review":review,"helped":assisted,"corrected":not clean}
+	if g.world.coast:d.route=g.world.coast.route_id
 	if g.p.get("dispatch",{})!=d:
 		g.p.dispatch=d
 		g.schedule_save()
@@ -53,7 +54,7 @@ func allowed(g):
 
 func in_scene(g):
 	if not allowed(g):return false
-	if g.mode=="castle":return not g.palace.quiet and not g.palace.sleeping() and not g.palace.cooldown
+	if g.mode=="castle":return not g.palace.quiet and g.palace.can_play() and not g.palace.cooldown
 	return g.mode=="free" and not g.garage.letters.stopped() and g.garage.letters.phase!=g.garage.Letters.Phase.QUIET
 
 # One optional invitation. It never takes steering or abandons a pending key.
@@ -72,6 +73,14 @@ func invitation(g):
 	u.text(title,x+9,y+6,285,45,27,UI.INK)
 	u.text(task+"  ·  按回车",x+4,y+51,295,44,20,UI.INK)
 
+# Give new players a full three-by-three round before their first message.
+# After that, space messages among single keys. Never interrupt a pending stop.
+func automatic(g,answers,last_group=""):
+	if answers<(4 if g.p.get("typed",0)>0 else 9) or g.p.checkpoint or g.reminder:return false
+	if not in_scene(g) or g.keys.waiting:return false
+	open(g,g.mode,true,last_group)
+	return g.mode=="typing"
+
 func join(g):
 	if not in_scene(g):return
 	if g.mode=="free" and (not g.garage.letters.ready_road(g)):
@@ -80,7 +89,7 @@ func join(g):
 		return
 	open(g,g.mode)
 
-func open(g,source=""):
+func open(g,source="",automatic_message=false,last_group=""):
 	var resume=source=="free" and pending(g)
 	if not allowed(g) and not resume:return
 	committed=false
@@ -95,10 +104,13 @@ func open(g,source=""):
 	group=Lesson.focus_group(g.p)
 	if source=="free":
 		g.garage.halt()
+		g.garage.letters.answers=0
 		if g.garage.letters.group:group=g.garage.letters.group
-		place="打字电台  ·  "+(g.world.coast.STOPS[g.world.coast.sector()]+"  ·  停车回信" if g.world.coast else "临时停靠")
+		place="打字电台  ·  "+(g.world.coast.stop_name()+"  ·  停车回信" if g.world.coast else "临时停靠")
 	elif source=="castle":
-		if g.palace.group:group=g.palace.group
+		g.palace.answers=0
+		if last_group:group=last_group
+		elif g.palace.group:group=g.palace.group
 		place="魔法纸条  ·  "+g.palace.activity()
 	round_number=0
 	g.mode="typing"
@@ -116,6 +128,9 @@ func open(g,source=""):
 		var cycle=["memory","pinyin","sentence"].filter(func(k):return Notes.permitted(g.p,k))
 		var count=int(book.get("memory",0)+book.get("sentence",0)+book.get("pinyin",0))
 		start=cycle[count%cycle.size()]
+		# Keep automatic tasks inside the practised keys until the alphabet is
+		# familiar. Families can still open another activity directly.
+		if automatic_message and Lesson.total(g.p)<26:start="memory"
 	if queue and Notes.offer_review(g.p,g.clock.date):start="review"
 	select(g,start)
 
@@ -297,6 +312,7 @@ func finish(g):
 		g.palace.perform(g)
 	else:
 		if origin=="free":
+			if g.world.coast:g.world.coast.deliver(g)
 			p.erase("dispatch")
 			g.garage.letters.rest(g)
 		g.voice.fx()

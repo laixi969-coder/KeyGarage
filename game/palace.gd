@@ -4,8 +4,8 @@ const UI=preload("res://ui.gd")
 const Keyboard=preload("res://keyboard.gd")
 const Lesson=preload("res://core/lesson.gd")
 const Stage=preload("res://palace_stage.gd")
-const ROOMS=["build","dress","make","eat","bed"]
-const TITLES=["搭城堡","试衣间","公主彩妆","去餐厅","去卧室"]
+const ROOMS=["build","dress","make","eat","bed","flowers","rabbit"]
+const TITLES=["搭城堡","试衣间","公主彩妆","去餐厅","去卧室","小花房","找小兔"]
 const LABELS={"dress":"换裙子","hair":"换发型","crown":"换头饰","cheek":"选腮红","lips":"换唇彩","sticker":"贴花钿"}
 const TASKS={"dress":["dress","hair","crown"],"make":["cheek","lips","sticker"]}
 const FOODS=["松饼","蛋糕","面包"]
@@ -15,7 +15,11 @@ const PIECES=["左边的塔楼","右边的塔楼","二楼大厅","左边的塔�
 const NAVY="463655f7"
 const PINK="f6c6da"
 const AQUA="bedff5"
+const FLOWERS=["粉玫瑰","紫玫瑰","蓝玫瑰"]
+const STARS=["palace","gown","jewel","supper","moon","florist","bunny"]
+const JOURNEY=["搭好九块城堡","穿上礼服","完成彩妆","吃完晚餐","关灯睡觉","插好三瓶花","陪小兔吃蛋糕"]
 var stage
+var answers=0
 var data
 var quiet=false
 var group=""
@@ -23,6 +27,7 @@ var task=0
 var next_value=-1
 var look=""
 var question={}
+var paused_question={}
 var hint=0
 var age=0.
 var first=null
@@ -38,14 +43,14 @@ var base=0
 func open(g):
 	if not g.p.has("palace"):g.p.palace={}
 	data=g.p.palace
-	data.merge({"room":"build","built":0,"roof":0,"dress":0,"hair":0,"crown":0,"cheek":0,"lips":0,"sticker":0,"meal":0,"food":0,"sleep":0})
-	g.world.enter("castle")
+	data.merge({"room":"build","built":0,"roof":0,"dress":0,"hair":0,"crown":0,"cheek":0,"lips":0,"sticker":0,"meal":0,"food":0,"sleep":0,"flowers":[],"hops":0})
+	g.world.enter("castle",g.p)
 	stage=Stage.new()
+	stage.festival=g.p.awards.has("ballroom")
 	g.world.scenery.add_child(stage)
-	question={}
 	g.mode="castle"
 	g.keys.fence()
-	visit(g,data.room)
+	visit(g,data.room,true)
 
 func available(g):
 	return g.clock.left>180 and g.school.available("symbol")
@@ -53,21 +58,58 @@ func available(g):
 func sleeping():
 	return data.room=="bed" and data.sleep==3
 
+func completed():
+	match data.room:
+		"build":return data.built==PIECES.size()
+		"flowers":return data.flowers.size()==3
+		"rabbit":return data.hops==Stage.HOPS.size()-1
+	return false
+
+func can_play():
+	return not sleeping() and not completed()
+
+func replay(g):
+	if not completed() or cooldown or g.mode!="castle":return
+	g.keys.fence()
+	g.voice.stop()
+	match data.room:
+		"build":data.built=0
+		"flowers":data.flowers=[]
+		"rabbit":data.hops=0
+	task=0
+	if not paused_question:group=""
+	g.lesson.action(g.p,"new."+data.room)
+	stage.show_room(g.world,data,data.room)
+	g.voice.fx()
+	prepare(g)
+	g.save()
+
+func roof(g):
+	if data.room!="build" or not completed() or cooldown or g.mode!="castle":return
+	data.roof=(int(data.roof)+1)%Stage.GARLAND.size()
+	stage.show_room(g.world,data,"build")
+	g.voice.fx()
+	g.draw_ui()
+	g.save()
+
 func activity():
 	if look:return "换上"+look
 	match data.room:
-		"build":return PIECES[int(data.built)] if data.built<9 else "换屋顶颜色"
+		"build":return "城堡搭好啦" if completed() else PIECES[int(data.built)]
+		"flowers":return "花桌布置好啦" if completed() else ["左边","中间","右边"][data.flowers.size()]+"放"+FLOWERS[task]
+		"rabbit":return "小兔吃蛋糕" if completed() else "找到小兔   %d / %d"%[data.hops,Stage.HOPS.size()-1]
 		"bed":return BEDTIME[int(data.sleep)]
 		"eat":return MEALS[int(data.meal)]
 		_:return LABELS[TASKS[data.room][task]]
 
-func visit(g,room):
-	if room==data.room and question:
+func visit(g,room,opening=false):
+	if not opening and room==data.room:
 		repeat(g)
 		return
 	if sleeping() and room!="bed":data.sleep=0
+	answers=0
 	data.room=room
-	task=0
+	task=data.flowers.size()%3 if room=="flowers" else 0
 	look=""
 	next_value=-1
 	cooldown=0.
@@ -76,21 +118,32 @@ func visit(g,room):
 	g.lesson.action(g.p,"visit."+room)
 	g.voice.stop()
 	if not sleeping():g.voice.say(TITLES[ROOMS.find(room)])
-	# Changing rooms keeps the first attempt on the current question.
-	if question and not sleeping() and available(g):
-		pending_voice=true
-		g.draw_ui()
-	else:prepare(g)
+	prepare(g)
 	g.schedule_save()
 
 func prepare(g):
-	age=0.
-	first=null
-	heard=0
-	first_at=0
-	question={}
-	if not quiet and available(g) and not sleeping():
-		if not group:
+	# Keep the first attempt intact when looking at a finished castle, or
+	# changing rooms. A suspended question cannot earn time or place pieces.
+	pending_voice=false
+	if not available(g):
+		question={}
+		paused_question={}
+	elif quiet or not can_play():
+		if question:paused_question=question
+		question={}
+	else:
+		if paused_question:
+			question=paused_question
+			paused_question={}
+		if question:
+			pending_voice=true
+			g.draw_ui()
+			return
+		age=0.
+		first=null
+		heard=0
+		first_at=0
+		if not group or Lesson.baseline(g.p,group)>base:
 			group=Lesson.focus_group(g.p)
 			base=Lesson.baseline(g.p,group)
 		var now=int(Time.get_unix_time_from_system())
@@ -103,6 +156,7 @@ func prepare(g):
 	g.draw_ui()
 
 func toggle(g):
+	if cooldown or not can_play():return
 	quiet=not quiet
 	g.voice.stop()
 	praise=""
@@ -121,7 +175,10 @@ func tick(g,dt):
 		if not cooldown:
 			g.lesson.action(g.p,"palace.finish")
 			praise=""
+			var last_group=group
 			prepare(g)
+			if question and g.typing.automatic(g,answers,last_group):
+				pending_voice=false
 		return
 	if not question:return
 	age+=dt
@@ -147,7 +204,6 @@ func choose(g,index):
 		next_value=-1
 	g.draw_ui()
 	if question:repeat(g)
-	elif data.room!="eat":perform(g)
 
 func outfit(g,label):
 	if cooldown or data.room!="dress":return
@@ -168,7 +224,7 @@ func swatch(g,index):
 	else:perform(g)
 
 func key(g,k):
-	if cooldown>0:return
+	if cooldown>0 or completed():return
 	if not question:
 		if k==KEY_SPACE:perform(g)
 		return
@@ -185,6 +241,7 @@ func key(g,k):
 		repeat(g)
 		return
 	var solo=first==letter and hint==0
+	answers+=1
 	g.lesson.action(g.p,"letter."+letter)
 	g.lesson.record(g.p,{"skill":"symbol."+letter,"day":g.clock.date,"shown":started,"first_at":first_at,"speech_end":heard,"latency":latency,"target":letter,"first_key":first,"hint":hint,"result":"independent" if solo else "assisted","zone":"castle."+data.room,"id":g.db.id(),"at":now})
 	if g.p.checkpoint.get("target","")==letter:g.p.checkpoint={}
@@ -192,37 +249,62 @@ func key(g,k):
 	question={}
 	perform(g)
 
+func collected(g):
+	return STARS.filter(func(id):return g.p.awards.has(id)).size()
+
+func next_room(g):
+	if cooldown or sleeping() or g.mode!="castle":return
+	for i in STARS.size():
+		if not g.p.awards.has(STARS[i]):
+			visit(g,ROOMS[i])
+			return
+	visit(g,"build")
+
 func perform(g):
-	if question or cooldown>0:return
+	if question or cooldown>0 or completed():return
 	var line="找对啦"
 	var before=activity()
 	match data.room:
 		"build":
-			if data.built<9:
-				data.built+=1
-				if data.built==9:
-					line="城堡搭好啦"
-					g.Rewards.earn(g.p,"palace")
-			else:data.roof=(int(data.roof)+1)%3
+			data.built+=1
+			if completed():
+				line="城堡搭好啦"
+				g.Rewards.earn(g.p,"palace")
+		"flowers":
+			data.flowers.append(task)
+			task=(task+1)%3
+			if completed():
+				line="花桌布置好啦"
+				g.Rewards.earn(g.p,"florist")
+		"rabbit":
+			data.hops+=1
+			if completed():
+				line="小兔吃蛋糕"
+				g.Rewards.earn(g.p,"bunny")
 		"dress","make":
 			if look:
 				var snow=look=="冰雪公主"
 				data.dress=2 if snow else 0
 				data.hair=data.dress
 				data.crown=0 if snow else 1
-				data.sticker=1 if snow else 0
 				look=""
 			else:
 				var field=TASKS[data.room][task]
 				data[field]=next_value if next_value>=0 else (int(data[field])+1)%3
 			next_value=-1
-			task=(task+1)%3
+			if not quiet and available(g):task=(task+1)%3
 		"eat":
 			data.meal=(int(data.meal)+1)%4
 			line=["找对啦","摆好餐桌","尝一口","吃饱啦"][data.meal]
 		"bed":
 			data.sleep=(int(data.sleep)+1)%4
 			line=["早上好","换上睡衣","盖好被子","晚安，做个好梦"][data.sleep]
+	# Finished activities survive a replay. Free exploration never pays twice.
+	if data.room in ["dress","make"] or (data.room=="bed" and data.sleep==3) or (data.room=="eat" and data.meal==3):
+		g.Rewards.earn(g.p,STARS[ROOMS.find(data.room)],0)
+	if collected(g)==STARS.size():
+		g.Rewards.earn(g.p,"ballroom",0)
+		stage.festival=true
 	g.lesson.action(g.p,"palace."+data.room)
 	stage.show_room(g.world,data,data.room,true)
 	if not g.reminder:
@@ -240,7 +322,7 @@ func panel(g):
 	u.button("回首页",27,26,148,g.home,UI.WHITE,24,66)
 	g.typing.invitation(g)
 	if not sleeping() and g.typing.allowed(g):u.button("连打练习",193,26,160,g.typing.open.bind(g),AQUA,23,66)
-	if not sleeping() and available(g):u.button("边玩边学" if quiet else "自由玩",981,26,151,toggle.bind(g),PINK,23,66)
+	if can_play() and not cooldown and available(g):u.button("边玩边学" if quiet else "自由玩",981,26,151,toggle.bind(g),PINK,23,66)
 	u.button("Ⅱ",1149,26,99,g.pause_game,NAVY,30,66,"暂停")
 	if g.reminder:
 		u.panel(407,34,469,59,UI.SUN,19)
@@ -265,11 +347,50 @@ func panel(g):
 			u.button(glyph,44+i*73,556,64,swatch.bind(g,i),palette[i],20,63)
 	elif room=="build":
 		u.panel(30,278,240,89,NAVY,21)
-		u.text("搭好了  %d / 9"%data.built,35,285,230,38,21)
-		for i in 9:u.panel(49+i*23,332,18,16,AQUA if i<data.built else "67577c",6)
+		u.text("搭好了  %d / %d"%[data.built,PIECES.size()],35,285,230,38,21)
+		for i in PIECES.size():u.panel(49+i*23,332,18,16,AQUA if i<data.built else "67577c",6)
+	elif room=="flowers" and not completed():
+		for i in 3:
+			var prefix="✓  " if task==i else ""
+			u.button(prefix+FLOWERS[i],30,277+i*84,240,choose.bind(g,i),Stage.PARTY[i],24,66)
+	elif room=="rabbit" and question:
+		var slot=Stage.HOPS[int(data.hops)]
+		var letters=group if group.length()==3 else question.target
+		for i in 3:
+			var x=370+i*218
+			var found=i==slot
+			var letter=letters[posmod(letters.find(question.target)+i-slot,letters.length())] if found or letters.length()>1 else "✦"
+			u.panel(x,580,94,82,"ffdfaa" if found else NAVY,28)
+			u.text(letter,x,580,94,82,43,UI.INK if found else UI.WHITE)
 	elif room=="eat" and data.meal==0:
 		for i in 3:u.button(FOODS[i],30,277+i*84,240,choose.bind(g,i),color if i==data.food else NAVY,24,66)
-	if question:
+	if not sleeping() and not cooldown:
+		var count=collected(g)
+		var next=STARS.size()
+		for i in STARS.size():
+			if not g.p.awards.has(STARS[i]):
+				next=i
+				break
+		var goal="回城堡看灯会" if count==STARS.size() else JOURNEY[next]
+		if room=="build" and stage.festival:goal="星光灯会"
+		if room=="build":
+			u.panel(30,388,240,98,NAVY,18)
+			u.text("星光收集    %d / 7"%count,30,390,240,40,22,UI.SUN)
+			u.text(goal,30,431,240,45,23,UI.WHITE)
+		if next<STARS.size() and ROOMS[next]!=room:
+			u.button("%d/7   %s  ▶"%[count,TITLES[next]],30,504 if room=="build" else 98,240,next_room.bind(g),AQUA,21,53)
+		elif stage.festival and room!="build":
+			u.button("7/7   去看灯会  ▶",30,98,240,next_room.bind(g),AQUA,21,53)
+		elif room!="build":
+			u.panel(30,103,240,47,NAVY,17)
+			u.text("星光    %d / 7"%count,30,103,240,47,21,UI.SUN)
+	if completed() and not cooldown:
+		var titles={"build":["城堡完工","再搭一座"],"flowers":["花艺小能手","再插一桌花"],"rabbit":["小兔好朋友","再找一次"]}[room]
+		u.panel(946,158,304,288 if room=="build" else 195,NAVY,27,PINK,6)
+		u.text("★  "+titles[0]+"  ★",951,169,294,58,28,UI.SUN)
+		u.button(titles[1],968,243,260,replay.bind(g),PINK,28,78)
+		if room=="build":u.button("换屋顶颜色",968,345,260,roof.bind(g),AQUA,23,70)
+	elif question:
 		var show=hint>=2
 		var height=[228,285,335,376][hint]
 		u.panel(946,158,303,height,NAVY,28,color,7)
@@ -301,4 +422,4 @@ func panel(g):
 		u.panel(1010,274,183,46,NAVY,20)
 		u.text("空 格 键",1010,274,183,46,20,UI.WHITE)
 	for i in ROOMS.size():
-		u.button(TITLES[i],30+i*246,699,232,visit.bind(g,ROOMS[i]),PINK if ROOMS[i]==room else NAVY,25,74)
+		u.button(TITLES[i],28+i*176,699,166,visit.bind(g,ROOMS[i]),PINK if ROOMS[i]==room else NAVY,23,74)

@@ -37,6 +37,30 @@ for i in range(12):
     radial(col,8.902,2.14,.038,4.3,.02,ice,.005)
     for j in range(4):
         radial(col,8.88-j*.286,4.34+j*.302,.29,.552,.482,enamel,.069)
-    radial(a,6.55,4.68,2.71,.089,.23,light,.032)
+    # Elliptical structural arches and suspended diffusers, visible from the dais.
+    for j in range(12):
+        t=(j+.5)*pi/24
+        y=1.19+3.13*sin(t)
+        r=6.24+2.54*cos(t)
+        tilt=math.atan2(2.54*sin(t),3.13*cos(t))
+        for offset,w,th,m in [(0,.346,.314,enamel),(-.16,.286,.055,steel),(-.202,.089,.034,ice)]:
+            box(((r+offset)*sin(col),y,(r+offset)*cos(col)),(w,.432,th),m,.012,(-tilt,col,0))
+    radial(col,8.78,.59,.35,1.24,.322,enamel,.054)
+    radial(col,8.586,.59,.086,1.24,.033,ice)
+    for d in [-.97,.97]:
+        x,z=5.63*sin(a)+d*cos(a),5.63*cos(a)-d*sin(a)
+        rod((x,3.22,z),(x,5.08,z),.016,steel)
+    radial(a,5.63,3.209,2.69,.146,.374,steel,.035)
+    radial(a,5.63,3.121,2.57,.072,.341,light,.031)
+    radial(a,8.036,.138,2.673,.29,.491,steel,.049)
+    # The inner ends of the arches close onto the skylight and lamp cables.
+    for r,h in [(6.16,4.357),(5.61,5.08),(3.62,5.8),(1.64,6.1)]:
+        radial(a,r,h,.539*r,.132,.131,steel,.012)
+        radial(a,r,h-.061,.535*r,.035,.063,light,.006)
+    for az in [col,a]:
+        crown=[(6.54,4.346),(5.72,5.08),(3.69,5.8),(1.72,6.1),(0.,6.18)]
+        for (r,y),(r2,y2) in zip(crown,crown[1:]):
+            rod((r*sin(az),y,r*cos(az)),(r2*sin(az),y2,r2*cos(az)),.056 if az==col else .032,steel,10)
+
 group('Hangar')
 export('hangar')

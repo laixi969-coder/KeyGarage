@@ -58,7 +58,7 @@ func _process(_dt):
 		worst_index=frames.size()
 	last=now
 	if section=="blocks" and game.world.elapsed>2.6:
-		game.world.enter("blocks")
+		game.world.enter("blocks",game.p)
 		game.world.auto_run=true
 	if section=="base" and game.world.car.fraction==game.world.car.destination:game.garage.robot("auto")
 	if elapsed>=next_sample or elapsed>=seconds:

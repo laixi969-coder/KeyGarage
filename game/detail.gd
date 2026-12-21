@@ -13,12 +13,7 @@ func dress(world):
 	w=world
 	root=w.scenery
 	if w.zone in ["base","garage"]:return
-	for i in 11:
-		var a=TAU*i/11
-		var h=3.+(i%4)
-		var pos=Vector3(73*sin(a),-.4,73*cos(a))
-		w.make(root,pos,Vector3(42,h*2,27),"239670" if i%2 else "307c68","ball")
-		w.make(root,pos+Vector3(3,h*.54,2),Vector3(32,h*1.36,23),"51af6a","ball")
+	preload("res://island.gd").new().border(w)
 	match w.zone:
 		"track":
 			for i in [0,1,2,4,5,6,7,9]:

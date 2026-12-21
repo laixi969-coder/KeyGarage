@@ -3,8 +3,9 @@ extends Node3D
 const RADIUS=.57
 const RIMS=["deebfd","ffb12a","242730","1cf6db"]
 var model=preload("res://assets/comet/moto.glb").instantiate()
-var paint=StandardMaterial3D.new()
-var rims=StandardMaterial3D.new()
+const Finish=preload("res://finish.gd")
+var paint=Finish.new()
+var rims=Finish.new(Finish.Surface.ALLOY)
 var front
 var rear
 var screen
@@ -23,16 +24,8 @@ func _init():
 	screen=parts.Windshield
 	rider=parts.Pilot
 	for n in ["SparkHead","BladeL","BladeR"]:parts[n].hide()
-	paint.metallic=.27
-	paint.roughness=.185
-	paint.clearcoat_enabled=true
-	paint.clearcoat=.88
-	paint.clearcoat_roughness=.12
-	rims.metallic=.53
-	rims.roughness=.23
 
-func style(spec,color):
-	paint.albedo_color=color
+func style(spec):
 	rims.albedo_color=Color(RIMS[int(spec.get("rim",0))])
 	screen_height=[.58,1.,1.46][int(spec.get("screen",1))]
 	rest.Windshield=Transform3D(Basis.from_scale(Vector3(1,screen_height,1)),rest.Windshield.origin)
@@ -60,13 +53,13 @@ func fold(name,mount,weight,lift):
 	parts[name].transform=home.interpolate_with(mount,weight)
 
 func unfold(joints,h,tuck,arms,rise):
-	var chest=Vector3(0,h+.86,-.61)
-	var shell=Transform3D(Basis(Vector3.RIGHT,-.28*rise),chest).scaled_local(Vector3(1.79,1.4,1.1))
+	var chest=Vector3(0,h+1.1,-.543)
+	var shell=Transform3D(Basis(Vector3.RIGHT,-.278*rise),chest).scaled_local(Vector3(1.447,1.21,.747))
 	fold("Mask",shell,arms,h)
-	fold("Windshield",shell.translated_local(Vector3(0,.08,-.11)).scaled_local(Vector3(1.,.61*screen_height,1.)),arms,h)
-	fold("Chassis",Transform3D(Basis(Vector3.RIGHT,-.48),Vector3(0,h+.29,-.178)).scaled_local(Vector3(1.36,1.14,1.)),rise,h)
-	fold("Tail",Transform3D(Basis(Vector3.RIGHT,-1.39),Vector3(0,h+.04,.534)),tuck,h)
-	fold("Bars",Transform3D(Basis(Vector3.RIGHT,-.52),Vector3(0,h+1.04,.47)),tuck,h)
+	fold("Windshield",shell.translated_local(Vector3(0,.08,-.11)).scaled_local(Vector3(1.,.462*screen_height,1.)),arms,h)
+	fold("Chassis",Transform3D(Basis(Vector3.RIGHT,-.48),Vector3(0,h+.455,.099)).scaled_local(Vector3(.877,.735,.62)),rise,h)
+	fold("Tail",Transform3D(Basis(Vector3.RIGHT,1.27).scaled(.71*Vector3.ONE),Vector3(0,h+1.143,.52)),tuck,h)
+	fold("Bars",Transform3D(Basis(Vector3.RIGHT,-.52),Vector3(0,h+.996,.681)),tuck,h)
 	parts.SparkHead.visible=true
 	parts.SparkHead.transform=joints.Head.transform
 	for i in 2:
@@ -74,26 +67,26 @@ func unfold(joints,h,tuck,arms,rise):
 		var suffix="L" if i==0 else "R"
 		var blade=parts["Blade"+suffix]
 		blade.visible=true
-		blade.transform=joints["Shin"+suffix].transform
+		blade.transform=joints["Shin"+suffix].transform.scaled_local(Vector3(.73,.88,.73))
 		var tyre=front if i==0 else rear
 		var swing="Fork" if i==0 else "Swing"
 		var pivot=joints["Arm"+suffix].position
-		var mount=pivot+Vector3(side*.09,.065,-.585)
+		var mount=pivot+Vector3(side*.147,.026,-.139)
 		# The front wheel swings left, the rear wheel travels around the right
 		# side. The original fork and swingarm pivot with their own wheel.
 		var sweep=smoothstep(.04,.96,arms)
 		var arc=sin(PI*sweep)
 		var pos=rest[swing].origin.lerp(mount,sweep)
 		pos+=Vector3(side*arc*(.54 if i==0 else 1.04),h*(1.-sweep)+arc*.22,-.24*arc)
-		var hub=Basis(Vector3.UP,side*1.19*sweep)
-		tyre.transform=Transform3D(hub*Basis(Vector3.RIGHT,-PI*sweep),pos)
-		parts[swing].transform=Transform3D(hub*Basis(Vector3.RIGHT,(-1.58 if i==0 else -.22)*sweep),pos)
+		var hub=Basis(Vector3.UP,side*.95*sweep)
+		tyre.transform=Transform3D((hub*Basis(Vector3.RIGHT,-PI*sweep)).scaled_local(Vector3.ONE*(1.-.244*sweep)),pos)
+		parts[swing].transform=Transform3D(Basis(Vector3.UP,-side*.37*sweep)*Basis(Vector3.RIGHT,(.41 if i==0 else 1.94)*sweep),pos)
 		var elbow=joints["Elbow"+suffix].transform
 		var guard=elbow.translated_local(Vector3(side*.041,-.31,-.26))
-		guard.basis=Basis(Vector3.UP,side*.93)*Basis(Vector3.RIGHT,-.33)
+		guard.basis=(Basis(Vector3.UP,side*.93)*Basis(Vector3.RIGHT,-.33)).scaled_local(Vector3(.682,.664,.531))
 		fold("Cowl"+suffix,guard,arms,h)
-		var pack=Vector3(side*.65,h+.86,.65)
+		var pack=Vector3(side*.606,h+1.216,.425)
 		var fins=Basis(Vector3.BACK,-side*.67)*Basis(Vector3.RIGHT,-1.26)
 		fold("Wing"+suffix,Transform3D(fins,pack),arms,h)
-		var pipe=Transform3D(Basis(Vector3.BACK,-side*.266)*Basis(Vector3.RIGHT,-1.06),pack+Vector3(side*.3,.263,.052))
+		var pipe=Transform3D(Basis(Vector3.BACK,-side*.266)*Basis(Vector3.RIGHT,-.912),pack+Vector3(side*.088,.282,-.085))
 		fold("Pipe"+suffix,pipe,tuck,h)

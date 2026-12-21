@@ -23,12 +23,14 @@ func panel(g):
 		var title=["小小车库","星光城堡"][i]
 		var go=enter.bind(g,WORLDS[i])
 		u.button("",x,181,574,go,"213756" if not i else "472f58",28,524,title)
-		var cover=TextureRect.new()
-		cover.texture=SALON if i else g.garage.portrait()
-		cover.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
-		cover.mouse_filter=Control.MOUSE_FILTER_IGNORE
-		u.place(cover,x+13,197,548,343)
-		if i:
+		if not i:
+			g.garage.display(true)
+		else:
+			var cover=TextureRect.new()
+			cover.texture=SALON
+			cover.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+			cover.mouse_filter=Control.MOUSE_FILTER_IGNORE
+			u.place(cover,x+13,197,548,343)
 			var girls=TextureRect.new()
 			girls.texture=preload("res://assets/comet/sisters.png")
 			girls.expand_mode=TextureRect.EXPAND_IGNORE_SIZE

@@ -22,6 +22,7 @@ func build(w):
 		var car=Vehicle.new()
 		add_child(car)
 		cars.append(car)
+		car.enter_zone(w.zone)
 		car.paint.albedo_color=Color(palette[i])
 		car.rims.albedo_color=Color(["cce7ff","444161","ffc75d"][i])
 		if i<2:
@@ -30,6 +31,8 @@ func build(w):
 			car.add_child(shell)
 			shell.get_node("Camper").visible=i==0
 			shell.get_node("Rover").visible=i==1
+			car.trim(shell)
+			car.swap(shell,"Glass",car.glazing)
 			car.swap(shell,"Paint",car.paint)
 			car.swap(shell,"Ruby",car.rear)
 			car.body.hide()

@@ -53,7 +53,8 @@ func run():
 	var w=g.world
 	var c=w.car
 	check(c.body.visible and not c.biking and not g.p.has("bike"),"legacy profile starts with original car")
-	await press("同款改装")
+	await press("车型图鉴")
+	await press("试装青柠套装" if c.biking else "试装金黄套装")
 	check(g.mode=="style" and g.garage.draft.paint==2 and g.garage.draft.wardrobe.fin==0,"preview the striped coupe")
 	await press("取消")
 	check(g.p.wardrobe.fin==2 and g.p.wardrobe.rally,"preview leaves the car kit untouched")
@@ -61,11 +62,12 @@ func run():
 	check(c.biking and c.bike.visible and not c.bike.rider.visible and not c.kit.visible and not c.body.visible,"garage selects two wheels without car parts")
 	if not c.biking:quit(1);return
 	await shot("moto")
-	await press("同款改装")
+	await press("车型图鉴")
+	await press("试装青柠套装" if c.biking else "试装金黄套装")
 	check(g.mode=="style" and c.bike.paint.albedo_color.is_equal_approx(Color(c.COLORS[5])),"preview the green motorcycle")
 	await press("取消")
-	await press("旋转模型")
-	await press("双形态")
+	await press("看车尾")
+	await press("看车头")
 	await press("改装")
 	await click(Vector2(75,571))
 	await press("换轮毂")
@@ -74,7 +76,7 @@ func run():
 	await shot("style")
 	check(c.bike.paint.albedo_color.is_equal_approx(Color(c.COLORS[5])) and c.bike.screen.scale.y>1.3,"preview separate paint and high screen")
 	await press("取消")
-	check(c.bike.paint.albedo_color.is_equal_approx(Color(c.COLORS[1])) and c.bike.screen.scale.y==1.,"cancel clears preview")
+	check(c.bike.paint.albedo_color.is_equal_approx(Color(c.COLORS[5])) and c.bike.screen.scale.y==1.,"cancel clears preview")
 	await press("改装")
 	await click(Vector2(75,493))
 	await press("装飞翼")
@@ -85,7 +87,7 @@ func run():
 	g.activate()
 	g.open_garage()
 	var spec=g.p.bike
-	check(c.biking and spec.paint==4 and spec.rim==1 and spec.screen==2 and spec.wings and g.p.coins==0,"motorcycle loadout saved and restored without charging coins")
+	check(c.biking and spec.paint==4 and spec.rim==3 and spec.screen==2 and spec.wings and g.p.coins==0,"motorcycle loadout saved and restored without charging coins")
 	for invalid in [{"paint":6},{"wings":3},{"rim":-1},{"screen":2.1},{"selected":"yes"},[]]:
 		var broken=g.p.duplicate(true)
 		broken.bike=invalid
@@ -116,7 +118,7 @@ func run():
 	await frames(24)
 	check(w.coast.distance>pos and g.p.trials.size()==1 and w.coast.lane<0 and c.bike.rotation.z>.15,"answer while accelerating and banking left")
 	var trail=w.coast.jets[0]
-	var outlet=c.bike.to_global(Vector3(-.47,.887,1.392))
+	var outlet=c.bike.to_global(Vector3(-.603,.988,1.539))
 	if not w.low:check(trail.visible and (trail.global_transform*Vector3(0,0,-.45)).distance_to(outlet)<.15,"boost stays attached to the leaning exhaust")
 	await shot("lean")
 	key(KEY_LEFT,false)
@@ -155,7 +157,7 @@ func run():
 	check(c.fraction>.46 and c.fraction<.54 and c.bike.front.position.x<0 and c.bike.rear.position.x>0,"front and rear swing to different shoulders")
 	await shot("unfold")
 	await frames(140)
-	check(c.biking and c.fraction==1. and c.mech.visible and c.bike.parts.SparkHead.visible and not c.joints.Head.visible and not c.body.visible and not c.kit.visible,"motorcycle gets its own robot helmet and armour")
+	check(c.biking and c.fraction==1. and c.mech.visible and c.bike.parts.SparkHead.visible and not c.joints.Head.visible and not c.joints.ArchL.visible and not c.joints.ArchR.visible and not c.body.visible and not c.kit.visible,"motorcycle gets its own robot helmet and armour")
 	check(c.bike.front.position.y>3 and c.bike.rear.position.y>3 and c.bike.parts.Mask.position.y>3 and c.bike.parts.WingL.visible,"original wheels lights and optional wings mount on the robot")
 	await shot("spark")
 	var coins=g.p.coins
@@ -194,7 +196,7 @@ func run():
 	g.garage.select("base")
 	g.garage.robot("auto")
 	await frames(252)
-	check(c.fraction==1. and not c.biking and c.body.visible and c.joints.Head.visible and not c.bike.visible,"switching back restores original car robot")
+	check(c.fraction==1. and not c.biking and c.body.visible and c.joints.Head.visible and c.joints.ArchL.visible and c.joints.ArchR.visible and not c.bike.visible,"switching back restores original car robot")
 	await shot("comet")
 	g.open_garage()
 	await press("骑摩托")

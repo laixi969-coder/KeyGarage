@@ -16,17 +16,30 @@ def chassis(camper):
     start=-2.015 if camper else -.98
     length=2.02-start
     center=start+length/2
-    box((0,.76,0),(1.957,.84,4.24),paint,.17)
+    loft([(-2.18,.732,.782,.464),(-2.111,.921,.941,.394),(-1.78,1.003,1.161,.337),(-1.19,1.018,1.231,.342),(-.45,.978,1.214,.369),(.74,.998,1.222,.379),(1.43,1.023,1.217,.348),(1.89,.986,1.136,.403),(2.127,.916,1.08,.436)],paint,.27)
     box((0,1.08,0),(2.01,.094,4.26),trim,.048)
     box((0,1.146,center),(1.932,.197,length),paint,.084)
-    box((0,(roof+1.14)/2,center),(1.89,roof-1.14,length),trim,.151)
+    loft([(start-.176,.739,1.23,1.113),(start,.862,roof-.281,1.119),(start+.302,.93,roof-.047,1.16),(start+.548,.944,roof,1.161),(1.47,.946,roof,1.161),(1.789,.911,roof-.029,1.152),(2.032,.862,roof-.11,1.15)],glass,.31)
     box((0,roof,center),(1.971,.17,length+.063),trim,.12)
     y=(roof+1.2)/2
     for side in [-1,1]:
         x=side*.935
-        for i in range(3):
-            box((x,y,start+length*(i+.5)/3),(.052,roof-1.37,length/3-.129),glass,.025)
-        box((0,y,start if side<0 else 2.02),(1.582,roof-1.387,.078),glass,.034)
+        for k in range(1,4):
+            z=start+length*k/3-.117
+            box((x,y,z),(.062,roof-1.14,.095),trim,.024)
+            box((x*1.073,.987,z-.231),(.044,.052,.175),steel,.016)
+        for level in [.516,1.216]:
+            box((x*1.064,level,center),(.044,.032,length),steel,.012)
+        # Recessed tail gate, split LED strip, sill step and bumper insert.
+        box((side*.419,.944,2.136),(.817,.124,.062),dark,.022)
+        box((side*.556,.957,2.176),(.536,.035,.044),ruby,.011)
+        box((side*.443,.432,2.195),(.689,.059,.065),groove,.018)
+        box((side*.562,.331,2.204),(.228,.083,.118),steel,.033)
+        box((side*.562,.331,2.261),(.191,.057,.019),dark,.017)
+        box((side*.42,roof+.051,2.022),(.865,.061,.315),paint,.026)
+        for j in range(5):
+            box((side*(.239+j*.088),.779,-2.154),(.038,.138,.078),steel,.009)
+        if side>0:box((0,y,2.021),(1.626,roof-1.378,.083),glass,.033)
         box((0,.415,side*2.096),(2.032,.192,.214),steel if camper else dark,.074)
         box((side*1.054,1.292,start+.29),(.264,.212,.18),paint,.081)
         box((side*.79,.792,2.109),(.241,.426,.093),dark,.05)

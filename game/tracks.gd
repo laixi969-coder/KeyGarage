@@ -30,11 +30,6 @@ func build(world):
 		"track":circuit()
 		"city":city()
 		"stunt":stunt()
-	for i in 32:
-		var a=TAU*i/32
-		var b=Vector3(63*sin(a),0,63*cos(a))
-		w.make(root,b+Vector3.UP,Vector3(1.3,3.84,1.3),"6a4332")
-		w.make(root,b+Vector3.UP*3,Vector3(3.9,4+i%3,3.9),"0d997c","ball")
 	star=Node3D.new()
 	root.add_child(star)
 	star.position={"track":Vector3(-56,1.78,0),"city":Vector3(28,1.78,-30),"stunt":Vector3(0,3.7,-18)}[w.zone]

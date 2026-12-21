@@ -203,6 +203,27 @@ func run():
 	var order=""
 	var cues=[]
 	for i in 14:
+		if i==9:
+			for frame in 2100:
+				if g.mode=="typing":break
+				await physics_frame
+			check(g.mode=="typing" and g.typing.kind=="memory" and g.typing.line=="AS" and not g.world.speed,"automatic radio after first small set")
+			if g.mode!="typing":g.quit();return
+			var stopped_at=g.world.coast.distance
+			tap(KEY_ENTER)
+			tap(KEY_X)
+			await frames(17)
+			check(g.world.coast.distance==stopped_at and not g.p.get("typed",0),"wrong hidden pair never advances the drive")
+			tap(KEY_BACKSPACE)
+			tap(KEY_A)
+			tap(KEY_S)
+			tap(KEY_ENTER)
+			await frames(98)
+			check(g.mode=="free" and g.p.typed==1 and g.world.coast.distance>stopped_at,"correct pair resumes same ride")
+			# Also verify the remaining letter-only prompts under a parent restriction.
+			g.p.settings.hidden=["typing"]
+			key(KEY_SPACE,false)
+			key(KEY_SPACE,true)
 		var c=await next_sign(34)
 		if not c:break
 		order+=c

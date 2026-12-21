@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode unshaded,cull_disabled,shadows_disabled;
 uniform sampler2D models : source_color,filter_linear_mipmap,repeat_disable;
+uniform bool night=false;
 varying flat vec4 tile;
 void vertex(){
 	// Each tree or building stays upright, rooted at the original road elevation.
@@ -15,5 +16,5 @@ void vertex(){
 void fragment(){
 	vec4 c=texture(models,tile.xy+UV*tile.zw);
 	if(c.a<.48) discard;
-	ALBEDO=c.rgb*1.28;
+	ALBEDO=c.rgb*(night ? vec3(.32,.29,.58) : vec3(1.09));
 }

@@ -57,11 +57,12 @@ func run():
 		else:await click(95,728)
 		check(g.mode=="garage","exit from "+str(i))
 		if i!=5:await click(1165,214)
+	var original_paint=g.p.paint
 	await click(1169,301)
 	check(g.mode=="style","style")
 	await click(72,270)
 	await click(268,721)
-	check(g.p.paint==0,"cancel free preview")
+	check(g.p.paint==original_paint,"cancel free preview")
 	await click(102,184)
 	check(g.mode=="rally","stage map opens from garage")
 	await click(164,700)

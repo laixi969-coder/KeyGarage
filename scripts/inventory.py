@@ -12,11 +12,11 @@ assets=[
 ("abs_block","assets/comet/snap.glb"),("districts","landmarks.gd"),
 ("map","minimap.gd"),("cards","school.gd"),("robot","assets/comet/mecha.glb"),("icon","assets/icon.svg"),("zones","zone_badge.gd"),
 ("block_set","world.gd"),("circuit","tracks.gd"),("scenery","detail.gd"),
-("transform","vehicle.gd"),("audio","core/voice.gd"),("week","data/week1.json"),
+("showroom","display.gd"),("surface_finishes","finish.gd"),("transform","vehicle.gd"),("audio","core/voice.gd"),("week","data/week1.json"),
 ("keyboard","keyboard.gd"),("panel","ui.gd")]
 for name in ("solar","viper","sisters","violet","salon","rooms","garden","riviera","chateau","furniture","treats","wayside"):
     assets.append((name,"assets/comet/"+name+".png"))
-for name in ("costume","ocean","riviera","showroom","studio","prop","wayside"):
+for name in ("costume","ocean","riviera","studio","asphalt","polished","prop","wayside"):
     assets.append((name+"_shader",name+".gdshader"))
 assets.append(("driver_lines","data/voice.json"))
 assets.extend([("stage_map","rally.gd"),("road_letters","road_letters.gd"),("traffic","traffic.gd"),("coast","coast.gd"),("island","island.gd"),("letters","core/lesson.gd")])

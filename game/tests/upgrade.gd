@@ -25,6 +25,9 @@ func run():
 		return
 	g.voice.enabled=false
 	if stage=="seed":
+		g.p.paint=4
+		g.p.wardrobe={"fin":2,"rim":1,"hat":3}
+		g.p.bike={"selected":false,"paint":3,"rim":2,"wings":true,"screen":2}
 		g.garage.select_vehicle(true)
 		g.p.settings.minutes=35
 		g.typing.open(g)
@@ -33,6 +36,9 @@ func run():
 		g.typing.key(g,KEY_A)
 		g.typing.key(g,KEY_S)
 		g.typing.key(g,KEY_ENTER)
+	if g.p.paint!=4 or g.p.wardrobe.get("fin")!=2 or g.p.wardrobe.get("rim")!=1 or g.p.wardrobe.get("hat")!=3 or g.p.bike.get("paint")!=3 or not g.p.bike.get("wings",false) or g.p.bike.get("screen")!=2 or g.p.bike.get("rim")!=2:
+		quit(1)
+		return
 	if not g.world.car.biking or g.p.settings.minutes!=35 or g.p.get("edits")!=1 or g.p.get("typed")!=(2 if stage=="verify" else 1):
 		quit(1)
 		return
@@ -40,7 +46,7 @@ func run():
 	if stage!="verify":
 		var prior=OS.get_environment("KEYGARAGE_FROM_VERSION")
 		var card=g.p.get("notebook",{}).get("cards",{}).get("memory.AS",{})
-		if (prior=="0.6.8" and g.p.has("notebook")) or (prior=="0.6.9" and not card.has("due")):
+		if (prior=="0.6.8" and g.p.has("notebook")) or (prior in ["0.6.9","0.6.10"] and not card.has("due")):
 			quit(1)
 			return
 	if stage=="upgrade":
@@ -53,5 +59,5 @@ func run():
 	if not g.save():
 		quit(1)
 		return
-	print("PASS ",ProjectSettings.get_setting("application/config/version")," ",stage," preserves driver, motorcycle, typing corrections, minutes and separate sleeping castle")
+	print("PASS ",ProjectSettings.get_setting("application/config/version")," ",stage," preserves both finishes, fittings, driver, motorcycle, typing corrections, minutes and separate sleeping castle")
 	g.quit()

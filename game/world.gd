@@ -4,15 +4,20 @@ var car = preload("res://vehicle.gd").new()
 var driver = CharacterBody3D.new()
 var hull
 var cam = Camera3D.new()
+var mirror:Camera3D
 var scenery = Node3D.new()
 var props = []
 var bricks: Array[MeshInstance3D] = []
 var spawn_points: Array[Vector3] = []
 var sparks: CPUParticles3D
 var zone := ""
+func front_view():
+	return 2.27 if car.biking else 2.42
+
 var orbit := 2.42
 var zoom := 7.95
 var mats = {}
+var asphalt=ShaderMaterial.new()
 var geometry={}
 var target = Label3D.new()
 var speed := 0.0
@@ -34,6 +39,7 @@ var backdrop=preload("res://landmarks.gd").new()
 signal hit
 
 func _ready():
+	asphalt.shader=preload("res://asphalt.gdshader")
 	add_child(scenery)
 	add_child(driver)
 	driver.add_child(car)
@@ -54,14 +60,14 @@ func _ready():
 	panorama.set_shader_parameter("vista",preload("res://assets/comet/riviera.png"))
 	seaside.sky_material=panorama
 	bay.sky_material=panorama.duplicate()
-	bay.sky_material.set_shader_parameter("horizon",.41)
-	bay.sky_material.set_shader_parameter("vertical",.63)
+	bay.sky_material.set_shader_parameter("horizon",.538)
+	bay.sky_material.set_shader_parameter("vertical",.76)
 	env.sky=daylight
 	env.background_mode=Environment.BG_SKY
 	env.ambient_light_source=Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_energy=.85
 	env.tonemap_mode=Environment.TONE_MAPPER_FILMIC
-	env.tonemap_exposure=.88
+	env.tonemap_exposure=.84 if zone in ["base","garage"] else .8
 	cam.environment=env
 	add_child(sun)
 	sun.shadow_blur=1.
@@ -127,7 +133,7 @@ func make(parent,pos,dims,hex,kind="box"):
 			_:geometry[key]=BoxMesh.new()
 	m.mesh=geometry[key]
 	m.scale=Vector3(1,dims.y,1) if kind=="disc" else dims
-	m.material_override=mat(hex)
+	m.material_override=asphalt if hex in ["364564","405879"] else mat(hex)
 	m.position=pos
 	parent.add_child(m)
 	return m
@@ -140,18 +146,6 @@ func solid(pos,dims,color):
 	scenery.add_child(block)
 	return block
 
-func horizon():
-	var rng=RandomNumberGenerator.new()
-	rng.seed=918
-	for i in 40:
-		var a=i*TAU/40
-		var h=rng.randf_range(20,47)
-		var loc=Vector3(85*sin(a),-5,85*cos(a))
-		make(scenery,loc,Vector3(34,h,34),["5bc8ce","58a8cb","80d6be"][i%3],"ball")
-		if i%3==0:
-			for k in range(3):
-				make(scenery,loc+Vector3(k*5,24+k%2*2,0),Vector3(16,5+k%2*3,10),"e5f7ff","ball")
-
 func style(p):
 	car.style(p)
 	fit_vehicle(zone)
@@ -162,12 +156,41 @@ func fit_vehicle(destination):
 	hull.shape.size=Vector3(1.04,1.75,3.4) if car.biking else Vector3(2.03,1.19,4.29)
 	hull.position.y=hull.shape.size.y*.5+.035
 
-func enter(which,long_route=false):
+# A reflected camera shares the live world. Exclude the floor from its mask so
+# the render target cannot sample itself. The UI is on the main canvas only.
+func showroom(hangar):
+	var viewport=SubViewport.new()
+	viewport.size=Vector2i(736,460)
+	viewport.render_target_update_mode=SubViewport.UPDATE_WHEN_VISIBLE
+	scenery.add_child(viewport)
+	mirror=Camera3D.new()
+	mirror.environment=cam.environment
+	mirror.cull_mask=3
+	viewport.add_child(mirror)
+	mirror.current=true
+	hangar.get_node("Dock").hide()
+	var floor_mesh=MeshInstance3D.new()
+	floor_mesh.mesh=PlaneMesh.new()
+	floor_mesh.mesh.size=Vector2(18,18)
+	floor_mesh.position.y=-.006
+	floor_mesh.layers=4
+	floor_mesh.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var resin=ShaderMaterial.new()
+	resin.shader=preload("res://polished.gdshader")
+	resin.set_shader_parameter("mirrored",viewport.get_texture())
+	floor_mesh.material_override=resin
+	scenery.add_child(floor_mesh)
+	car.shadow.layers=4
+
+func enter(which,profile:Dictionary,route_id=0):
+	var long_route=route_id!=0
 	road=null
+	mirror=null
 	coast=null
 	traffic=null
-	if car.fraction>0:car.pose(0)
-	car.destination=0
+	# Every scene transition discards unsaved previews and temporary poses.
+	car.park()
+	if profile:car.style(profile)
 	fit_vehicle(which)
 	car.rotation=Vector3.ZERO
 	car.position.y=0.
@@ -180,7 +203,6 @@ func enter(which,long_route=false):
 	impact=false
 	driver.transform=Transform3D.IDENTITY
 	driver.velocity=Vector3.ZERO
-	car.doors=false
 	target.hide()
 	if which=="blocks" and zone==which and props:
 		wall_colors(0)
@@ -222,19 +244,19 @@ func enter(which,long_route=false):
 	sky.sky_horizon_color=Color(palette[1])
 	sky.ground_horizon_color=Color(palette[1])
 	sky.sky_curve=.46
-	sun.light_color=Color("fff2e3" if indoor else palette[2])
-	sun.light_energy=1.21 if indoor else 1.39
+	sun.light_color=Color("ffe5bf" if indoor else palette[2])
+	sun.light_energy=.94 if indoor else 1.07
 	var env=cam.environment
 	env.tonemap_mode=Environment.TONE_MAPPER_FILMIC
-	env.tonemap_exposure=.88
+	env.tonemap_exposure=.84 if zone in ["base","garage"] else .8
 	env.ambient_light_color=Color.WHITE
-	env.ambient_light_energy=.43 if indoor else .68
+	env.ambient_light_energy=.54 if indoor else .48
 	env.fog_enabled=zone not in ["base","garage"] and not low
 	env.fog_light_color=Color(palette[1])
 	env.fog_density=.0017 if long_route else .0021
-	var on_coast=long_route or zone in ["garage","track","blocks"]
-	env.sky=bay if zone=="garage" else (seaside if on_coast else daylight)
-	env.fog_sky_affect=0. if on_coast else .11
+	seaside.sky_material.set_shader_parameter("night",route_id==3 or zone=="city")
+	env.sky=bay if zone in ["garage","base"] else seaside
+	env.fog_sky_affect=0.
 	if long_route:
 		env.ambient_light_energy=.42
 		sun.light_energy=1.14
@@ -242,14 +264,34 @@ func enter(which,long_route=false):
 		traffic=preload("res://traffic.gd").new()
 		scenery.add_child(traffic)
 	if long_route:
-		coast=preload("res://coast.gd").new()
+		coast=preload("res://coast.gd").new(route_id)
+		if route_id==coast.Route.NIGHT:
+			env.fog_light_color=Color("9168ba")
+			env.fog_density=.003
+			env.ambient_light_energy=.78
+			sun.light_color=Color("ebdcff")
+			sun.light_energy=.88
+		elif route_id==coast.Route.SNOW:
+			env.fog_light_color=Color("c6efff")
+			env.fog_density=.004
+			sun.light_color=Color("eaf7ff")
 		coast.build(self)
 		traffic.build(self)
 		coast.camera(self,0.)
 		return
-	if not on_coast and zone!="base":horizon()
 	if zone in ["garage","base"]:
-		var hangar=(preload("res://assets/comet/launch.glb") if zone=="base" else preload("res://assets/comet/hangar.glb")).instantiate()
+		var hangar=preload("res://assets/comet/hangar.glb").instantiate()
+		if not low:
+			for i in 12:
+				var planter=Sprite3D.new()
+				planter.texture=preload("res://assets/comet/treats.png")
+				planter.region_enabled=true
+				planter.region_rect=Rect2(0,778,413,473)
+				planter.pixel_size=.0029
+				planter.billboard=BaseMaterial3D.BILLBOARD_FIXED_Y
+				planter.alpha_cut=SpriteBase3D.ALPHA_CUT_DISCARD
+				planter.position=Vector3(.88 if i%2 else -.88,.92,7.92).rotated(Vector3.UP,TAU*i/12.)
+				scenery.add_child(planter)
 		scenery.add_child(hangar)
 		for obj in hangar.find_children("*","MeshInstance3D",true,false):
 			for i in obj.mesh.get_surface_count():
@@ -260,9 +302,10 @@ func enter(which,long_route=false):
 		for side in ([-1,1] if zone=="base" else []):
 			var rig=preload("res://assets/comet/service.glb").instantiate()
 			scenery.add_child(rig)
-			rig.position=Vector3(side*4.43,-.04,2.31)
+			rig.position=Vector3(side*5.68,-.04,2.93)
 			rig.rotation.y=-side*2.04
 			rigs.append(rig)
+		if zone=="base":car.reset_parts()
 		if not low and DisplayServer.get_name()!="headless":
 			for mesh in car.find_children("*","GeometryInstance3D",true,false):mesh.layers=2
 			var probe=ReflectionProbe.new()
@@ -270,19 +313,17 @@ func enter(which,long_route=false):
 			probe.size=Vector3(17,10,17)
 			probe.position.y=1.55
 			probe.box_projection=true
-			probe.intensity=.54
+			probe.intensity=.39
 			scenery.add_child(probe)
+			showroom(hangar)
 		for x in [-3,3]:
 			var l=OmniLight3D.new()
 			l.position=Vector3(x,3,1)
-			l.light_color=Color("9acfff")
+			l.light_color=Color("ffeedb")
 			l.omni_range=8
-			l.light_energy=2.45 if zone=="base" else 1.12
+			l.light_energy=1.24
 			scenery.add_child(l)
-		if zone=="base":
-			make(scenery,Vector3(0,-.9,0),Vector3(200,.25,200),"227fae")
-			car.reset_parts()
-		orbit=2.85 if zone=="base" else 2.42
+		orbit=2.85 if zone=="base" else front_view()
 		zoom=7.95
 	elif zone=="blocks":
 		arena()
@@ -401,24 +442,28 @@ func camera_step(dt=0.):
 			# Retract into the service pit as the line of sight approaches the arm.
 			var mount=Vector2(rigs[i].position.x,rigs[i].position.z).normalized()
 			var retract=smoothstep(.64,.89,mount.dot(Vector2(sin(angle),cos(angle))))
-			rigs[i].position.y=-.04+.71*sin(t*PI)-4.1*retract
+			rigs[i].position.y=-.04+.71*sin(t*PI)-4.1*maxf(retract,smoothstep(.56,.96,t))
 		var framing=lerpf(zoom,maxf(zoom,6.95),t)
-		# Inner edge of the projecting clamps is at 7.68 m. Leave room for the near plane.
-		var dist=minf(framing,7.22) if zone=="base" else framing
-		cam.position=Vector3(sin(angle)*dist,dist*.348+t*.74,cos(angle)*dist)
-		var height=.54+t*1.65
-		var half_fov=16.+7*t
+		# As the head rises move inside the ring of hanging lights.
+		var dist=minf(framing,7.22-1.14*t)
+		var eye=.211 if car.biking else .187
+		cam.position=Vector3(sin(angle)*dist,dist*eye+t*.871,cos(angle)*dist)
+		var height=.65+t*1.655
+		var half_fov=17.1+8.31*t
 		if car.biking:
-			height=.85+1.41*smoothstep(.0,.94,t)+.24*sin(PI*smoothstep(0.,.45,t))
-			half_fov=12.6+10.4*smoothstep(.0,.83,t)
-		cam.look_at(Vector3(0,height,0))
+			height=.85+1.455*smoothstep(.0,.94,t)+.24*sin(PI*smoothstep(0.,.45,t))
+			half_fov=13.+12.41*smoothstep(.0,.83,t)
+		# Frame the projected silhouette between the two columns of controls.
+		var offset=-sin(angle*2.)*(.22 if car.biking else .42)*(1.-t)
+		cam.look_at(Vector3(cos(angle)*offset,height,-sin(angle)*offset))
 		cam.fov=rad_to_deg(2*atan(tan(deg_to_rad(half_fov))*framing/dist))
+		reflect_camera()
 	else:
 		var side=road.loop_view if road else 0.
 		var wanted=driver.rotation.y
 		yaw=lerp_angle(yaw,wanted,1.-exp(-dt*8.2)) if dt>0 else wanted
 		var forward=Basis(Vector3.UP,yaw)
-		var goal=center+forward*Vector3(0,4.3 if car.biking else 3.81,8.47)
+		var goal=center+forward*Vector3(0,3.8 if car.biking else 3.32,8.27)
 		if zone=="city" and abs(goal.x)<6.7 and abs(goal.z-28)<15:
 			goal.y=maxf(goal.y,road.bridge(goal.z)+2.1)
 		if side>0:goal=goal.lerp(Vector3(18.25,9.3,-40),side)
@@ -460,3 +505,11 @@ func pick(at):
 	if car.parts.Spoiler.visible and cam.unproject_position(car.parts.Spoiler.global_position+Vector3.UP*.32).distance_to(at)<71:
 		return "fin"
 	return "door"
+
+func reflect_camera():
+	if mirror:
+		var pose=cam.transform
+		pose.origin.y=-.012-pose.origin.y
+		pose.basis=Basis.FLIP_Y*pose.basis*Basis.FLIP_Y
+		mirror.transform=pose
+		mirror.fov=cam.fov

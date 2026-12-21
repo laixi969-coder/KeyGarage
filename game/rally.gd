@@ -27,7 +27,7 @@ func start(g):
 
 func revisit(g,i):
 	if g.mode!="rally" or not available(g) or i>=Lesson.stage(g.p):return
-	g.world.enter("garage")
+	g.world.enter("garage",g.p)
 	g.school.start("symbol",Lesson.STAGES[i])
 
 func begin(g):

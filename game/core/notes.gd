@@ -104,15 +104,17 @@ static func location(g):
 		var d=g.palace.data
 		match d.room:
 			"build":
-				if d.built in [3,4] or d.built>=9:return "roof"
+				if d.built in [3,4]:return "roof"
 				return "tower" if d.built in [0,1,6,7] else "palace"
 			"dress":return ["gown","hair","crown"][g.palace.task]
 			"make":return ["pink","red","flower"][g.palace.task]
 			"eat":
 				if d.meal==0:return ["pancake","cake","bread"][int(d.food)]
 				return ["","meal","meal","table"][int(d.meal)]
+			"flowers":return "flower"
+			"rabbit":return "cake" if d.hops>=5 else "heart"
 			"bed":return ["night","quilt","dream","moon"][int(d.sleep)]
-	if g.world.coast:return ISLAND[g.world.coast.sector()]
+	if g.world.coast:return ISLAND[g.world.coast.districts[g.world.coast.sector()]]
 	if g.world.zone=="city":return "city"
 	if g.world.zone=="garage":return "bike" if g.world.car.biking else "car"
 	return POINTS[int(g.p.get("typed",0))%POINTS.size()]

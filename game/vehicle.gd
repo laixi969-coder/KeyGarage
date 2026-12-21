@@ -1,10 +1,14 @@
 extends Node3D
 
-const COLORS = ["ff5b12","02bfe3","ffba07","9857ed","f73349","74d722"]
-var paint = StandardMaterial3D.new()
-var rims = StandardMaterial3D.new()
-var reflection=ShaderMaterial.new()
-var glazing=StandardMaterial3D.new()
+const COLORS = ["ff5b12","02bfe3","ffad02","9857ed","f73349","88d50f"]
+const Finish=preload("res://finish.gd")
+var paint=Finish.new()
+var rims=Finish.new(Finish.Surface.ALLOY)
+var glazing=Finish.new(Finish.Surface.GLASS,Color("122338"))
+var carbon=Finish.new(Finish.Surface.CARBON,Color("141824"))
+var rubber=Finish.new(Finish.Surface.RUBBER,Color("22232b"))
+var titanium=StandardMaterial3D.new()
+var steel=Finish.new(Finish.Surface.ALLOY,Color("b6c3d4"))
 var headlights = StandardMaterial3D.new()
 var shadow
 var wheels = []
@@ -16,28 +20,23 @@ var lift := false
 var body = preload("res://assets/comet/comet.glb").instantiate()
 
 func _init():
+	titanium.albedo_color=Color("adbdc8")
+	titanium.metallic=.54
+	titanium.roughness=.315
+	titanium.emission_enabled=true
+	titanium.emission=Color("414b5a")
 	add_child(body)
-	reflection.shader=preload("res://studio.gdshader")
-	glazing.albedo_color=Color("102238")
-	glazing.metallic=.65
-	glazing.roughness=.14
+	trim(body)
 	swap(body,"Glass",glazing)
 	for m in body.find_children("*","MeshInstance3D",true,false):
 		parts[str(m.name)]=m
 	paint.albedo_color=Color(COLORS[0])
-	paint.metallic=.28
-	paint.clearcoat_enabled=true
-	paint.clearcoat=.85
-	paint.clearcoat_roughness=.12
 	rear.albedo_color=Color("ff183a")
 	rear.emission_enabled=true
 	rear.emission=Color("ff1521")
 	rear.emission_energy_multiplier=.7
 	swap(body,"Ruby",rear)
-	paint.roughness=.18
 	rims.albedo_color=Color("bedbf5")
-	rims.metallic=.77
-	rims.roughness=.2
 	headlights.albedo_color=Color("d6fbff")
 	headlights.emission=Color("bbfaff")
 	for z in [-1.36,1.36]:
@@ -47,6 +46,7 @@ func _init():
 			w.position=Vector3(side*.991,.435,z)
 			w.rotation.y=PI if side<0 else 0
 			wheels.append(w)
+			trim(w)
 			swap(w,"Alloy",rims)
 	swap(body,"Paint",paint)
 	swap(body,"Glint",headlights)
@@ -69,6 +69,12 @@ func _init():
 	shadow.material_override=mat
 	add_child(shadow)
 
+func trim(root):
+	for name in ["Carbon","Graphite"]:swap(root,name,carbon)
+	swap(root,"Rubber",rubber)
+	swap(root,"Alloy",steel)
+	swap(root,"Titanium",titanium)
+
 func swap(root,source,mat):
 	for mesh in root.find_children("*","MeshInstance3D",true,false):
 		for i in mesh.mesh.get_surface_count():
@@ -77,6 +83,7 @@ func swap(root,source,mat):
 				mesh.set_surface_override_material(i,mat)
 
 var kit
+var rally=false
 var wide=1.
 var bike
 var biking=false
@@ -84,35 +91,49 @@ var biking=false
 func active_paint():
 	return bike.paint if biking else paint
 
+func model_name():
+	if biking:return "疾风摩托"
+	return "闪电跑车" if rally else "彗星跑车"
+
+func paint_slot(p):
+	var spec=p.get("bike",{})
+	return int(spec.get("paint",1)) if spec.get("selected",false) else int(p.paint)
+
+func swatch(p,index):
+	# The rally kit has always had its own factory blue.
+	if index==0 and p.wardrobe.get("rally",false) and not p.get("bike",{}).get("selected",false):return "0badcf"
+	return COLORS[index]
+
 func enter_zone(zone):
-	var studio=reflection if zone in ["base","garage"] else null
-	paint.next_pass=studio
-	glazing.next_pass=studio
-	if bike:bike.paint.next_pass=studio
+	var outside=zone not in ["base","garage"]
+	for finish in [paint,rims,glazing,carbon,steel]:
+		finish.set_shader_parameter("outdoors",outside)
 	if bike:
+		bike.paint.set_shader_parameter("outdoors",outside)
+		bike.rims.set_shader_parameter("outdoors",outside)
 		bike.visible=biking
 		bike.rider.visible=zone not in ["garage","base"]
 		bike.rotation=Vector3.ZERO
 	body.visible=not biking
 	for wheel in wheels:wheel.visible=not biking
-	if kit:kit.visible=not biking and body.scale.y>1.
+	if kit:kit.visible=not biking and rally
 	shadow.scale=Vector3(.52,1.,.73) if biking else Vector3.ONE
 
 func style(p):
 	if not kit:
 		kit=preload("res://assets/comet/rally.glb").instantiate()
 		add_child(kit)
+		trim(kit)
+		swap(kit,"Team",paint)
 		swap(kit,"Lens",headlights)
-	var rally=p.wardrobe.get("rally",false)
+	rally=p.wardrobe.get("rally",false)
 	kit.visible=rally
 	body.scale.y=1.015 if rally else 1.
 	for w in wheels:w.scale=Vector3(1.11,1.,1.) if rally else Vector3.ONE
-	paint.albedo_color=Color(COLORS[int(p.paint)%COLORS.size()])
 	rims.albedo_color=Color(["c5e1ff","ffad2a","252a33","34e3dd"][int(p.wardrobe.get("rim",0))])
 	parts.Spoiler.visible=p.wardrobe.get("fin",1)!=0
 	parts.Spoiler.scale.x=1.24 if p.wardrobe.get("fin",1)==2 else (1.18 if rally else 1.0)
 	wide=parts.Spoiler.scale.x
-	if rally and p.paint==0:paint.albedo_color=Color("0badcf")
 	var spec=p.get("bike",{})
 	if fraction>0 and biking!=spec.get("selected",false):pose(0.)
 	biking=spec.get("selected",false)
@@ -120,20 +141,22 @@ func style(p):
 		if not bike:
 			bike=preload("res://motorcycle.gd").new()
 			add_child(bike)
+			trim(bike)
 			swap(bike,"Paint",bike.paint)
 			swap(bike,"MotoRim",bike.rims)
 			swap(bike,"Glint",headlights)
 			swap(bike,"Visor",glazing)
 			swap(bike,"Ruby",rear)
 			swap(bike,"Eyes",eyes)
-		bike.style(spec,Color(COLORS[int(spec.get("paint",1))]))
+		bike.style(spec)
+	active_paint().albedo_color=Color(swatch(p,paint_slot(p)))
 
 func exhaust(i):
 	var local=transform
 	if biking:
 		local=local*bike.transform
-		return local.translated_local(Vector3(-.47+i*.94,.887,2.21))
-	return local.translated_local(Vector3(-.77+i*1.54,.38,2.97))
+		return local.translated_local(Vector3(-.603+i*1.206,.988,2.357))
+	return local.translated_local(Vector3(-.231+i*.462,.337,3.242))
 
 func lamp(on):
 	headlights.emission_enabled=on
@@ -163,19 +186,24 @@ var destination=0.
 var slow=false
 var fixed_pose={}
 
-func reset_parts():
+func park():
 	if fraction>0:pose(0.)
+	destination=0.
+	if bike:bike.park()
 	doors=false
 	lift=false
 	spin=0.
 	parts.Spoiler.position.y=.93
 	for n in ["DoorL","DoorR"]:parts[n].rotation=Vector3.ZERO
 	for i in 4:wheels[i].rotation=Vector3(0,PI if i%2==0 else 0,0)
+
+func reset_parts():
 	if not mech:rig()
 	swap(mech,"Paint",active_paint())
 	joints.Head.visible=not biking
-	for i in axles.size():axles[i].visible=false
-	if biking:bike.park()
+	for axle in axles:
+		axle.material_override=bike.rims if biking else rims
+		axle.visible=false
 	for node in parts.values()+wheels:fixed_pose[node]=node.transform
 
 const STOPS=[0.,.15,.375,.65,.9,1.]
@@ -184,17 +212,23 @@ func rig():
 	mech=preload("res://assets/comet/mecha.glb").instantiate()
 	add_child(mech)
 	eyes.albedo_color=Color("14384c")
-	eyes.emission=Color("23edff")
+	eyes.emission=Color("16c5ef")
 	eyes.emission_energy_multiplier=3.
+	trim(mech)
 	swap(mech,"Eyes",eyes)
 	for b in mech.find_children("*","MeshInstance3D",true,false):
 		joints[str(b.name)]=b
+		# Each local pivot starts packed inside the chassis.
+		b.position=Vector3(0,.65,0)
+		b.scale=Vector3.ONE*.16
+		b.layers=2
 	for i in 4:
 		var axle=MeshInstance3D.new()
 		axle.mesh=CylinderMesh.new()
 		axle.mesh.top_radius=.118
 		axle.mesh.bottom_radius=.118
 		axle.material_override=rims
+		axle.layers=2
 		mech.add_child(axle)
 		axles.append(axle)
 	for item in joints.values()+parts.values()+wheels:
@@ -210,10 +244,12 @@ func pose(t):
 	fraction=clampf(t,0,1)
 	for item in fixed_pose:item.transform=fixed_pose[item]
 	parts.Spoiler.scale.x=wide
-	if kit:kit.visible=not biking and body.scale.y>1. and t<=0
+	if kit:
+		kit.visible=not biking and rally
+		for item in kit.get_children():item.transform=Transform3D.IDENTITY
 	mech.visible=t>0
 	eyes.emission_enabled=t>.88
-	eyes.emission_energy_multiplier=3*smoothstep(.88,.985,t)
+	eyes.emission_energy_multiplier=1.55*smoothstep(.88,.985,t)
 	lamp(car_lights if t<=0 else t>.93)
 	var stance=smoothstep(.12,.79,t)
 	var parked=Vector3(.52,1.,.73) if biking else Vector3.ONE
@@ -232,59 +268,72 @@ func pose(t):
 	var h=clearance+.59*lift_up+.48*tuck+1.32*rise-.088*lock
 	if not biking:
 		for n in parts:parts[n].position.y+=h
-		parts.Nose.position.z+=.73*arms
-		parts.Nose.position.y+=.35*rise
-		parts.Nose.scale.z=1.-.53*arms
-		parts.Cabin.position.z+=.59*arms
-		parts.Cabin.rotation.x=rise*1.12
-		parts.Cabin.scale*=1.-.23*rise
-		parts.Tail.rotation.x=-1.32*rise
-		parts.Tail.position.z-=.33*rise
-		parts.Spoiler.position.z-=1.11*rise
-		parts.Spoiler.position.y+=.65*rise
-		parts.Spoiler.scale.x+=.45*arms
-	var hip_h=clearance+.37+.367*lift_up+.44*tuck+.923*rise-.088*lock
+		if kit and rally:
+			# Keep the rally light pod and both trim assemblies on this chassis.
+			kit.get_node("Pod").transform=Transform3D.IDENTITY.interpolate_with(
+				Transform3D(Basis.IDENTITY.scaled(.62*Vector3.ONE),Vector3(0,2.245,-.572)),rise)
+			for name in ["Aero","Flare"]:
+				var dock=Transform3D(Basis(Vector3.RIGHT,-PI*.5).scaled(.36*Vector3.ONE),Vector3(0,3.093,.785))
+				kit.get_node(name).transform=Transform3D.IDENTITY.interpolate_with(dock,arms)
+		parts.Nose.position.z+=.666*arms
+		parts.Nose.position.y+=.821*rise
+		parts.Nose.scale=Vector3.ONE.lerp(Vector3(.78,.717,.427),arms)
+		parts.Nose.rotation.x=-.68*rise
+		parts.Cabin.position.z+=.253*arms
+		parts.Cabin.position.y+=.357*rise
+		parts.Cabin.rotation.x=-rise*1.39
+		parts.Cabin.scale*=1.-.659*rise
+		parts.Tail.rotation.x=-.46*rise
+		parts.Tail.position.z-=.624*rise
+		parts.Tail.position.y+=.128*rise
+		parts.Tail.scale=Vector3.ONE.lerp(Vector3(.551,.648,.336),rise)
+		parts.Spoiler.position.z-=1.452*rise
+		parts.Spoiler.position.y+=.87*rise
+		parts.Spoiler.scale.x+=.32*arms
+	var hip_h=clearance+.37+.367*lift_up+.44*tuck+1.343*rise-.088*lock
 	var unfold=.26+.41*lift_up+.33*tuck
-	joints.Frame.position.y=hip_h+.13-.166*sin(PI*tuck)
+	joints.Frame.position.y=hip_h-.166*sin(PI*tuck)
 	joints.Frame.scale=Vector3(.63+.37*arms,.21+.35*tuck+.44*rise,.72+.28*tuck)
-	joints.Head.position=Vector3(0,h+.46+.926*look,.11*(1-look))
-	joints.Head.rotation=Vector3(-.6*(1.-look)+.14*lock,-.23*lock,0)
-	joints.Head.scale=Vector3.ONE*(.31+.69*look)
+	joints.Head.position=Vector3(0,h+.46+1.112*look,.11*(1-look))
+	joints.Head.rotation=Vector3(-.6*(1.-look)+.036*lock,-.105*lock,0)
+	joints.Head.scale=Vector3.ONE*(.26+.415*look)
 	for j in 2:
 		var n=["L","R"][j]
 		var side=j*2-1
 		if not biking:
 			var door=parts["Door"+n]
-			door.rotation.x=arms*.95
-			door.rotation.z=side*(1.02*tuck+.51*sin(tuck*PI))
-			door.position.x+=side*(.32*arms+.28*sin(tuck*PI))
-			door.position.z+=1.4*arms
+			door.basis=Basis(Vector3.BACK,-side*.683*tuck)*Basis(Vector3.RIGHT,-arms*1.32)
+			door.scale=Vector3.ONE*(1.-.161*arms)
+			door.position.y+=.654*rise
+			door.position.x+=side*(.012*arms+.28*sin(tuck*PI))
+			door.position.z+=1.058*arms
 		var thigh=joints["Leg"+n]
 		var shin=joints["Shin"+n]
 		var foot=joints["Foot"+n]
 		# Two rigid links from hip to ankle, flexing under the chassis as it locks.
-		var leg_scale=unfold
-		var knee_angle=acos(clampf((hip_h-clearance-.313*leg_scale)/(1.787*leg_scale),0.,1.))
-		thigh.position.y=hip_h
-		thigh.rotation.x=knee_angle
-		thigh.scale=Vector3.ONE*leg_scale
+		var spread=.214*rise
+		var leg_length=unfold*(1.+.265*rise)
+		var knee_angle=acos(clampf((hip_h-clearance-.313*unfold)/(1.787*leg_length*cos(spread)),0.,1.))
+		var outward=Basis(Vector3.BACK,side*spread)
+		thigh.position=Vector3(side*.338,hip_h,0.)
+		var link_scale=Vector3(unfold,leg_length,unfold)
+		thigh.basis=(outward*Basis(Vector3.RIGHT,knee_angle)).scaled_local(link_scale)
 		shin.position=thigh.transform*Vector3(0,-.699,0)
-		shin.rotation.x=-knee_angle
-		shin.scale=Vector3.ONE*leg_scale
+		shin.basis=(outward*Basis(Vector3.RIGHT,-knee_angle)).scaled_local(link_scale)
 		foot.position=shin.transform*Vector3(0,-1.088,0)
-		foot.scale=Vector3.ONE*leg_scale
+		foot.basis=Basis(Vector3.UP,-side*.172*rise).scaled_local(Vector3.ONE*unfold)
 		var upper=joints["Arm"+n]
 		var lower=joints["Elbow"+n]
 		var palm=joints["Hand"+n]
 		var extend=.23+.77*arms
-		upper.position=Vector3(side*(.585+.825*arms),h+.555+.415*arms,0)
-		upper.rotation=Vector3(-1.18*(1.-arms),0,side*(.13*arms+.73*sin(PI*arms)))
+		upper.position=Vector3(side*(.567+.578*arms),h+.555+.674*arms,0)
+		upper.rotation=Vector3(-1.18*(1.-arms),0,side*(.339*arms+.664*sin(PI*arms)))
 		upper.scale=Vector3.ONE*extend
 		lower.position=upper.transform*Vector3(side*.044,-.713,0)
-		lower.rotation=Vector3(.14+1.21*(1.-rise)+.31*lock,0,side*.125)
+		lower.rotation=Vector3(.14+1.21*(1.-rise)+.31*lock,0,-side*.108)
 		lower.scale=Vector3.ONE*extend
 		palm.position=lower.transform*Vector3(side*.028,-.84,-.068)
-		palm.rotation=lower.rotation+Vector3(0,side*.72*(1.-rise),0)
+		palm.rotation=lower.rotation+Vector3(0,side*(.72-.293*rise),0)
 		palm.scale=Vector3.ONE*extend
 		if biking:continue
 		# Wheels stay bolted to their telescopic axle throughout the sweep.
@@ -292,19 +341,33 @@ func pose(t):
 			var w=wheels[i]
 			var pivot=upper.position if i<2 else shin.transform*Vector3(0,-.57,0)
 			var base=fixed_pose[w].origin
-			var mount=pivot+Vector3(side*(.45 if i<2 else .389),0,.041)
+			var mount=pivot+Vector3(side*(.145 if i<2 else .241),0,-.153)
+			var sweep=arms if i<2 else tuck
+			w.scale=fixed_pose[w].basis.get_scale()*(1.-.147*sweep)
+			w.rotation.y=(PI if side<0 else 0.)+side*(.84 if i<2 else .61)*sweep
 			w.position=base.lerp(mount,tuck if i>=2 else arms)
 			w.position.y+=lift_up*(1.-tuck)*.45
 			w.position.x+=side*.358*sin((arms if i<2 else tuck)*PI)
 			var anchor=base.lerp(pivot,clampf(tuck+lift_up,0,1))
 			link(axles[i],anchor,w.position)
+	# Start both armatures inside the engine, unfolding about the joint pivots.
+	var open=smoothstep(0.,.16,t)
+	if open<1.:
+		for joint in joints.values():
+			joint.position=Vector3(0,.65,0).lerp(joint.position,open)
+			joint.scale*=maxf(.001,open)
+	# The arches rotate around the tyre axis, independently of the arms.
+	# Keep their bore proportional to the tyre even during the initial lift.
+	for i in 2:
+		var arch=joints["ArchL" if i==0 else "ArchR"]
+		arch.visible=not biking
+		if biking:continue
+		var w=wheels[i]
+		var turn=Basis(Vector3.UP,(-1. if i==0 else 1.)*.84*arms)
+		var roll=Basis(Vector3.RIGHT,1.15*(1.-tuck))
+		arch.position=w.position
+		arch.basis=(turn*roll).scaled_local(Vector3(maxf(.001,open),1.,1.)*(w.scale.y/.853))
 	if biking:
-		# Fold the narrow frame inside the engine before the two legs separate.
-		var open=smoothstep(0.,.16,t)
-		if open<1.:
-			for joint in joints.values():
-				joint.position=Vector3(0,.83,0).lerp(joint.position,open)
-				joint.scale*=maxf(.001,open)
 		bike.unfold(joints,h,tuck,arms,rise)
 		link(axles[0],joints.ArmL.position,bike.front.position)
 		link(axles[1],joints.ArmR.position,bike.rear.position)

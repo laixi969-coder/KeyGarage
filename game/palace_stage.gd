@@ -9,6 +9,8 @@ const PLATES={
 	"build":preload("res://assets/comet/garden.png"),
 	"dress":preload("res://assets/comet/salon.png"),
 	"make":preload("res://assets/comet/salon.png"),
+	"flowers":preload("res://assets/comet/salon.png"),
+	"rabbit":preload("res://assets/comet/garden.png"),
 	"eat":preload("res://assets/comet/rooms.png"),
 	"bed":preload("res://assets/comet/rooms.png")
 }
@@ -17,9 +19,20 @@ const FURNITURE=preload("res://assets/comet/furniture.png")
 const TREATS=preload("res://assets/comet/treats.png")
 const FOOD=[Rect2(8,43,394,360),Rect2(449,10,363,400),Rect2(839,66,409,318)]
 const MOONLIGHT=Color("989edc")
+var festival=false
+var lanterns=Node3D.new()
+var lantern_time=0.
 var costume=ShaderMaterial.new()
 var mural=StandardMaterial3D.new()
 var doll=MeshInstance3D.new()
+const HOPS=[0,2,1,0,1,2,1]
+const ROSES=Rect2(0,778,413,473)
+var florist=Node3D.new()
+var meadow=Node3D.new()
+var arrangements=[]
+var garden_roses=[]
+var friend
+var cake
 var room_wall=MeshInstance3D.new()
 var garden=Node3D.new()
 var dining=Node3D.new()
@@ -66,7 +79,7 @@ func block(rect,x,y,width,z):
 	roofs.append(item.material_override)
 
 func _init():
-	for node in [garden,dining,bedroom,spoon,room_wall,doll]:add_child(node)
+	for node in [florist,meadow,garden,dining,bedroom,spoon,room_wall,doll]:add_child(node)
 	for plane in [room_wall,doll]:
 		plane.mesh=QuadMesh.new()
 		plane.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -80,6 +93,22 @@ func _init():
 	costume.set_shader_parameter("violet",preload("res://assets/comet/violet.png"))
 	doll.material_override=costume
 	build_castle()
+	garden.add_child(lanterns)
+	for side in [-1,1]:
+		for i in 4:
+			var x=640+side*[321,207,125,272][i]
+			prop(lanterns,TREATS,Rect2(414,789,401,434),x,[287,212,118,394][i],[74,59,43,48][i],90)
+		prop(garden,TREATS,ROSES,640+side*241,634,122,93)
+	prop(florist,FURNITURE,Rect2(0,187,625,339),640,818,760,68)
+	for i in 3:
+		var x=417+218*i
+		prop(florist,TREATS,Rect2(0,448,423,313),x,578,155,75)
+		arrangements.append(prop(florist,TREATS,ROSES,x,544,168 if i==1 else 147,95))
+		prop(meadow,FURNITURE,Rect2(629,775,623,305),x,590,225,1)
+		garden_roses.append(prop(meadow,TREATS,ROSES,x,515,106,11))
+	friend=prop(meadow,TREATS,Rect2(818,783,432,469),635,525,191,54)
+	cake=prop(meadow,TREATS,FOOD[1],724,564,112,79)
+	for x in [359,915]:prop(meadow,TREATS,Rect2(414,789,401,434),x,330,101,24)
 	prop(dining,FURNITURE,Rect2(632,69,619,459),640,657,408,-58)
 	prop(dining,FURNITURE,Rect2(0,187,625,339),640,793,653,65)
 	prop(dining,TREATS,Rect2(0,448,423,313),640,568,130,73)
@@ -129,11 +158,15 @@ func show_room(w,data,room,animate=false):
 	mural.uv1_offset=Vector3(0,.502 if bed else (.001 if kitchen else 0.),0)
 	mural.albedo_color=MOONLIGHT if asleep else Color.WHITE
 	garden.visible=outside
+	lanterns.visible=outside and festival and data.built==9
+	if lanterns.visible:mural.albedo_color=Color("8987bf")
 	dining.visible=kitchen
 	bedroom.visible=seated
-	doll.visible=not outside
-	var height=20.42 if mirror else (9.28 if kitchen else (8.51 if seated else 5.77))
-	var top=.81 if mirror or kitchen else (1.36 if seated else 1.08)
+	florist.visible=room=="flowers"
+	meadow.visible=room=="rabbit"
+	doll.visible=not outside and not meadow.visible
+	var height=20.42 if mirror else (9.28 if kitchen or florist.visible else (8.51 if seated else 5.77))
+	var top=.81 if mirror or kitchen or florist.visible else (1.36 if seated else 1.08)
 	doll.mesh.size=Vector2(.75,1.)*height
 	doll.position=Vector3(0,8.-top-height*.5,0)
 	mouth=doll.position+Vector3(0,height*.337,1.3)
@@ -141,7 +174,7 @@ func show_room(w,data,room,animate=false):
 	costume.set_shader_parameter("fabric",Color(PARTY[int(data.dress)]))
 	costume.set_shader_parameter("rouge",Color(TINT[int(data.cheek)]))
 	costume.set_shader_parameter("gloss",Color(TINT[int(data.lips)]))
-	costume.set_shader_parameter("hem",.445 if seated else (.497 if kitchen else 1.))
+	costume.set_shader_parameter("hem",.445 if seated else (.497 if kitchen or florist.visible else 1.))
 	costume.set_shader_parameter("night",bed and data.sleep>=1)
 	costume.set_shader_parameter("asleep",asleep)
 	costume.set_shader_parameter("makeup",not bed)
@@ -154,6 +187,22 @@ func show_room(w,data,room,animate=false):
 		part.visible=j<data.built
 		part.position.y=part.get_meta("rest")
 		if outside and j==data.built-1:latest=part
+	var here=HOPS[int(data.hops)]
+	for i in 3:
+		var flower=arrangements[i]
+		flower.visible=i<data.flowers.size()
+		flower.position.y=flower.get_meta("rest")
+		garden_roses[i].visible=flower.visible and here!=i
+		if not flower.visible:continue
+		var color=int(data.flowers[i])
+		for rose in [flower,garden_roses[i]]:
+			rose.material_override.set_shader_parameter("petals",true)
+			rose.material_override.set_shader_parameter("dye",color!=0)
+			rose.material_override.set_shader_parameter("roof",Color(PARTY[color]))
+		if florist.visible and i==data.flowers.size()-1:latest=flower
+	friend.position.x=(417+218*here-640)*.01
+	friend.position.y=friend.get_meta("rest")
+	cake.visible=data.hops==HOPS.size()-1
 	for item in bedroom.get_children():
 		item.material_override.set_shader_parameter("light",MOONLIGHT if asleep else Color.WHITE)
 	lantern.visible=not asleep
@@ -177,10 +226,18 @@ func show_room(w,data,room,animate=false):
 	advance(0.)
 
 func advance(dt):
+	if not still and lanterns.visible:
+		lantern_time=fmod(lantern_time+dt,TAU*2.)
+		for lamp in lanterns.get_children():
+			var phase=lamp.get_index()*2.4
+			lamp.position.y=lamp.get_meta("rest")+.083*sin(lantern_time*1.5+phase)
+			lamp.rotation.z=.086*cos(lantern_time+phase)
 	if still or elapsed>=1.:return
 	elapsed=minf(1.,elapsed+dt*1.18)
 	if latest:
 		latest.position.y=latest.get_meta("rest")+1.44*(1.-smoothstep(0.,.82,elapsed))-.039*sin(PI*clampf((elapsed-.82)/.18,0.,1.))
+	if meadow.visible:
+		friend.position.y=friend.get_meta("rest")+.64*sin(PI*elapsed)
 	if tucking:
 		var remaining=1.-smoothstep(.0,.91,elapsed)
 		blanket.position.y=blanket.get_meta("rest")-1.32*remaining

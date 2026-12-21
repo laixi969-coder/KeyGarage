@@ -15,11 +15,25 @@ func run():
 	game.p.actions=[KEY_A,KEY_S,KEY_D]
 	g.select("base")
 	var inside=true
+	var clear=true
+	var arches=[c.joints.ArchL,c.joints.ArchR]
+	var panels=[]
+	for arch in arches:panels.append(arch.mesh.get_faces())
+	var radius=c.wheels[0].get_node("Turbine").get_aabb().size.y*.5
 	for i in range(101):
 		c.pose(i*.01)
+		if i>0:
+			for j in 2:
+				var local=c.wheels[j].transform.affine_inverse()*arches[j].transform
+				for v in panels[j]:
+					var p=local*v
+					if Vector2(p.y,p.z).length()<radius:
+						clear=false
+						break
 		for node in c.joints.values():
 			var bounds=node.transform*node.get_aabb()
 			if bounds.end.y>5.1 or bounds.position.y<-.095:inside=false
+	check(clear,"front shoulder guards clear both tyre radii throughout the transformation")
 	check(inside,"all posed joints inside ground and head limits across 101 samples")
 	c.pose(0.)
 	var ok=true

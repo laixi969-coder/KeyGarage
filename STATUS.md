@@ -79,3 +79,7 @@ M5 进行中。M4 截图驱动修复了场景选择按钮参数错误。新增 t
 ## 0.6.10 · 2026-12-20
 
 车辆、变形、临海展厅、岛上景物和伙伴车更新。城堡用分层建筑、服装、家具和餐点图集。驾驶接到任务会停车等待正确输入。游戏逻辑见 game/road_letters.gd、typing.gd、garage.gd，场景入口见 palace_stage.gd、island.gd、traffic.gd。Mac 构建、回归和迁移结果见 TEST_REPORT.md 与 evidence/0.6.10。继续关注长时间运行、家庭实玩和另一台 Mac 的首启。
+
+## 0.6.11 · 2026-12-20
+
+首页和图鉴直接显示游戏模型。从城堡档案回到首页时，选车入口展示出厂套装，进入车库后恢复所选车手的搭配。车库、试装、驾驶、变形和重开统一使用 vehicle.gd 与 motorcycle.gd，外观由 finish.gd、studio.gdshader 和 art_src 中的分件模型提供。新增两条长路、邮戳、城堡重搭和活动。驾驶与城堡可以自动发来打字任务。构建与验证见 TEST_REPORT.md，证据在 evidence/0.6.11。仍需不同 Mac 与长期家庭使用验证。

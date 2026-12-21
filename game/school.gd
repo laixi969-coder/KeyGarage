@@ -55,7 +55,7 @@ func weekly():
 	if g.clock.left<=180:return
 	mission=g.lesson.week[int(g.p.get("week",0))%7]
 	var z=mission.zone if g.garage.allowed(mission.zone) else "garage"
-	g.world.enter(z)
+	g.world.enter(z,g.p)
 	if mission.day==7:
 		kind="week"
 		g.show_mode("choose_week",mission.say)
@@ -89,7 +89,7 @@ func choose(i):
 
 		9:start("release","FJ")
 		10:
-			g.world.enter("base")
+			g.world.enter("base",g.p)
 			start("assembly","ASDFJ")
 		11:
 			var due=g.lesson.review_keys(g.p,int(Time.get_unix_time_from_system()))
@@ -169,19 +169,19 @@ func do_plan():
 	var item=Plan.current(g.p)
 	if not item or g.clock.left<=180 or not available("plan"):return
 	mission=item
-	g.world.enter(item.zone)
+	g.world.enter(item.zone,g.p)
 	start("plan",item.targets[int(item.progress)])
 
 func resume_course():
 	var c=g.p.course
 	if not available(c.kind):return
 	if c.kind=="assembly":
-		g.world.enter("base")
+		g.world.enter("base",g.p)
 		g.world.car.destination=g.world.car.STOPS[int(c.pos)]
 		g.world.car.pose(g.world.car.destination)
 	if c.kind=="week":
 		mission=g.lesson.week[int(g.p.get("week",0))%7]
-		g.world.enter(mission.zone if g.garage.allowed(mission.zone) else "garage")
+		g.world.enter(mission.zone if g.garage.allowed(mission.zone) else "garage",g.p)
 	elif c.kind=="plan":
 		do_plan()
 		return
@@ -346,11 +346,11 @@ func record(result):
 		g.garage.select(g.world.zone)
 		g.garage.drive.nitro=1.1
 	else:
-		if g.world.zone!="garage":g.world.enter("garage")
+		if g.world.zone!="garage":g.world.enter("garage",g.p)
 		g.world.car.spin=20
 		g.world.car.lift=true
 		g.note="已收藏 "+sequence
-		g.show_mode("garage","点亮跑车啦")
+		g.show_mode("garage","点亮摩托啦" if g.world.car.biking else "点亮跑车啦")
 
 func han():
 	u.panel(288,159,704,450,"112645f8",30)
@@ -376,6 +376,10 @@ func submit_han():
 	g.save()
 	g.open_garage()
 
+func work_title():
+	var c=g.world.car
+	return "疾风 07" if c.biking else ("闪电 07" if c.rally else "彗星 07")
+
 func computer():
 	u.panel(225,159,830,461,"175577",24,"81ccd8")
 	u.panel(245,179,789,54,u.NAVY,15)
@@ -385,15 +389,21 @@ func computer():
 		u.panel(522,350,235,149,"ffe088",15)
 		u.text("打开作品" if g.p.has("work") else "车库",522,363,235,109,30,u.INK)
 	else:
-		u.text(g.p.get("work","彗星 07"),401,279,478,81,39)
-		u.panel(571,365,138,42,g.world.car.COLORS[int(g.p.get("work_paint",g.p.paint))],17)
-		for x in [586,666]:u.panel(x,392,29,29,u.NAVY,14)
+		var c=g.world.car
+		u.text(work_title(),401,269,478,76,39)
+		u.panel(485,354,310,62,c.active_paint().albedo_color,19)
+		u.text(c.model_name(),485,354,310,62,26,u.WHITE)
+		if g.p.has("work"):
+			u.text("上次保存   "+g.p.work,421,530,403,51,21)
+			var saved=g.p.get("work_paint",0)
+			var tint="0badcf" if g.p.work=="闪电 07" and saved==0 else c.COLORS[int(saved)]
+			u.panel(783,540,32,32,tint,16,u.WHITE)
 		u.button("保存",485,454,310,save_item,u.SUN)
 	u.button("回车库",44,676,175,g.open_garage,u.WHITE)
 
 func save_item():
-	g.p.work="彗星 07"
-	g.p.work_paint=g.p.paint
+	g.p.work=work_title()
+	g.p.work_paint=g.world.car.paint_slot(g.p)
 	g.Rewards.earn(g.p,"computer")
 	if g.save():g.note="作品已保存"
 	g.open_garage()
@@ -403,6 +413,7 @@ func album():
 	var items=[]
 	for k in g.p.awards:
 		if LABELS.has(k):items.append(LABELS[k])
+		elif k in ["tour.1","tour.2","tour.3"]:items.append(g.garage.Coast.TITLES[int(k.right(1))]+"邮差")
 		elif k.begins_with("stage."):
 			var stage_id=int(k.get_slice(".",1))-1
 			if stage_id>=0 and stage_id<g.lesson.NAMES.size():items.append(g.lesson.NAMES[stage_id]+"徽章")

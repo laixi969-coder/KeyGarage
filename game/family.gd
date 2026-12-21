@@ -188,7 +188,7 @@ func activate_profile(data):
 	g.garage.draft={}
 	g.info=""
 	g.garage.prior={}
-	g.lesson=g.lesson.get_script().new()
+	g.lesson_owner=""
 	g.keys.clear()
 	g.reminder=""
 	g.voice.stop()

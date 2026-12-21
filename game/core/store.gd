@@ -10,9 +10,9 @@ func id() -> String:
 	return Crypto.new().generate_random_bytes(16).hex_encode()
 
 func fresh() -> Dictionary:
-	return {"version":VERSION,"id":id(),"nickname":"小车手","theme":"comet","paint":0,
+	return {"version":VERSION,"id":id(),"nickname":"小车手","theme":"comet","paint":2,
 	"coins":0,"awards":{},"trials":[],"skills":{},"checkpoint":{},"settings":{},
-	"usage":{},"visits":{},"plans":[],"wardrobe":{},"album":[]}
+	"usage":{},"visits":{},"plans":[],"wardrobe":{"rim":2,"fin":0},"album":[]}
 
 func ids() -> PackedStringArray:
 	var result := PackedStringArray()
@@ -211,7 +211,10 @@ func validated(p):
 	if p.has("notebook") and not preload("res://core/notes.gd").valid(p.notebook):return {}
 	if p.has("dispatch"):
 		var d=p.dispatch
-		if not d is Dictionary or p.theme!="comet" or d.size()!=6:return {}
+		if not d is Dictionary or p.theme!="comet":return {}
+		if d.has("route"):
+			if d.size()!=7 or not whole(d.route,1,3) or d.get("zone")!="track" or d.get("island")!=true:return {}
+		elif d.size()!=6:return {}
 		if not preload("res://core/notes.gd").valid_card(d.get("card")) or d.get("zone") not in ["city","track","stunt","blocks"]:return {}
 		for field in ["island","review","helped","corrected"]:
 			if not d.get(field) is bool:return {}
@@ -220,7 +223,12 @@ func validated(p):
 	for k in ["dress","hair","crown","sticker","cheek","lips","roof","food"]:
 		if not whole(palace.get(k,0),0,2):return {}
 	if not whole(palace.get("built",0),0,9) or not whole(palace.get("sleep",0),0,3) or not whole(palace.get("meal",0),0,3):return {}
-	if palace.get("room","build") not in ["build","dress","make","eat","bed"]:return {}
+	if palace.get("room","build") not in ["build","dress","make","eat","bed","flowers","rabbit"]:return {}
+	if not whole(palace.get("hops",0),0,6):return {}
+	var flowers=palace.get("flowers",[])
+	if not flowers is Array or flowers.size()>3:return {}
+	for tint in flowers:
+		if not whole(tint,0,2):return {}
 	for k in ["typed","clean_typing","edits"]:
 		if not whole(p.get(k,0)):return {}
 	if p.get("clean_typing",0)>p.get("typed",0):return {}

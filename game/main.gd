@@ -27,7 +27,9 @@ var drag=0.0
 var qa=false
 var qa_restart=false
 var note=""
-var lesson=preload("res://core/lesson.gd").new()
+const Lesson=preload("res://core/lesson.gd")
+var lesson_owner=""
+var lesson
 var clock=preload("res://core/clock.gd").new()
 var guardian=preload("res://parent.gd").new()
 var timer=0.
@@ -45,7 +47,6 @@ var wheel_drag=null
 var pointer=null
 var ritual=0.
 var step=-1
-var preview_paint=0
 var info=""
 var closing=false
 
@@ -75,7 +76,7 @@ func _ready():
 			ui.button("关闭此窗口",481,491,318,quit,UI.SUN)
 			return
 	world.hit.connect(on_hit)
-	world.enter("garage")
+	world.enter("garage",{})
 	db.retry_removals()
 	db.expire_details()
 	var available=db.ids()
@@ -189,6 +190,10 @@ func retry_save():
 		return
 	if mode=="parent":
 		guardian.exit_page()
+	elif mode=="garage" or (mode=="style" and garage.draft==garage.outfit()):
+		open_garage()
+	elif mode=="review":
+		review()
 	elif mode=="wash":
 		step=-1
 		draw_ui()
@@ -208,6 +213,11 @@ func activate():
 	if clock.date and clock.date!=Time.get_date_string_from_system():
 		if saving and not save():return
 		db.expire_details()
+	# Repetition limits belong to one child on one day, never a previous session.
+	if lesson_owner!=p.id or clock.date!=Time.get_date_string_from_system():
+		garage.prior={}
+		lesson=Lesson.new()
+		lesson_owner=p.id
 	db.trim(p)
 	if not qa:
 		var active=FileAccess.open("user://active",FileAccess.WRITE)
@@ -231,7 +241,7 @@ func home():
 	welcome.message=""
 	palace=palace.get_script().new()
 	typing=typing.get_script().new()
-	if world.zone!="garage":world.enter("garage")
+	if world.zone!="garage":world.enter("garage",p)
 	show_mode("home","今天去哪儿玩")
 
 func open_garage():
@@ -252,17 +262,20 @@ func open_garage():
 	if p.theme=="castle":
 		palace.open(self)
 		return
-	world.enter("garage")
-	world.style(p)
-	garage.gallery=true
-	preview_paint=int(p.bike.get("paint",1) if world.car.biking else p.paint)
+	if mode=="style" and world.zone=="garage":
+		world.car.park()
+		garage.preview=false
+		world.orbit=world.front_view()
+		world.style(p)
+	else:world.enter("garage",p)
+	garage.draft={}
 	show_mode("garage","按空格出发" if rally.available(self) and lesson.total(p)>0 else "按一下键")
 
 func play():
 	if typing.pending(self):
 		for z in [p.dispatch.zone,"track","city","stunt","blocks"]:
 			if garage.allowed(z):
-				garage.select(z,z=="track" and p.dispatch.island)
+				garage.select(z,p.dispatch.get("route",int(p.dispatch.island)))
 				return
 		garage.regions()
 		return
@@ -280,7 +293,7 @@ func play():
 			school.start("symbol",question.target)
 		else:garage.regions()
 		return
-	world.enter("blocks")
+	world.enter("blocks",p)
 	if not question:
 		world.auto_run=true
 		show_mode("drive","自由试车")
@@ -344,7 +357,6 @@ func on_hit():
 
 func free_key(k):
 	if k!=KEY_SPACE:
-		garage.inspect_model()
 		lesson.action(p,str(k))
 	if not p.has("actions"):p.actions=[]
 	if k in [KEY_A,KEY_S,KEY_D] and not p.actions.has(k):
@@ -362,8 +374,9 @@ func free_key(k):
 		KEY_S: world.car.spin=19
 		KEY_D: world.car.lift=not world.car.lift
 		_:
-			preview_paint=(preview_paint+1)%world.car.COLORS.size()
-			world.car.active_paint().albedo_color=Color(world.car.COLORS[preview_paint])
+			world.car.spin=8.
+			prompt="试试 A、S、D"
+			draw_ui()
 
 func titlebar():
 	ui.panel(28,28,371,76,"0d1e38ed",29,"ffffff42",6)
@@ -404,7 +417,9 @@ func draw_ui():
 	if mode=="typing":
 		typing.panel(self)
 		return
-	garage.showroom()
+	if mode=="catalog":
+		garage.catalog()
+		return
 	titlebar()
 	garage.dashboard()
 	if mode=="garage" and rally.available(self):
@@ -432,7 +447,7 @@ func draw_ui():
 			if clock.left>180 and not p.settings.get("no_class",false):ui.button("练习室",31,235,180,school.open,UI.SKY,24,68,"练习室")
 			if school.available("plan") and school.Plan.current(p) and clock.left>180:ui.button("小任务",31,320,180,school.do_plan,UI.SUN,24,68,"小任务")
 			ui.button("收藏",1090,352,156,func():school.page=0;show_mode("album","看看收藏"),UI.WHITE,26,68,"收藏")
-			ui.button("去玩",1090,182,156,garage.regions,UI.SUN,26,68,"选个地方玩")
+			ui.button("开车地图",1090,182,156,garage.regions,UI.SUN,26,68,"选个地方玩")
 			ui.button("改装",1090,267,156,garage.style,UI.WHITE,26,68,"改装" if world.car.biking else "改装跑车")
 			ui.button("开汽车" if world.car.biking else "骑摩托",1090,437,156,garage.select_vehicle.bind(not world.car.biking),UI.SKY,26,68)
 			ui.button("装轮胎",555,692,155,func():show_mode("mouse","把轮胎拖到圆圈里"),UI.SKY,23,68,"装轮胎")
@@ -533,6 +548,7 @@ func _input(e):
 			if not e.pressed and drag<0:
 				drag=0
 				if e.position.distance_to(Vector2(920,530))<110:
+					garage.prior=garage.outfit()
 					if world.car.biking:p.bike.rim=1
 					else:p.wardrobe.rim=1
 					Rewards.earn(p,"wheel")
@@ -583,19 +599,19 @@ func _input(e):
 		return
 	if paused or mode not in ["garage","style","robot"]:return
 	if e is InputEventMouseMotion and e.button_mask&MOUSE_BUTTON_MASK_LEFT:
-		if mode!="style":garage.inspect_model()
 		drag+=abs(e.relative.x)
 		world.orbit-=e.relative.x*.009
 	elif e is InputEventMouseButton:
 		if e.button_index==MOUSE_BUTTON_LEFT:
 			if e.pressed:drag=0
+			if not e.pressed and drag>=6 and mode in ["garage","style"]:
+				draw_ui()
+				return
 			if e.double_click:
-				garage.inspect_model()
 				drag=7
 				world.zoom=7.95
-				world.orbit=2.42
-			elif mode=="garage" and not e.pressed and drag<6 and Rect2(210,218,855,397).has_point(e.position):
-				garage.inspect_model()
+				world.orbit=world.front_view() if mode!="robot" else 2.85
+			elif mode=="garage" and not e.pressed and drag<6 and Rect2(220,218,845,397).has_point(e.position):
 				if world.car.biking:
 					garage.style()
 					return
@@ -608,7 +624,6 @@ func _input(e):
 					var old=int(p.wardrobe.get(part,1 if part=="fin" else 0))
 					garage.alter(part,(old+1)%(3 if part=="fin" else 4))
 		if e.pressed and e.button_index in [4,5]:
-			garage.inspect_model()
 			world.zoom=clampf(world.zoom+(.38 if e.button_index==5 else -.38),5,7.95)
 
 func _physics_process(dt):
@@ -652,7 +667,7 @@ func _physics_process(dt):
 			timer+=dt
 			if hint<3 and timer>=p.settings.get("wait",6)*(hint+1):help()
 	elif mode in ["garage","home","style"]:
-		world.car.animate(dt)
+		if world.car.fraction==0.:world.car.animate(dt)
 		world.camera_step()
 
 func capture(label):
@@ -730,7 +745,7 @@ func end_day():
 	if p.theme=="castle":
 		review()
 		return
-	world.enter("garage")
+	world.enter("garage",p)
 	ritual=0.
 	step=-1
 	mode="wash"
@@ -738,7 +753,11 @@ func end_day():
 func review():
 	if not save():return
 	world.driver.position=Vector3.ZERO
-	if p.theme=="comet":world.style(p)
+	if p.theme=="comet":
+		if world.zone!="garage":world.enter("garage",p)
+		else:
+			world.car.park()
+			world.style(p)
 	show_mode("review","休息一下吧")
 	voice.chime()
 

@@ -10,37 +10,37 @@
     {
       "id": "castle_scene",
       "source": "palace_stage.gd",
-      "sha256": "cfdb249373fe77d61cc810a5e376a68958906a63fb817182b7ac7faf8716b493"
+      "sha256": "b3be1b40fb7258f00839e78b4bafff8b4b6e11743800af675840619a8de0cc76"
     },
     {
       "id": "companions",
       "source": "assets/comet/convoy.glb",
-      "sha256": "6e14fc7b0c01c9a650676087d3bd274e20a8fbefcbddec3b17be9c068b643f5a"
+      "sha256": "dab0f71f1f4794670e6e3b7f42f9cabcfe359099e2e92f486609b84939737e1b"
     },
     {
       "id": "car_comet",
       "source": "assets/comet/comet.glb",
-      "sha256": "5b35c8f7b1e3996a82482b5d8eba3fa1d17d7b47908f3beade84c4fead66dbf0"
+      "sha256": "abf390c467ff2063dd669cdf02eaa86bdad61ea5e9a879501a3598ab34ec45a4"
     },
     {
       "id": "motorcycle",
       "source": "assets/comet/moto.glb",
-      "sha256": "48149766d7a79c4df4428f093e106f5840e8041fd188128263d944c25e17eb96"
+      "sha256": "fbe40d1954fb50bc9adaae05cf1b7b3a4e84ca3cce4a2d582d84bfce0bb54c5e"
     },
     {
       "id": "rider",
       "source": "motorcycle.gd",
-      "sha256": "327456b4fe3145e8555ad87a1280d1734c44f997fb8d68ee0ce0d0ad002f0ca8"
+      "sha256": "0baad0b013f271d496736a970a75d610a54a0cb611702a68d768c71cddfa7616"
     },
     {
       "id": "wheels",
       "source": "assets/comet/wheel.glb",
-      "sha256": "403c7ca96fbd81a794d0b57cc1a67b4c6a1d3bec3915daa343ac5acd11d80c02"
+      "sha256": "1e901f8bafcaa937e41ab4bd9288591fc21c7acd1bec17ff1a55af605728f067"
     },
     {
       "id": "garage",
       "source": "assets/comet/hangar.glb",
-      "sha256": "ec8aee884e82f4c6c017fa01dadf2d5500b328acc9bad38c16f52cda4933bf2b"
+      "sha256": "2022c1c23ecadc84170f90b4e0c50d36edd815c2811bb4acb5b4eae6fa0faa8f"
     },
     {
       "id": "rally",
@@ -65,7 +65,7 @@
     {
       "id": "districts",
       "source": "landmarks.gd",
-      "sha256": "4f9aab6b0adf4e49e0e017baec46119107f49e5bc2add6e28fe56e150df02d7b"
+      "sha256": "d95a52b7fbcd3814d544a853f68c9fe9ff61dce9b04f1c59367f5457fc4c0e85"
     },
     {
       "id": "map",
@@ -75,12 +75,12 @@
     {
       "id": "cards",
       "source": "school.gd",
-      "sha256": "cdbaf6db708dabf7afbb211d9901e7722951ab99c04336547edce5abf8bb06e5"
+      "sha256": "4c1375b3f877293fd516e74deef22a810158a3700c01b2d2ab2e42fe3183bcd9"
     },
     {
       "id": "robot",
       "source": "assets/comet/mecha.glb",
-      "sha256": "bc01c2ea3b1f40ffb83b4fa6e9dcd73dd190f42ea139c0a6d4cd8af49116b5fa"
+      "sha256": "2eca1fff61faefb9b5955095157bf797eb62eb693d2ec749aa5d8b529c4af737"
     },
     {
       "id": "icon",
@@ -90,27 +90,37 @@
     {
       "id": "zones",
       "source": "zone_badge.gd",
-      "sha256": "f903fe34d609c7edd3de954862de5ad503ce66d240df1c4abc453214c0646ef0"
+      "sha256": "25099e68a9f11580e707bd02564b95596f5d4f0537279e9acdb8e18792bd423d"
     },
     {
       "id": "block_set",
       "source": "world.gd",
-      "sha256": "9ced0665b5d50b0e6f110cb1ec557e6c6a4ba78facd019eaf7ba7c0efe92083c"
+      "sha256": "169c57dd9f73ad04c859c8dba5993ad922f47f4f118f3cd466e00cb54325c774"
     },
     {
       "id": "circuit",
       "source": "tracks.gd",
-      "sha256": "4cbbb2b68fd01f8d059f12a365f4624cc7a60c4868af7301612053b39bad02bc"
+      "sha256": "7ee289da74ad27d526a7e28182c09068500970c26992a427c0001bb0131460fe"
     },
     {
       "id": "scenery",
       "source": "detail.gd",
-      "sha256": "10bafdf63134f7593e9609b715611be5b3433481f758e93a075c2a2fa1bc67e3"
+      "sha256": "7118d660d240f309c31244df808a52122c442e51f336f4131a6be5be0a457280"
+    },
+    {
+      "id": "showroom",
+      "source": "display.gd",
+      "sha256": "82e627c99e413b25793fc029978cd3bbdbed86587bc4c027b88e9214e5af2c2e"
+    },
+    {
+      "id": "surface_finishes",
+      "source": "finish.gd",
+      "sha256": "7647139a22331af7f022300b2b86c14c3cf7d00cc1f0f6f58b466d7d431cedbe"
     },
     {
       "id": "transform",
       "source": "vehicle.gd",
-      "sha256": "c3e4a7a44b83330e594dd1d693bb88f7ee9e700c0a11f7352215d9abdfdbb3ca"
+      "sha256": "c9c7c48145466c20ffebefa299d6f765122e32c0622628ceab07050ee718a913"
     },
     {
       "id": "audio",
@@ -195,7 +205,7 @@
     {
       "id": "costume_shader",
       "source": "costume.gdshader",
-      "sha256": "02840905089ca6318eadbcb9b71525800c8d32f2eba139fed17176d8a78694f7"
+      "sha256": "ca982a1a453b56248df30d9c3934cfbae9b73c79896bb0b1b37d0879c484bb0f"
     },
     {
       "id": "ocean_shader",
@@ -205,27 +215,32 @@
     {
       "id": "riviera_shader",
       "source": "riviera.gdshader",
-      "sha256": "0442ef4f86a3e4e600470fa2bcf633843e2094fc13d43e1caeb90d54b4e20338"
-    },
-    {
-      "id": "showroom_shader",
-      "source": "showroom.gdshader",
-      "sha256": "ebd5c19d386427fe4e98ecadee3c5bcd626212ace06f15484e2fb6e6cf9f33cc"
+      "sha256": "1ecb4d31aa35fee457d52325fb847ba4353fb670e1ff8d19dc69aa7c578e10cc"
     },
     {
       "id": "studio_shader",
       "source": "studio.gdshader",
-      "sha256": "5ac43223e15da4dbd3abdcb4ff21f127f96e69d7931060eecad29a5f7f2b645f"
+      "sha256": "eacab9d1319b16b06a89ed110b85a0c14eac802ad5f38a3de4f0bc31149d9169"
+    },
+    {
+      "id": "asphalt_shader",
+      "source": "asphalt.gdshader",
+      "sha256": "0166e36d597c1ae7a352259107b45cd0e39e1e694c305814ae11e1e11f10ef6c"
+    },
+    {
+      "id": "polished_shader",
+      "source": "polished.gdshader",
+      "sha256": "3070e95de41a3ce967ef109a58ef70cf399e267bda3dc1f8609ac290ab7ad249"
     },
     {
       "id": "prop_shader",
       "source": "prop.gdshader",
-      "sha256": "da933e700c6f7b7da4a9d54627b5135c804a87ababed6020751ff6998171553d"
+      "sha256": "142ec6be3dffc4d33d8fcc6f63f4ca039b5465eb10a7a093609082a68bcc8351"
     },
     {
       "id": "wayside_shader",
       "source": "wayside.gdshader",
-      "sha256": "bbd15b5b92ff3ee9c42300af99b0ddf0766ad41c9e8a9849413a7580819e3f6d"
+      "sha256": "45e8658f9706d0b4ba58b09a940d65a25e2835c731bf4ce316f96de99227d3e9"
     },
     {
       "id": "driver_lines",
@@ -235,27 +250,27 @@
     {
       "id": "stage_map",
       "source": "rally.gd",
-      "sha256": "bf1dec26183e523ca3d58a85ac0b997b337fe2c875b2e1316a983da17c180de4"
+      "sha256": "9c8225ba2632902db495e4e59588f0ab39fbe2dc88287b5a5f8653f8f55b35e2"
     },
     {
       "id": "road_letters",
       "source": "road_letters.gd",
-      "sha256": "642c413770b6272bcaaadf26696028de6384445a3f66bc5f3657af37b0a654f9"
+      "sha256": "c6b1fbecb7b2724440e4d78e36db56d8fbf6974bd733df2b86d455b29c114a3c"
     },
     {
       "id": "traffic",
       "source": "traffic.gd",
-      "sha256": "5462debe8a57a06599f197562394e6565d601793747847b07fea9c041293e022"
+      "sha256": "0cfd4639a78ce48b1d1a6bf03ecad69740ed99a7e9a344328ed7cf9afa3dd296"
     },
     {
       "id": "coast",
       "source": "coast.gd",
-      "sha256": "89dba5f3d9a992ed6e76669005527bc0ca74644c3b78a27df62e5d06c9b9600d"
+      "sha256": "cd538cb80f5ac286984a644d1480c637ac7dab5f4042914b832310dac5de4a12"
     },
     {
       "id": "island",
       "source": "island.gd",
-      "sha256": "6ad533043ca4399b8776a9789cd3a99be1bb99f76632f86b61f69b0671c5a4aa"
+      "sha256": "ce12fedabfbb08d3263b471d09bcf478033af9ad842ace0690185189a7564fc5"
     },
     {
       "id": "letters",

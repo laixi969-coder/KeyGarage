@@ -95,6 +95,11 @@ func run():
 	await shot("ice")
 	await press("玫瑰公主")
 	await answer()
+	check(g.mode=="typing" and g.typing.kind=="memory","automatic note at the wardrobe after nine letters")
+	var worn=d.dress
+	await shot("invited")
+	if g.mode=="typing":await press("回城堡")
+	check(g.mode=="castle" and d.dress==worn and g.palace.question and not g.p.get("typed",0),"declining a note preserves the pending action")
 	await press("公主彩妆")
 	for i in 3:await answer()
 	check(d.cheek==1 and d.lips==1 and d.sticker==1,"blush lip colour and painted stars")

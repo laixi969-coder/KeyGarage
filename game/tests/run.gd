@@ -9,13 +9,14 @@ func _initialize():
 	var db = preload("res://core/store.gd").new()
 	db.root = "user://qa/"+db.id()+"/"
 	var p = db.fresh()
+	var original_paint=p.paint
 	check(db.commit_snapshot(p),"create profile")
 	p.paint=3
 	check(db.commit_snapshot(p) and db.load_profile(p.id).paint==3,"restore paint")
 	var f = FileAccess.open(db.root+p.id+"/save.json",FileAccess.WRITE)
 	f.store_string("{}")
 	f.close()
-	check(db.load_profile(p.id).paint==0,"recover backup")
+	check(db.load_profile(p.id).paint==original_paint,"recover backup")
 	f=FileAccess.open(db.root+p.id+"/save.json",FileAccess.WRITE)
 	f.store_string('{"version":999}')
 	f.close()

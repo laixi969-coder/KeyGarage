@@ -346,6 +346,10 @@ func retry_async():
 	g.open_garage()
 
 func day_change():
+	# End yesterday with the same letter that starts today's one-letter pool.
+	g.p.settings.letters="A"
+	g.play()
+	g.attempt("A")
 	var current=g.p.usage[g.clock.date]
 	g.clock.end_early(g.p)
 	g.p.usage["2001-01-01"]=current

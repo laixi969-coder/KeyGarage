@@ -7,54 +7,50 @@ var u
 var draft={}
 var drive=preload("res://drive.gd").new()
 var prior={}
+const Coast=preload("res://coast.gd")
 const Letters=preload("res://road_letters.gd")
 var letters=Letters.new()
 var cooldown=0.
 var saved_speed=0.
 var meter
 var stretch
+var road_caption=[]
 var mileage
 var score
-var gallery=true
-var backdrop=ShaderMaterial.new()
+const Display=preload("res://display.gd")
+var preview=false
 
-func portrait():
-	return preload("res://assets/comet/viper.png") if g.p.get("bike",{}).get("selected",false) else preload("res://assets/comet/solar.png")
+func display(home=false):
+	var canvas=Display.new()
+	if home:u.place(canvas,65,197,548,343)
+	else:u.place(canvas,0,0,1280,800)
+	var spec=outfit()
+	if g.p.theme=="castle":spec={"paint":2,"wardrobe":{"rim":2,"fin":0},"bike":{}}
+	if not spec.bike:spec.bike={"selected":false,"paint":5,"rim":2}
+	canvas.present(spec,home,g.world.low)
+	return canvas
 
-func toggle_view():
-	gallery=not gallery
+func catalog():
+	display()
+	u.panel(24,23,300,64,u.NAVY,21)
+	u.text(g.world.car.model_name()+"  ·  双形态",24,23,300,64,23,u.WHITE)
+	u.button("回车库",41,713,182,g.open_garage,u.WHITE,25,63)
+	u.button("改装",246,713,171,style,u.SKY,25,63)
+	u.button("试装青柠套装" if g.world.car.biking else "试装金黄套装",909,713,313,style.bind(true),u.SUN,25,63)
+
+func nameplate(x,y):
+	var c=g.world.car
+	u.panel(x,y,205,54,"0c223fee",20,"ffffff3d")
+	u.panel(x+14,y+12,30,30,c.active_paint().albedo_color,15,"ffffffcc")
+	u.text(c.model_name(),x+47,y,147,54,22)
+
+func reverse_view():
+	g.world.orbit=g.world.front_view() if cos(g.world.orbit)>0. else .32
+	g.world.camera_step()
 	g.draw_ui()
-
-func inspect_model():
-	if gallery:
-		gallery=false
-		g.draw_ui()
-
-func showroom():
-	if g.mode!="garage" and not (g.mode=="robot" and g.world.car.fraction==1. and g.world.car.destination==1.):return
-	if gallery:
-		var canvas=TextureRect.new()
-		canvas.texture=portrait()
-		canvas.material=backdrop
-		canvas.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
-		canvas.mouse_filter=Control.MOUSE_FILTER_IGNORE
-		u.place(canvas,0,0,1280,800)
-	u.button("旋转模型" if gallery else "双形态",31,496,180,toggle_view,u.SKY,24,68)
-	if g.mode=="garage" and gallery:
-		u.button("同款改装",31,581,180,preview_set,u.SUN,24,68)
-
-func preview_set():
-	draft=outfit()
-	if g.world.car.biking:draft.bike.merge({"paint":5,"rim":2,"screen":1,"wings":false},true)
-	else:
-		draft.paint=2
-		draft.wardrobe.merge({"rim":2,"fin":0,"rally":false},true)
-	g.world.style(draft)
-	g.show_mode("style","试试这套改装")
 
 func setup(game):
 	g=game
-	backdrop.shader=preload("res://showroom.gdshader")
 	u=g.ui
 	drive.event.connect(on_event)
 
@@ -70,7 +66,7 @@ func guide():
 	if g.world.coast and drive.level<=3:return "左右转弯，空格加速"
 	return GUIDE[drive.level-1]
 
-func select(z,long_route=false):
+func select(z,route=0):
 	if not allowed(z):return
 	if z=="garage":g.open_garage();return
 	if z=="base" and g.p.get("actions",[]).size()<3:
@@ -81,8 +77,7 @@ func select(z,long_route=false):
 	g.lesson.action(g.p,"visit."+z)
 	g.p.visits[z]=g.p.visits.get(z,0)+1
 	g.save()
-	g.world.style(g.p)
-	g.world.enter(z,long_route and z=="track")
+	g.world.enter(z,g.p,int(route) if z=="track" else 0)
 	if z=="base":
 		g.show_mode("robot","按空格变身")
 	else:
@@ -95,6 +90,8 @@ func select(z,long_route=false):
 func on_event(key):
 	if key!="bump":g.lesson.action(g.p,"drive."+key)
 	if key=="pickup":
+		if g.world.coast and (not letters.allowed(g) or letters.phase==Letters.Phase.QUIET):
+			g.world.coast.deliver(g)
 		g.voice.fx()
 		return
 	if key=="coast":
@@ -125,10 +122,9 @@ func change(delta):
 func select_vehicle(bike):
 	if g.p.theme!="comet" or g.mode not in ["garage","review"]:return
 	if g.p.get("bike",{}).get("selected",false)==bike:return
-	if not g.p.has("bike"):g.p.bike={}
+	if not g.p.has("bike"):g.p.bike={"paint":5,"rim":2}
 	g.p.bike.selected=bike
-	g.world.car.lift=false
-	g.world.car.spin=0.
+	g.note=""
 	prior={}
 	g.voice.fx()
 	if not g.save():return
@@ -141,42 +137,81 @@ func select_vehicle(bike):
 func outfit():
 	return {"paint":g.p.paint,"wardrobe":g.p.wardrobe.duplicate(),"bike":g.p.get("bike",{}).duplicate()}
 
-func style():
+func style(preset=false):
+	if g.mode not in ["garage","catalog"]:return
+	preview=false
 	draft=outfit()
+	g.note=""
+	if preset:
+		if g.world.car.biking:draft.bike.merge({"paint":5,"rim":2,"screen":1,"wings":false},true)
+		else:
+			draft.paint=2
+			draft.wardrobe.merge({"rim":2,"fin":0},true)
+	g.world.car.park()
 	g.world.style(draft)
 	g.show_mode("style","试试新颜色")
 
+func preview_form():
+	preview=not preview
+	var w=g.world
+	if preview:
+		w.car.reset_parts()
+		w.car.pose(1.)
+	else:w.car.park()
+	w.orbit=2.92 if preview else w.front_view()
+	w.camera_step()
+	g.draw_ui()
+
 func alter(k,value):
+	g.note=""
 	if k=="hat":draft.wardrobe.hat=value
 	elif g.world.car.biking:
-		if k=="default":draft.bike={"selected":true}
+		if k=="default":draft.bike={"selected":true,"paint":5,"rim":2}
 		else:draft.bike[k]=value
 	elif k=="paint":draft.paint=value
 	elif k=="default":
-		draft.paint=0
-		draft.wardrobe={}
+		if draft.wardrobe.get("rally",false):
+			draft.paint=0
+			draft.wardrobe.erase("rim")
+			draft.wardrobe.erase("fin")
+		else:
+			draft.paint=2
+			draft.wardrobe.merge({"rim":2,"fin":0},true)
 	else:draft.wardrobe[k]=value
-	g.world.style(draft)
+	var w=g.world
+	w.car.park()
+	w.style(draft)
+	if preview:
+		w.car.reset_parts()
+		w.car.pose(1.)
+		w.camera_step()
 	g.draw_ui()
 
 func apply_outfit(look):
+	# Older saves can own their fitted paint without a separate purchase token.
+	if g.p.paint and g.p.paint!=look.paint:
+		g.Rewards.earn(g.p,"paint"+str(int(g.p.paint)),0)
 	g.p.paint=look.paint
-	g.p.wardrobe=look.wardrobe
-	if look.bike:g.p.bike=look.bike
-	if g.save():
-		g.open_garage()
-		inspect_model()
+	g.p.wardrobe=look.wardrobe.duplicate()
+	if look.bike:g.p.bike=look.bike.duplicate()
+	if g.save():g.open_garage()
+
+func paint_cost():
+	if g.world.car.biking or draft.paint==g.p.paint or draft.paint in [0,2]:return 0
+	return 0 if g.p.awards.has("paint"+str(int(draft.paint))) else 10
 
 func purchase():
-	var key="paint"+str(int(draft.paint))
-	if not g.world.car.biking and draft.paint>0 and not g.p.awards.has(key):
-		if g.p.coins<10:
-			g.note="再找些零件吧"
+	if g.mode!="style":return
+	var cost=paint_cost()
+	if cost:
+		if g.p.coins<cost:
+			g.note="还差 %d 金币"%(cost-g.p.coins)
 			g.draw_ui()
 			return
-		g.p.coins-=10
-		g.Rewards.earn(g.p,key,0)
-	prior=outfit()
+		g.p.coins-=cost
+		g.Rewards.earn(g.p,"paint"+str(int(draft.paint)),0)
+	if draft!=outfit():prior=outfit()
+	g.note=""
 	apply_outfit(draft)
 
 func undo():
@@ -206,37 +241,47 @@ func robot(action):
 			c.pose(c.destination)
 		"again":c.pose(0.);c.destination=1.
 	if c.destination==c.fraction:
-		if c.fraction==1.:gallery=true
 		g.prompt="按空格还原" if c.fraction==1. else ("按空格变身" if c.fraction==0. else "试试下一步")
 	g.voice.fx()
 	g.draw_ui()
 
 func dashboard():
+	if g.mode in ["garage","style","robot"] and not g.note:nameplate(952,39)
 	match g.mode:
+		"garage":
+			u.button("车型图鉴",31,496,180,g.show_mode.bind("catalog"),u.SKY,24,68)
+			u.button("看车头" if cos(g.world.orbit)>0. else "看车尾",31,581,180,reverse_view,u.WHITE,24,68)
 		"regions":
 			u.panel(57,132,1166,582,"082140ef",34,"8297aa")
 			if allowed("track"):
-				u.button("环岛长途    ▶",101,154,340,select.bind("track",true),u.SUN,29,72,"环岛长途")
-				var preview="跟小车找字母" if g.school.available("symbol") and g.clock.left>180 else "跑完接着开"
-				u.text("8 段风景    ·    "+preview+"    ·    一路捡星星",475,158,675,64,25,u.WHITE,0)
+				for route in range(1,Coast.TITLES.size()):
+					var x=101+(route-1)*368
+					var color=[u.SUN,"97e5ff","cfb6ff"][route-1]
+					u.button(Coast.TITLES[route]+"    ▶",x,145,343,select.bind("track",route),color,27,67,Coast.TITLES[route])
+					for j in 8:
+						var won=g.p.awards.has(Coast.mark_id(route,j))
+						u.panel(x+33+j*36,220,27,10,color if won else "385777",5)
+				u.text("每站答对一次，收集邮戳    ·    只开车时，捡星星也能集章",101,657,1078,47,21,u.SKY)
 			else:u.text("想去哪里玩",101,151,1079,72,30,u.SKY)
 			for i in 6:
 				var z=ZONES[i]
 				var x=101+i%3*368
 				var y=242+int(i/3)*226
 				var label=NAMES[i] if allowed(z) else "今天休息"
-				u.button("",x,y,343,select.bind(z),"214366",28,207,label)
-				var badge=preload("res://zone_badge.gd").new(i)
+				u.button("",x,y,343,select.bind(z),"214366",28,196,label)
+				var badge=preload("res://zone_badge.gd").new(i,g.world.car)
 				badge.position=Vector2(x+104,y+12)
 				u.add_child(badge)
 				u.text(label,x,y+114,343,53,30)
-				if z=="base" and g.p.get("actions",[]).size()<3:u.text("先试试 A、S、D",x,y+167,343,28,18,u.SUN)
+				if z=="base" and g.p.get("actions",[]).size()<3:u.text("先试试 A、S、D",x,y+161,343,28,18,u.SUN)
 		"free":
+			if letters.phase in [Letters.Phase.REST,Letters.Phase.QUIET]:nameplate(31,128)
 			if g.world.zone in ["track","city"]:u.add_child(preload("res://minimap.gd").new(g.world))
 			u.button("回车库",32,692,154,g.open_garage,u.WHITE,24,68,"回车库")
 			if g.world.coast:
 				if not letters.stopped():u.button("回正",204,692,122,reset,u.WHITE,24,68,"回到路中间")
 				u.panel(523,28,400,76,u.NAVY,23)
+				road_caption=[]
 				stretch=u.text("",534,32,378,37,23,u.SKY)
 				mileage=u.text("",534,66,378,32,18,u.WHITE)
 				u.panel(945,32,217,66,u.NAVY,22)
@@ -265,11 +310,11 @@ func dashboard():
 			u.button("回库",1093,696,155,g.open_garage,u.SKY)
 		"style":
 			var bike=g.world.car.biking
-			var color=draft.bike.get("paint",1) if bike else draft.paint
+			var color=g.world.car.paint_slot(draft)
 			var gear=draft.bike if bike else draft.wardrobe
 			u.panel(24,159,100,459,"0c223fe0",30)
 			for i in 6:
-				var c=g.world.car.COLORS[i]
+				var c=g.world.car.swatch(draft,i)
 				u.button("✓" if color==i else "",41,172+i*73,65,alter.bind("paint",i),c,31,64,"试试车漆")
 			u.button("换轮毂",1057,194,177,alter.bind("rim",(int(gear.get("rim",0))+1)%4),u.WHITE)
 			if bike:
@@ -280,17 +325,23 @@ func dashboard():
 			else:
 				u.button("换尾翼",1057,281,177,alter.bind("fin",(int(gear.get("fin",1))+1)%3),u.WHITE,25,68,"试试尾翼")
 				u.button("伙伴装扮",1057,376,177,alter.bind("hat",(int(gear.get("hat",0))+1)%4),u.WHITE,24,68,"伙伴装扮")
+			u.button("看车头" if cos(g.world.orbit)>0. else "看车尾",1057,470,177,reverse_view,u.SKY,24,68)
+			u.button("看车辆" if preview else "看变形",1057,560,177,preview_form,u.SUN,24,68)
 			u.button("默认",32,687,144,alter.bind("default",0),u.WHITE)
 			u.button("取消",194,687,144,g.open_garage,u.WHITE)
 			if prior:u.button("撤销改装",357,687,181,undo,u.SKY)
 			u.text("金币   %d"%g.p.coins,560,689,240,65,28,u.SUN)
-			var paid=not bike and draft.paint>0 and not g.p.awards.has("paint"+str(int(draft.paint)))
-			u.button("10 币装上" if paid else "装上",926,675,299,purchase,u.SUN,29,84)
+			var cost=paint_cost()
+			u.button("%d 币装上"%cost if cost else "装上",926,675,299,purchase,u.SUN,29,84)
 
 func road_info():
 	var trip=g.world.coast
 	var i=trip.sector()
-	stretch.text="第 %d 圈完成！"%(drive.lap) if trip.finish>0 else "%02d / 08    %s"%[i+1,trip.STOPS[i]]
+	var key=[i,drive.lap,trip.finish>0,g.p.awards.size()]
+	if key!=road_caption:
+		road_caption=key
+		var stamp="✓" if g.p.awards.has(Coast.mark_id(trip.route_id,i)) else ""
+		stretch.text="第 %d 圈完成！"%(drive.lap) if trip.finish>0 else "%02d   %s %s   ·   邮戳 %d/8"%[i+1,trip.stop_name(),stamp,Coast.stamps(g.p,trip.route_id)]
 	mileage.text="第 %d 圈    %.2f / %.2f 公里"%[floori(trip.distance/trip.length)+1,fposmod(trip.distance,trip.length)/1000.,trip.length/1000.]
 	score.text="★  %d   ·   %d 米"%[trip.score,int(trip.distance)]
 
@@ -302,7 +353,7 @@ func reset():
 		return
 	var v=g.p.visits
 	v[g.world.zone]=v.get(g.world.zone,0)+1
-	g.world.enter(g.world.zone)
+	g.world.enter(g.world.zone,g.p)
 	drive.start(g.world,g.keys,drive.level)
 	g.keys.clear()
 	g.draw_ui()
@@ -331,7 +382,6 @@ func tick(dt):
 		var prior_form=car.fraction
 		car.morph(dt)
 		if prior_form!=car.fraction and car.fraction==car.destination:
-			if car.fraction==1.:gallery=true
 			g.prompt="按空格还原" if car.fraction==1. else ("按空格变身" if car.fraction==0. else "试试下一步")
 			g.draw_ui()
 		for point in car.STOPS:

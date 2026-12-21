@@ -30,7 +30,7 @@ func build(w):
 		m.instance_count=batches[finish].size()
 		for i in m.instance_count:m.set_instance_transform(i,batches[finish][i])
 		pack.multimesh=m
-		pack.material_override=w.mat(finish)
+		pack.material_override=w.mat(finish,finish=="ffbf80" or finish==MINT)
 		root.add_child(pack)
 	batches.clear()
 

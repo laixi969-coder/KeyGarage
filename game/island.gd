@@ -58,7 +58,10 @@ func strip(a,b,x1,y1,x2,y2,color):
 	var v=[a*l,b*l,b*r,a*r]
 	strips.set_color(Color(color))
 	strips.set_normal(Vector3.UP)
-	for i in [0,1,2,0,2,3]:strips.add_vertex(v[i])
+	var asphalt=float(y1>=0. and y1<.011 and y2==y1)
+	for i in [0,1,2,0,2,3]:
+		strips.set_uv(Vector2(asphalt,x1 if i<2 else x2))
+		strips.add_vertex(v[i])
 
 func build(world,coast):
 	w=world
@@ -67,14 +70,11 @@ func build(world,coast):
 	paint.vertex_color_use_as_albedo=true
 	paint.vertex_color_is_srgb=true
 	paint.roughness=.84
-	foliage.shader=preload("res://wayside.gdshader")
-	foliage.set_shader_parameter("models",preload("res://assets/comet/wayside.png"))
-	shapes.foliage=QuadMesh.new()
-	shapes.foliage.size=Vector2.ONE
+	prepare_foliage(coast.route_id==coast.Route.NIGHT)
 	shapes.box=BoxMesh.new()
 	var ball=SphereMesh.new()
-	ball.radial_segments=10
-	ball.rings=5
+	ball.radial_segments=16
+	ball.rings=8
 	shapes.ball=ball
 	for kind in ["cone","tower"]:
 		var mesh=CylinderMesh.new()
@@ -90,9 +90,10 @@ func build(world,coast):
 	strips.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var step=route.length/960.
 	var frame=route.frame(0)
-	for section in 8:
+	for stop in 8:
+		var section=route.districts[stop]
 		for j in 120:
-			var i=section*120+j
+			var i=stop*120+j
 			var next=route.frame((i+1)*step)
 			var mid=route.frame((i+.5)*step)
 			base=mid
@@ -105,7 +106,7 @@ func build(world,coast):
 				var x=s*7.6
 				strip(frame,next,x-.12,.026,x+.12,.026,YELLOW)
 				strip(frame,next,x-.48,.026,x-.36,.026,WHITE)
-				var edge=route.COLORS[section] if j%6<3 else WHITE
+				var edge=route.COLORS[stop] if j%6<3 else WHITE
 				prop(s*8.23,.37,0,Vector3(.54,.76,step*1.18),edge)
 				prop(s*8.22,.773,0,Vector3(.45,.056,step*1.18),"dce7f1")
 				if j%4==0:
@@ -118,7 +119,7 @@ func build(world,coast):
 					strip(frame,next,minf(s*a,s*(a+9)),drop if s<0 else -.17,maxf(s*a,s*(a+9)),-.17 if s<0 else drop,GROUND[section])
 			# Scenery stands upright even on grades.
 			base.basis=Basis(Vector3.UP,atan2(mid.basis.z.x,mid.basis.z.z))
-			scene(section,j)
+			scene(stop,j)
 			frame=next
 		flush(paint)
 	for i in 16:
@@ -132,18 +133,17 @@ func build(world,coast):
 	flush(paint)
 	var surface=MeshInstance3D.new()
 	surface.mesh=strips.commit()
-	var terrain=paint.duplicate()
-	# Fade distant cliffs before the far bank meets the horizon.
-	terrain.distance_fade_mode=BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
-	terrain.distance_fade_min_distance=333.
-	terrain.distance_fade_max_distance=234.
+	var terrain=ShaderMaterial.new()
+	terrain.shader=preload("res://asphalt.gdshader")
+	terrain.set_shader_parameter("stretch",true)
 	surface.material_override=terrain
 	surface.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	w.scenery.add_child(surface)
 	pickups()
 
-func scene(section,j):
-	var accent=route.COLORS[section]
+func scene(stop,j):
+	var section=route.districts[stop]
+	var accent=route.COLORS[stop]
 	if j==7:
 		for s in [-1,1]:
 			prop(8.4*s,3.85,0,Vector3(.9,7.9,1.2),INK)
@@ -155,7 +155,7 @@ func scene(section,j):
 		sign.font_size=104
 		sign.pixel_size=.013
 		sign.outline_size=0
-		sign.text="0%d   /   08"%(section+1)
+		sign.text="0%d   /   08"%(stop+1)
 		sign.transform=base.translated_local(Vector3(0,7.35,.71))
 		w.scenery.add_child(sign)
 	if section in [1,6,7] and j==52:
@@ -167,6 +167,20 @@ func scene(section,j):
 	for s in [-1,1]:
 		var x=s*(16+((j*37)%10))
 		landmark(section,j,s)
+		if route.route_id==route.Route.SNOW:
+			if j%14==5 and section!=3 and section!=5:
+				snowman(s*11.9,j)
+			if j%8==1 and section in [1,6,7]:
+				for n in 3:
+					var h=3.+(n+j)%5
+					prop(s*(19.+n*1.6),h*.45,-2.,Vector3(1.4,h,1.4),"8adcfb" if n!=1 else "b4edff","cone",Vector3(0,0,(n-1)*.21))
+		elif route.route_id==route.Route.NIGHT and section!=5:
+			if j%6==1:lantern(s,j)
+			if j%4==2 and section in [1,7]:
+				for k in 5:
+					var a=k*TAU/5.
+					prop(s*(11.5+sin(a)*1.05),1.01,cos(a)*1.05,Vector3(1.71,1.68,1.71),"f593bd" if j%8==2 else "d59bf7","ball")
+				prop(s*11.5,1.6,0,Vector3(1.4,1.56,1.4),YELLOW,"ball")
 		match section:
 			0:
 				if s<0:
@@ -237,6 +251,31 @@ func scene(section,j):
 						var c=MINT if j%18<9 else "f389ff"
 						prop(s*8.91,4,0,Vector3(.29,8,.52),c)
 						prop(s*5,7.7,0,Vector3(8,.22,.52),c)
+
+func snowman(x,j):
+	for i in 2:
+		prop(x,1.25+1.95*i,0,Vector3.ONE*(2.7-i*.6),"f4fcff","ball")
+	var scarf="f54348" if j%3 else "725fda"
+	prop(x,2.4,0,Vector3(2.15,.38,2.15),scarf,"tower")
+	prop(x+.44,1.87,1.,Vector3(.48,1.24,.28),scarf)
+	prop(x,4.08,0,Vector3(2.42,.17,2.42),INK,"tower")
+	prop(x,4.59,0,Vector3(1.7,1.,1.7),INK,"tower")
+	prop(x,4.36,0,Vector3(1.74,.28,1.74),scarf,"tower")
+	for side in [-1,1]:
+		prop(x+side*.39,3.34,.93,Vector3.ONE*.26,INK,"ball")
+		prop(x+side*1.51,1.94,0,Vector3(.13,1.78,.13),"895132","tower",Vector3(0,0,-side*.92))
+	prop(x,3.09,1.31,Vector3(.43,1.05,.43),"ff793c","cone",Vector3(PI*.5,0,0))
+
+func lantern(s,j):
+	var x=s*10.
+	prop(x,3.3,0,Vector3(.18,6.8,.18),INK,"tower")
+	prop(x-s*.76,6.6,0,Vector3(2.1,.2,.2),YELLOW)
+	x-=s*1.35
+	prop(x,5.3,0,Vector3(1.42,1.91,1.42),"ff6492" if j%12==1 else "ffbd67","ball")
+	for h in [4.48,6.14]:prop(x,h,0,Vector3(.87,.27,.87),YELLOW,"tower")
+	prop(x,4.,0,Vector3(.18,.9,.18),RED,"tower")
+	for n in 3:
+		prop(s*(18+n*5),10+(j+n*17)%13,n*2,Vector3(1.2,1.63,1.2),"ffe6a2" if n else "ffa2bb","ball")
 
 func landmark(section,j,s):
 	# Static details share the same district batches as the terrain and rails.
@@ -312,3 +351,25 @@ func pickups():
 		item.scale=Vector3.ONE*.69
 		w.scenery.add_child(item)
 		route.stars.append(item)
+
+func prepare_foliage(night):
+	foliage.shader=preload("res://wayside.gdshader")
+	foliage.set_shader_parameter("models",preload("res://assets/comet/wayside.png"))
+	shapes.foliage=QuadMesh.new()
+	shapes.foliage.size=Vector2.ONE
+	foliage.set_shader_parameter("night",night)
+
+func border(world):
+	w=world
+	prepare_foliage(w.zone=="city")
+	var count=32 if w.low else 64
+	var types={"track":[PALM,OAK,VILLA],"city":[OAK,MAPLE,VILLA],"stunt":[PINE,ROCK,CABIN],"blocks":[MAPLE,OAK,MILL]}[w.zone]
+	for i in count:
+		var a=TAU*i/count
+		base=Transform3D(Basis(Vector3.UP,a),Vector3.ZERO)
+		wayside(types[i%3],0,6.+(i*7)%6,74.+i%5,-.14)
+	if w.zone=="blocks":
+		base=Transform3D.IDENTITY
+		for side in [-1,1]:
+			for i in 7:wayside(types[i%3],side*(18.+i%3),6.+i%4,-9.*i,-.2)
+	flush(null)

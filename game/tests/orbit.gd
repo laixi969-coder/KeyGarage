@@ -5,6 +5,7 @@ func run():
 	g.qa=true
 	root.add_child(g)
 	await process_frame
+	g.p.paint=0
 	g.p.actions=[KEY_A,KEY_S,KEY_D]
 	var w=g.world
 	var samples=0

@@ -5,6 +5,7 @@ const Lesson=preload("res://core/lesson.gd")
 enum Phase { REST, FIND, WON, QUIET }
 var phase=Phase.REST
 var remaining=4.
+var answers=0
 var target=""
 var stage=-1
 var marker
@@ -114,6 +115,7 @@ func tick(g,dt):
 		rest(g)
 		return
 	if not ready_road(g) or g.voice.speaking() or g.reminder or g.keys.waiting:return
+	if g.typing.automatic(g,answers):return
 	g.lesson.action(g.p,"road.cruise")
 	present(g)
 
@@ -131,6 +133,7 @@ func key(g,k):
 	var new_key=not Lesson.lit(g.p,target)
 	var result="independent" if hint==0 and first==letter else "assisted"
 	var now=int(Time.get_unix_time_from_system())
+	answers+=1
 	g.lesson.action(g.p,"road.answer")
 	g.lesson.record(g.p,{"skill":"symbol."+target,"day":g.clock.date,"shown":shown,"first_at":pressed_at,"speech_end":heard,"latency":int(reaction*1000),"target":target,"first_key":first,"hint":hint,"result":result,"zone":g.world.zone,"id":g.db.id(),"at":now})
 	if g.p.checkpoint.get("target","")==target:g.p.checkpoint={}
@@ -139,6 +142,7 @@ func key(g,k):
 	finished=Lesson.baseline(g.p,group)>base
 	phase=Phase.WON
 	remaining=3. if cleared else 2.
+	if g.world.coast:g.world.coast.deliver(g)
 	g.garage.release_stop()
 	g.prompt=g.garage.guide()
 	if not g.reminder:

@@ -1,3 +1,22 @@
+# 0.6.11 · 两种载具、三条长路与城堡活动
+
+运行 Godot 4.5.1 的 Mac 导出包。用合成档案、模拟按键和鼠标测试，图像取自游戏渲染。详见 [21 组构建回归](evidence/0.6.11/tests.txt)、[导出包测试](evidence/0.6.11/mac.txt)和 [ZIP 校验值](evidence/0.6.11/SHA256SUMS)。
+
+|项目|跑车|摩托车|
+|---|---|---|
+|实际图鉴|[金色双形态](evidence/0.6.11/duo_car.png)|[青柠双形态](evidence/0.6.11/duo_moto.png)|
+|头部|[正斜面](evidence/0.6.11/face_car.png) · [侧面](evidence/0.6.11/profile_car.png)|[正斜面](evidence/0.6.11/face_moto.png) · [侧面](evidence/0.6.11/profile_moto.png)|
+|轮廓|[正](evidence/0.6.11/front_car.png) · [侧](evidence/0.6.11/side_car.png) · [背](evidence/0.6.11/back_car.png)|[正](evidence/0.6.11/front_moto.png) · [侧](evidence/0.6.11/side_moto.png) · [背](evidence/0.6.11/back_moto.png)|
+|改装|[预览](evidence/0.6.11/preview_car.png) · [装好](evidence/0.6.11/pair_car.png) · [上路](evidence/0.6.11/ride_car.png) · [变形](evidence/0.6.11/mech_car.png)|[预览](evidence/0.6.11/preview_bike.png) · [装好](evidence/0.6.11/pair_bike.png) · [上路](evidence/0.6.11/ride_bike.png) · [变形](evidence/0.6.11/mech_bike.png)|
+
+- 头部和轮廓使用开发检查机位。一次复核发现摩托的多张检查图相同。现已等待图鉴冻结后再连续渲染，测试会拒绝相同的中央画面。改装回归检查车漆、实际配件、撤销、重开及屏幕中央的颜色。按每 1% 的变形进度取样，检查关节高度和前轮肩甲顶点到轮轴的最小距离。十次往返验证能复原到原有姿态。采样不能排除所有局部穿插，外观与参考插画仍有差距。
+- [开车地图](evidence/0.6.11/routes.png)中的环岛、[雪山](evidence/0.6.11/snow0.png)、[星夜](evidence/0.6.11/night1.png)各检查八个站点。脚本定位分站和路线进度。答错停在原地，答对恢复驾驶，重复抵达不重复发奖。检查自动回信、次日复习、订正、限时与待答题恢复。
+- [搭建中](evidence/0.6.11/building.png)、[完工](evidence/0.6.11/completed.png)、[重搭](evidence/0.6.11/again.png)依次验证答对增建、重开保留、换色独立和主动重搭。另测[自动纸条](evidence/0.6.11/invited.png)、[花房](evidence/0.6.11/flowers.png)、[小兔](evidence/0.6.11/rabbit.png)及[灯会](evidence/0.6.11/festival.png)。公主使用分层画像和服装材质。
+- 以 0.6.8、0.6.9、0.6.10 导出包分别建立双档，验证升级及重开后的改装、答题、时长、就寝状态，另测 0.5.2 旧档。整套交卷覆盖 108 个任务，离线加载 284 个语音资源。测试目录与家庭进度隔离。
+- [实时时间采样](evidence/0.6.11/soak.csv)使用 M6、Metal、1152×720、上限 60 帧，按顺序各跑 10 秒。变形段记录 495 帧，按实际区间时长折算为 49.45 帧/秒，最长 199.62 毫秒，出现在该段第 361 帧。低效果赛道为 58.23 帧/秒。测试包括切场与旧版窗口在后台的开销，未单独分离着色器编译、系统调度和渲染时间，不能推断稳定帧率。
+- 本机演示视频由 Godot Movie Maker 以每秒 30 帧和自动输入录制。固定步长仅用于复现行为。
+- Mac 本地临时签名，未公证。尚未验证 M4 设备、真实儿童长期记忆效果和其他电脑的首次启动。
+
 # 0.6.10 · 实机场景、驾驶停车和旧档升级
 
 - 使用 Godot 4.5.1 执行 `bash scripts/build_mac.sh`，含 [20 组无界面回归](evidence/0.6.10/tests.txt)。公开代码工作区再次执行 `bash scripts/test.sh`。固定时间步用于复现行为，无法据此推断实际帧率。

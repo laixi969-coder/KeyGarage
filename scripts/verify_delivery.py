@@ -17,11 +17,19 @@ assert (evidence/'tests.txt').read_bytes()==(folder/'tests.txt').read_bytes()
 for filename in ('tests.txt','mac.txt'):
     transcript=(evidence/filename).read_text()
     assert transcript and not re.search('ERROR:|instances leaked|^FAIL',transcript,re.M)
-    for label in ('PASS rally complete','PASS coast complete','PASS road letters complete','PASS motorcycle complete','PASS palace complete','PASS rest complete','PASS notes complete','PASS speech complete'):
+    for label in ('PASS rally complete','PASS coast complete','PASS road letters complete','PASS motorcycle complete','PASS palace complete','PASS rest complete','PASS notes complete','PASS continuity complete','PASS speech complete'):
         assert label in transcript,label
-assert "PASS scenery complete" in (evidence/"mac.txt").read_text()
-for name in ["duo_car","duo_moto","super","motor","bot","spark","built","rose","ice","make","meal","dream","letter","ride"]+["sky"+str(i) for i in range(8)]:
+for label in ("PASS scenery complete","PASS five distinct turntable views _car","PASS five distinct turntable views _moto"):
+    assert label in (evidence/"mac.txt").read_text(),label
+shots=[view+"_"+vehicle for vehicle in ("car","bike") for view in ("style","parked","rear","ride","mech","preview")]
+scenery="frontdoor duo_car duo_moto super motor finish_car finish_moto bot spark front_car front_moto face_car face_moto profile_car profile_moto side_car side_moto back_car back_moto sky0 ride world_blocks world_track world_city world_stunt".split()
+activities="flowers rabbit party routes snow0 snow1 night0 night1 festival pair_car pair_bike choose building completed again letter rose dress ice make meal dream invited".split()
+for name in shots+scenery+activities:
     assert (evidence/(name+".png")).is_file(),name
+for name in shots:
+    assert "PASS "+name+" has visible body paint" in (evidence/"mac.txt").read_text(),name
+for family in ("0.6.8","0.6.9","0.6.10"):
+    assert f"PASS {family} seed" in (evidence/"mac.txt").read_text(),family
 print("ZIP digest matches",digest)
 assets=json.loads((root/'game/data/content.json').read_text())['assets']
 assert len(assets)==len({a['id'] for a in assets})
