@@ -48,3 +48,7 @@
 ## 第五阶段开发包 · 2026-12-21
 
 本次修复的十项风险、家长输入反馈和驾驶采样问题见 [审查记录](docs/REVIEW-stage5.md)。未结项为早前从摩托变形回库时的一次约一秒长帧。本轮连续六次回库未复现。原始对照见 evidence/touring/qa.txt，本轮数据见 evidence/review/mac.txt。
+
+## 超车开发包 · 2026-12-21
+
+Mac 解压包运行 clean_start.gd，首次创建隔离档案成功，第二次退出阶段出现 SIGSEGV。主线程位于引擎清理，异常线程位于 Metal 着色器缓存释放，尚未确定成因。同一档案重试、三个新临时 HOME 各跑两次启动均通过。见 [日志](evidence/passing/mac.txt)。

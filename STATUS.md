@@ -87,3 +87,7 @@ M5 进行中。M4 截图驱动修复了场景选择按钮参数错误。新增 t
 ## 第五阶段开发包复查 · 2026-12-21
 
 车辆、变形和 11 套礼服已完成开发验证。双档兼容、家长设置、教学断点和加时已修复，见 [风险排序及证据](docs/REVIEW-stage5.md)。桌面仍为原 0.6.11。曾观测到的变形回库长帧未定位，需保留跟踪。未完成异机、家庭长期体验和安装验收。
+
+## 双向超车开发包 · 2026-12-21
+
+新包在 `dist/mac/20261221-060817/小小车库.app`，附 ZIP 和 18 秒静音试玩录像。桌面入口仍是旧版。改动在 game/traffic.gd、coast.gd、road_letters.gd。两种车都可以超过前方车辆，后车可以追上并超前。运行 bash scripts/build_mac.sh、bash scripts/previous.sh、导出程序图形回归与 bash scripts/clean_start.sh。22 组回归及结果见 TEST_REPORT.md 和 evidence/passing。解压副本的重启测试发生一次退出崩溃，原档及另三组双启动复测未复现。未安装，未做家庭与异机验收。

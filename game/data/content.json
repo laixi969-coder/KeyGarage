@@ -290,17 +290,17 @@
     {
       "id": "road_letters",
       "source": "road_letters.gd",
-      "sha256": "661129f7f071899e92ea91daff264c90115aa14120dd1f00c7dfd706ea360612"
+      "sha256": "415b61002c09788b500dd073c4dce63c8c298e44de5acf725d9f1f13e1d6207a"
     },
     {
       "id": "traffic",
       "source": "traffic.gd",
-      "sha256": "0cfd4639a78ce48b1d1a6bf03ecad69740ed99a7e9a344328ed7cf9afa3dd296"
+      "sha256": "4a69f82a9d9e3113ef6f6abaca3203455b49ec2ffc233bd890e76a4223c71ea5"
     },
     {
       "id": "coast",
       "source": "coast.gd",
-      "sha256": "9071ea6622242ca23b7a28a7624414e011c305fc048babe998c234f3a98887ff"
+      "sha256": "40fb75fc8d07b46062cd47fba3d9997a019a6fdbac667658d5847bc974a8a05e"
     },
     {
       "id": "island",

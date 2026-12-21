@@ -9,6 +9,7 @@ var answers=0
 var target=""
 var stage=-1
 var marker
+var carrier=-1
 var group=""
 var base=0
 var finished=false
@@ -67,6 +68,7 @@ func present(g):
 		remaining=9.
 		return
 	target=q.target
+	carrier=-1
 	stage=Lesson.stage_of(target) if not g.p.settings.get("letters","") else -1
 	phase=Phase.FIND
 	remaining=0.
@@ -158,17 +160,31 @@ func key(g,k):
 	g.draw_ui()
 	return true
 
-# Project the badge above the same coloured car on every visit to this key.
-# Its screen size stays readable as the car moves away around a bend.
+# Prefer the usual colour. If it has fallen behind, choose a car still in
+# view at the stop and keep that choice for the answer animation.
 func follow_car(g):
 	if not is_instance_valid(marker) or not marker.is_inside_tree():return
 	var w=g.world
-	var slot=group.find(target)
-	var car=w.traffic.cars[slot]
-	var roof=car.position+Vector3.UP*w.traffic.HEADROOM[slot]
-	var point=w.cam.unproject_position(roof)
-	marker.visible=not w.cam.is_position_behind(roof) and point.x>375 and point.x<1030 and point.y>202 and point.y<600
-	marker.position=(point-Vector2(36,88)).round()
+	var cars=w.traffic.cars
+	var preferred=maxi(0,group.find(target))
+	var safe=Rect2(375,202,655,398)
+	marker.hide()
+	for i in cars.size():
+		var slot=(preferred+i)%cars.size()
+		if carrier>=0 and carrier!=slot:continue
+		var car=cars[slot]
+		var roof=car.position+Vector3.UP*w.traffic.HEADROOM[slot]
+		if not car.visible or w.cam.is_position_behind(roof):continue
+		var point=w.cam.unproject_position(roof)
+		if not safe.has_point(point):continue
+		carrier=slot
+		marker.position=(point-Vector2(36,88)).round()
+		marker.show()
+		return
+	# Out in front with no visible partner, carry the letter ourselves.
+	if stopped():
+		marker.position=(w.cam.unproject_position(w.driver.position+Vector3.UP*2.1)-Vector2(36,88)).round()
+		marker.show()
 
 func panel(g):
 	marker=null

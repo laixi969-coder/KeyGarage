@@ -108,8 +108,9 @@ func advance(w,sim,dt,axis):
 	sim.steer=move_toward(sim.steer,axis,dt*6.)
 	var sideways=-sim.steer*minf(8.5,absf(speed)*.46)*signf(speed)
 	lateral=lerpf(lateral,sideways,1.-exp(-dt*(4. if slip else 10.)))
-	lane=clampf(lane+lateral*dt,-LIMIT,LIMIT)
-	if absf(lane)>=LIMIT and signf(lane)==signf(lateral):lateral=0.
+	var wanted=lane+lateral*dt
+	lane=w.traffic.steer(self,clampf(wanted,-LIMIT,LIMIT),speed)
+	if lane!=wanted:lateral=0.
 	var transform=frame(distance).translated_local(Vector3.RIGHT*lane)
 	var turn=-atan2(lateral,maxf(12.,absf(speed)))*signf(speed)
 	w.driver.transform=transform.rotated_local(Vector3.UP,turn*(1.42 if slip else .74))

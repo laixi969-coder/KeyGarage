@@ -1,0 +1,20 @@
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+RIDE car1 passed=0 caught=0 nearest_m=8.47281837463379 max_step_m=0.49278691411018
+FAIL car1 both directions with five metres clear
+PASS car1 cars visible, side by side and moving continuously
+RIDE car2_side passed=0 caught=0 nearest_m=7.29020166397095 max_step_m=0.48874095082283
+FAIL car2_side both directions with five metres clear
+PASS car2_side cars visible, side by side and moving continuously
+RIDE car3_side passed=0 caught=0 nearest_m=10.5963068008423 max_step_m=0.48600399494171
+FAIL car3_side both directions with five metres clear
+PASS car3_side cars visible, side by side and moving continuously
+RIDE bike1 passed=0 caught=0 nearest_m=8.47296237945557 max_step_m=0.49273139238358
+FAIL bike1 both directions with five metres clear
+PASS bike1 cars visible, side by side and moving continuously
+RIDE bike2_side passed=0 caught=0 nearest_m=7.23824834823608 max_step_m=0.48873594403267
+FAIL bike2_side both directions with five metres clear
+PASS bike2_side cars visible, side by side and moving continuously
+RIDE bike3_side passed=0 caught=0 nearest_m=10.8223209381104 max_step_m=0.48600399494171
+FAIL bike3_side both directions with five metres clear
+PASS bike3_side cars visible, side by side and moving continuously

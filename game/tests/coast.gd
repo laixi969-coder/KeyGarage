@@ -60,6 +60,9 @@ func run():
 	for i in 60:await physics_frame
 	check(g.mode=="free" and lesson.target=="A" and w.speed==0 and g.p.trials.is_empty(),"first letter appears automatically during the drive")
 	d=trip.distance
+	var stopped_cars=w.traffic.cars.map(func(car):return car.transform)
+	for i in 30:await physics_frame
+	check(lesson.marker.visible and stopped_cars==w.traffic.cars.map(func(car):return car.transform),"letter stays on screen and all traffic waits for the answer")
 	key(KEY_A,true)
 	key(KEY_A,false)
 	for i in 6:await physics_frame
@@ -67,9 +70,10 @@ func run():
 	key(KEY_SPACE,false)
 	button("只开车").pressed.emit()
 	d=trip.distance
+	stopped_cars=w.traffic.cars.map(func(car):return car.transform)
 	g.pause_game()
 	for i in 4:await physics_frame
-	check(d==trip.distance,"pause freezes mileage")
+	check(d==trip.distance and stopped_cars==w.traffic.cars.map(func(car):return car.transform),"pause freezes mileage and traffic")
 	g.resume()
 	var preview=DisplayServer.get_name()!="headless" and "--full-coast" not in OS.get_cmdline_user_args()
 	if preview:
@@ -89,6 +93,7 @@ func run():
 	var prev=w.driver.position
 	var start=trip.distance
 	var closest=INF
+	var lanes_clear=true
 	var largest_move=0.
 	var previous_cars=w.traffic.cars.map(func(car):return car.position)
 	var biggest=0.
@@ -97,9 +102,15 @@ func run():
 	for i in 9800:
 		await physics_frame
 		frames+=1
+		var road=trip.frame(trip.distance).affine_inverse()
 		for n in w.traffic.cars.size():
 			var here=w.traffic.cars[n].position
 			closest=minf(closest,here.distance_to(w.driver.position))
+			# Side passes may be closer than six metres. Check the actual
+			# lateral clearance over the full length of both vehicles.
+			var offset=road*here
+			if absf(offset.z)<6.:
+				lanes_clear=lanes_clear and absf(offset.x-trip.lane)>3. and w.traffic.cars[n].visible
 			largest_move=maxf(largest_move,here.distance_to(previous_cars[n]))
 			previous_cars[n]=here
 		biggest=maxf(biggest,prev.distance_to(w.driver.position))
@@ -109,7 +120,7 @@ func run():
 		if trip.distance>trip.length+38:break
 	print("COAST from_m=",start," to_m=",trip.distance," frames=",frames," largest_step_m=",biggest," stars=",trip.score)
 	print("COAST traffic_gap_m=",closest," largest_traffic_step_m=",largest_move)
-	check(closest>6 and largest_move<.65,"companions keep a safe gap and pass the lap seam smoothly")
+	check(lanes_clear and largest_move<.65,"companions keep a safe gap and pass the lap seam smoothly")
 	check(biggest<.5,"lap seam passes without a position jump")
 	if not preview:
 		if DisplayServer.get_name()!="headless":print("COAST continuous_ms=",Time.get_ticks_msec()-began)

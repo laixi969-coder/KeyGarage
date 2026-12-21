@@ -1,3 +1,13 @@
+# 双向超车 · 2026-12-21
+
+[改动前复现](evidence/passing/before.txt) · [22 组回归](evidence/passing/tests.txt) · [导出应用检查](evidence/passing/mac.txt) · [汽车超过露营车](evidence/passing/car1_pass.png) · [跑车从摩托车右侧追上](evidence/passing/bike1_catch.png)
+
+- 原长途车流按玩家最远里程加固定正偏移，六组初测均未出现前后互换。现在三辆伙伴车各自累计里程，有独立巡航、追赶和让道过程。城市和短赛道沿用各自路线，缩小了车身重叠时的隐藏范围。极端横切或回正到同一位置仍可能短时隐藏重合的伙伴车。
+- `bash scripts/build_mac.sh` 内执行 `bash scripts/test.sh`。passing 组在 60 Hz 固定步长下给汽车和摩托车各跑三条长路，每趟先巡航，4.5 秒后按住空格。以车身在路面局部坐标系的前后位置变化为准，超过 5 米才记一次换位。环岛两种车型在各自 15 秒样本中均超过伙伴车 3 次、被反超 2 次。该计数只描述这段按键序列。另测雪山靠左、花城靠右、连续 60 秒变道和两种车型在短赛道与城市的加速及巡航。coast 组保留整圈位移检查，纵向相距不足 6 米时要求横向间隔超过 3 米且车辆可见。答题和暂停逐车比较位置与朝向。
+- `bash scripts/previous.sh` 读取 0.5.2 合成档。独立导出包在 M6 上以临时 HOME 运行 `game/tests/passing.gd`、`game/tests/road_letters.gd` 与 `bash scripts/clean_start.sh`，通过双向超车、停车题、独占写入和重启。macOS 启动日志有 sandbox_extension_issue_file_to_process 提示。ZIP 校验、解压目录比对及本地签名核验通过。录像为引擎固定步长合成按键演示。未替换桌面程序，未测 M4 和实际家庭操作。
+
+- **一次退出崩溃待定位**。直接导出的应用两次启动通过。解压副本的首次双启动测试在第二次退出时收到 SIGSEGV。主线程在清理引擎，触发异常的线程在释放 Metal 着色器缓存。原临时档重试成功，再用三个独立 HOME 各启动两次均正常退出。尚不能确定根因。见 [原始测试输出与复测](evidence/passing/mac.txt)。
+
 # 第五阶段复查 · 2026-12-21
 
 [十项风险与复测](docs/REVIEW-stage5.md) · [完整回归](evidence/review/tests.txt) · [Mac 实测](evidence/review/mac.txt) · [家长纠错](evidence/review/parent_limit.png) · [停车题](evidence/review/letter.png)

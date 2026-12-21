@@ -56,9 +56,9 @@ prop_shader,gdshader,game/prop.gdshader,project-original,KeyGarage,0.6.11,0,142e
 wayside_shader,gdshader,game/wayside.gdshader,project-original,KeyGarage,0.6.11,0,45e8658f9706d0b4ba58b09a940d65a25e2835c731bf4ce316f96de99227d3e9,included
 driver_lines,json,game/data/voice.json,project-original,KeyGarage,0.6.11,0,24b0d1f8a43a52365291e4bd93d7f749c53507403965d2fd96e5c7bcae9045ab,included
 stage_map,gd,game/rally.gd,project-original,KeyGarage,0.6.11,0,9c8225ba2632902db495e4e59588f0ab39fbe2dc88287b5a5f8653f8f55b35e2,included
-road_letters,gd,game/road_letters.gd,project-original,KeyGarage,0.6.11,0,661129f7f071899e92ea91daff264c90115aa14120dd1f00c7dfd706ea360612,included
-traffic,gd,game/traffic.gd,project-original,KeyGarage,0.6.11,0,0cfd4639a78ce48b1d1a6bf03ecad69740ed99a7e9a344328ed7cf9afa3dd296,included
-coast,gd,game/coast.gd,project-original,KeyGarage,0.6.11,0,9071ea6622242ca23b7a28a7624414e011c305fc048babe998c234f3a98887ff,included
+road_letters,gd,game/road_letters.gd,project-original,KeyGarage,0.6.11,0,415b61002c09788b500dd073c4dce63c8c298e44de5acf725d9f1f13e1d6207a,included
+traffic,gd,game/traffic.gd,project-original,KeyGarage,0.6.11,0,4a69f82a9d9e3113ef6f6abaca3203455b49ec2ffc233bd890e76a4223c71ea5,included
+coast,gd,game/coast.gd,project-original,KeyGarage,0.6.11,0,40fb75fc8d07b46062cd47fba3d9997a019a6fdbac667658d5847bc974a8a05e,included
 island,gd,game/island.gd,project-original,KeyGarage,0.6.11,0,ce12fedabfbb08d3263b471d09bcf478033af9ad842ace0690185189a7564fc5,included
 letters,gd,game/core/lesson.gd,project-original,KeyGarage,0.6.11,0,4028bcb6f2f514d646d9de714943804333e3b8613fd6c949b4576c1b5f511730,included
 driver_again,mp3,game/assets/driver/again.mp3,project-ai-voice,KeyGarage,0.6.11,0,11f17c5490d63901c617eae1e9d0b4946d46925138227b5b1004a20fb344f97d,included

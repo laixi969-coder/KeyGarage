@@ -1,0 +1,117 @@
+Godot 4.5.1 · macOS · 20261221-060817 · isolated profiles
+ZIP 269179d482c034a984d3d73152c45c3cd40fc63f08cc6bbefe4472396eff9721  KeyGarage-mac.zip
+
+Build / clean_start.sh
+sandbox_extension_issue_file_to_process failed for <repo>/dist/mac/20261221-060817/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS first visit opens parent setup under isolated temporary home
+PASS second normal instance refused before loading profiles
+sandbox_extension_issue_file_to_process failed for <repo>/dist/mac/20261221-060817/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS normal restart reads original progress and no new password prompt
+PASS full restart retains a separate castle, tower count and sleep
+
+ZIP / passing, road_letters and clean_start
+sandbox_extension_issue_file_to_process failed for <temp>/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+SHOT car1_catch.png
+SHOT car1_pass.png
+RIDE car1 passed=3 caught=2 nearest_m=4.6489315032959 max_step_m=0.51272404193878
+PASS car1 both directions with five metres clear
+PASS car1 cars visible, side by side and moving continuously
+SHOT bike1_catch.png
+SHOT bike1_pass.png
+RIDE bike1 passed=3 caught=2 nearest_m=4.6493968963623 max_step_m=0.51272404193878
+PASS bike1 both directions with five metres clear
+PASS bike1 cars visible, side by side and moving continuously
+PASS passing complete
+sandbox_extension_issue_file_to_process failed for <temp>/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+SHOT letter.png
+PASS stopped companion shows and voices A
+SHOT passed.png
+SHOT next.png
+PASS stopped companion shows and voices S
+SHOT third.png
+PASS stopped companion shows and voices D
+SHOT repeat.png
+PASS stopped companion shows and voices S
+PASS second pass repeats a letter after a different key
+PASS correct responses release the throttle
+SHOT quiet.png
+PASS quiet driving hides signs and roof badges
+SHOT track.png
+PASS other drivers in track
+SHOT city.png
+PASS other drivers in city
+PASS road letters complete
+sandbox_extension_issue_file_to_process failed for <temp>/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS first visit opens parent setup under isolated temporary home
+PASS second normal instance refused before loading profiles
+sandbox_extension_issue_file_to_process failed for <temp>/小小车库.app: 1 (Operation not permitted)
+.tools/passing/packaged.sh: line 11: 44460 Segmentation fault: 11  KEYGARAGE_TEMP="$tmp/fresh" HOME="$tmp/fresh" "$app" --resolution 1152x720 --script "$tmp/clean_start.gd"
+macOS incident summary · SIGSEGV during cleanup · main thread Main::cleanup / InputMap::~InputMap · crashed thread com.apple.MTLCompilerConnectionQueue / RenderingDeviceDriverMetal::shader_cache_free_entry
+
+ZIP / same temporary profile, retry
+sandbox_extension_issue_file_to_process failed for <temp>/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS normal restart reads original progress and no new password prompt
+PASS full restart retains a separate castle, tower count and sleep
+
+ZIP / three new temporary homes, two launches per home
+Restart test 1 run 1
+sandbox_extension_issue_file_to_process failed for <temp>/小小车库.app: 1 (Operation not permitted)
+2026-12-21 06:12:26.636 KeyGarage[45352:19381805] error messaging the mach port for IMKCFRunLoopWakeUpReliable
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS first visit opens parent setup under isolated temporary home
+PASS second normal instance refused before loading profiles
+Restart test 1 run 2
+sandbox_extension_issue_file_to_process failed for <temp>/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS normal restart reads original progress and no new password prompt
+PASS full restart retains a separate castle, tower count and sleep
+Restart test 2 run 1
+sandbox_extension_issue_file_to_process failed for <temp>/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS first visit opens parent setup under isolated temporary home
+PASS second normal instance refused before loading profiles
+Restart test 2 run 2
+sandbox_extension_issue_file_to_process failed for <temp>/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS normal restart reads original progress and no new password prompt
+PASS full restart retains a separate castle, tower count and sleep
+Restart test 3 run 1
+sandbox_extension_issue_file_to_process failed for <temp>/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS first visit opens parent setup under isolated temporary home
+PASS second normal instance refused before loading profiles
+Restart test 3 run 2
+sandbox_extension_issue_file_to_process failed for <temp>/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS normal restart reads original progress and no new password prompt
+PASS full restart retains a separate castle, tower count and sleep
