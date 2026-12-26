@@ -1,0 +1,362 @@
+# 0.6.15 · Apple M6 · Godot 4.5.1
+
+72aced6216b33fa3e4d7590785d0ba2647e1d0e241450e45edfa0fa5640375b5  KeyGarage-mac.zip
+
+Isolated test output: $QA
+PASS read real 0.5.2 synthetic archive
+KeyGarage-mac.zip: OK
+--prepared:$REPO/dist/.本机构建.noindex/20261226-043144/小小车库.app/Contents/MacOS/KeyLock
+--validated:$REPO/dist/.本机构建.noindex/20261226-043144/小小车库.app/Contents/MacOS/KeyLock
+$REPO/dist/mac/20261226-043144/小小车库.app: valid on disk
+$REPO/dist/mac/20261226-043144/小小车库.app: satisfies its Designated Requirement
+0.6.15
+e08692853054ffa407ee38cb479e876395eadef49861635f8076f75abb6b39bc  $REPO/dist/mac/20261226-040105/小小车库.app/Contents/Resources/KeyGarage.pck
+bb67357cd9370c0c48daf5d209b93e32a408f31fbf0ad3285d4751333c795750  $REPO/dist/mac/20261226-043144/小小车库.app/Contents/Resources/KeyGarage.pck
+--prepared:/private$QA/unpack/小小车库.app/Contents/MacOS/KeyLock
+--validated:/private$QA/unpack/小小车库.app/Contents/MacOS/KeyLock
+$QA/unpack/小小车库.app: valid on disk
+$QA/unpack/小小车库.app: satisfies its Designated Requirement
+PASS normal start and upgrade
+PASS palace play complete
+PASS lookbook complete
+PASS lead complete
+PASS chase complete
+PASS exported Metal verification
+
+## previous
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+PASS wait for matching release
+PASS first release one trial
+PASS focus release does not score
+PASS release exercise completed
+PASS separate pinyin and English cursors
+PASS resume mid syllable
+PASS independent Han cursor
+PASS five learning steps drive complete 3D transformation
+PASS review weak key after two different actions
+PASS rolling seven local dates exclude eighth
+PASS rest setting skips learning
+PASS valid full archive parses
+PASS preview has no write
+PASS import once with new id, preserve source
+PASS reject invalid appearance even with matching digest
+PASS lock invalidates pending import
+PASS read real 0.5.2 synthetic archive
+
+## clean_start
+sandbox_extension_issue_file_to_process failed for $QA/unpack/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS first visit opens parent setup under isolated temporary home
+PASS second normal instance refused before loading profiles
+sandbox_extension_issue_file_to_process failed for $QA/unpack/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS normal restart reads original progress and no new password prompt
+PASS full restart retains a separate castle, tower count and sleep
+
+## upgrade
+sandbox_extension_issue_file_to_process failed for $REPO/dist/mac/20261226-040105/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS first visit opens parent setup under isolated temporary home
+PASS second normal instance refused before loading profiles
+sandbox_extension_issue_file_to_process failed for $REPO/dist/mac/20261226-040105/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS 0.6.14 seed preserves both finishes, fittings, driver, motorcycle, typing corrections, minutes and separate sleeping castle
+sandbox_extension_issue_file_to_process failed for $QA/unpack/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS 0.6.15 upgrade preserves both finishes, fittings, driver, motorcycle, typing corrections, minutes and separate sleeping castle
+sandbox_extension_issue_file_to_process failed for $QA/unpack/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS old wardrobe updated and reloaded on the same child
+PASS 0.6.15 verify preserves both finishes, fittings, driver, motorcycle, typing corrections, minutes and separate sleeping castle
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+PASS 108 complete deliveries, including all words and sentences, survived save and reload
+PASS 284 offline speech resources loaded from the release
+
+## desktop-upgrade
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS first visit opens parent setup under isolated temporary home
+PASS second normal instance refused before loading profiles
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS 0.6.13 seed preserves both finishes, fittings, driver, motorcycle, typing corrections, minutes and separate sleeping castle
+sandbox_extension_issue_file_to_process failed for $QA/unpack/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS 0.6.15 upgrade preserves both finishes, fittings, driver, motorcycle, typing corrections, minutes and separate sleeping castle
+sandbox_extension_issue_file_to_process failed for $QA/unpack/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS old wardrobe updated and reloaded on the same child
+PASS 0.6.15 verify preserves both finishes, fittings, driver, motorcycle, typing corrections, minutes and separate sleeping castle
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+PASS 108 complete deliveries, including all words and sentences, survived save and reload
+PASS 284 offline speech resources loaded from the release
+
+## visual-lead
+sandbox_extension_issue_file_to_process failed for $QA/unpack/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS car1 route, vehicle and gear
+PASS car1 starts without radio interruption
+PASS car1 mid-race switches back to a fresh chase
+PASS car1 mid-race switches to a fresh lead
+PASS car1 pause freezes road and family clock
+PASS car1 resume preserves the pad cue
+LEAD car1 capture_gap_m=14 hud_margin_m=1
+PASS capture chaselead
+LEAD car1 pads=[0, 1, 2, 3, 4, 5, 6] stars=1 result=领跑成功！ min_hud_m=-4.0 last_hud_m=37
+PASS car1 hits 6 pads and wins
+PASS car1 perfect routes for this vehicle 1
+PASS car1 result actions
+PASS capture leadwin
+PASS car1 after finish switches back to a fresh chase
+PASS car1 after finish switches to a fresh lead
+PASS car1 exit restores ordinary driving and lesson preference
+PASS car1 no changes to lessons, prompts or study time
+PASS car1 clean return to garage
+PASS bike3 route, vehicle and gear
+PASS bike3 starts without radio interruption
+LEAD bike3 capture_gap_m=14 hud_margin_m=0
+PASS capture bikelead
+LEAD bike3 pads=[0, 1, 2, 3, 4, 5, 6] stars=1 result=领跑成功！ min_hud_m=-2.0 last_hud_m=35
+PASS bike3 hits 6 pads and wins
+PASS bike3 perfect routes for this vehicle 1
+PASS bike3 result actions
+PASS bike3 after finish switches back to a fresh chase
+PASS bike3 after finish switches to a fresh lead
+PASS bike3 exit restores ordinary driving and lesson preference
+PASS bike3 no changes to lessons, prompts or study time
+PASS bike3 clean return to garage
+PASS both vehicles have their own trophy
+PASS capture lead-album
+PASS lead complete
+
+## visual-lookbook
+sandbox_extension_issue_file_to_process failed for $QA/unpack/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS capture door
+PASS capture spring
+PASS Space changes the idea and album keys never answer or earn study time
+PASS Escape discards drafts and resumes the original letter
+PASS capture night
+PASS capture snow
+PASS each scene saves its own first suggestion without wearing it
+PASS switching scenes keeps unsaved drafts separate from favourites
+PASS all six edits replace only the selected favourite
+PASS copying the current outfit edits a draft only
+PASS closing a preview changes neither clothes nor lessons
+PASS legacy wardrobe without an album still loads
+PASS reject malformed album []
+PASS reject malformed album [{  }, {  }]
+PASS reject malformed album [{  }, {  }, ""]
+PASS reject malformed album [{  }, { "dress": 0 }, {  }]
+PASS an outfit cannot overwrite castle progress
+PASS reject invalid saved dress
+PASS reject invalid saved hair
+PASS reject invalid saved crown
+PASS reject invalid saved cheek
+PASS reject invalid saved lips
+PASS reject invalid saved sticker
+PASS all three favourites survive a disk round trip
+PASS another child's garage does not inherit the album
+PASS returning opens the saved first page, not a discarded draft
+PASS cycling hair back to the loaded favourite restores its saved status
+PASS Enter requests the saved look behind the normal letter prompt
+PASS wrong letter keeps the current outfit
+PASS one correct answer applies all six fields and preserves the first attempt
+PASS free play wears the selected look immediately without scoring or editing favourites
+PASS lookbook complete
+
+## visual-palace
+sandbox_extension_issue_file_to_process failed for $QA/unpack/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS workshop entrance in castle
+PASS picture $QA/qa-palace/Library/Application Support/Godot/app_userdata/KeyGarage/castle_entry.jpg
+PASS narration and time announcements do not count as reaction time
+PASS timer resumes after the prompt
+PASS enter cannot start a note
+PASS picture $QA/qa-palace/Library/Application Support/Godot/app_userdata/KeyGarage/tea.jpg
+PASS wrong item gives another try
+PASS picture $QA/qa-palace/Library/Application Support/Godot/app_userdata/KeyGarage/tea_progress.jpg
+PASS workshop uses play time only
+PASS missing pastry starts with one gap and no hints
+PASS picture $QA/qa-palace/Library/Application Support/Godot/app_userdata/KeyGarage/tea_missing.jpg
+PASS wrong pastry leaves the tray untouched and shows a hint
+PASS one click supplies the last pastry
+PASS another missing-pastry round changes the order and leaves one gap
+PASS return to serving preserves the original partial tray
+PASS mixed clicks and keys in reverse order complete a tray
+PASS picture $QA/qa-palace/Library/Application Support/Godot/app_userdata/KeyGarage/tea_done.jpg
+PASS new order
+PASS memory waits until ready
+PASS picture $QA/qa-palace/Library/Application Support/Godot/app_userdata/KeyGarage/stars_preview.jpg
+PASS first custom lantern sequence starts empty
+PASS one lantern cannot start a challenge
+PASS undo removes only the newest lantern
+PASS picture $QA/qa-palace/Library/Application Support/Godot/app_userdata/KeyGarage/my_lights.jpg
+PASS ASD composes up to five lanterns
+PASS leaving the editor restores the random preview
+PASS memory error keeps correct prefix
+PASS picture $QA/qa-palace/Library/Application Support/Godot/app_userdata/KeyGarage/stars_recall.jpg
+PASS switching back keeps the tray
+PASS switching back keeps the lights
+PASS return to the custom editor keeps the draft
+PASS a mistake keeps the first custom lantern lit
+PASS custom preview and hide preserve correct prefix
+PASS changing games restores the second missing-pastry order
+PASS keyboard completes the resumed missing-pastry order
+PASS missing tea result opens the saved random echo
+PASS ordinary serving keeps its own new round
+PASS switching games preserves a hidden custom challenge
+PASS random echo still waits for the second lantern
+PASS workshop pause freezes play clock
+PASS replay preserves progress
+PASS picture $QA/qa-palace/Library/Application Support/Godot/app_userdata/KeyGarage/stars_done.jpg
+PASS finish the saved custom challenge from random results
+PASS custom result opens the saved regular tray
+PASS compose again clears only the custom sequence
+PASS space starts a two-lantern challenge
+PASS two-lantern sequence can be completed
+PASS random echo results survive custom rounds
+PASS all four games leave lesson time, answers and rooms unchanged
+PASS 12 more solvable low motion orders
+PASS return keeps the room and pending lesson
+PASS first answer survives workshop
+PASS completed home shows festival
+PASS seven-star rebuild no longer advertises a dark festival
+PASS rebuild button returns to the building site
+PASS ninth piece restores the festival
+PASS festival available again after rebuild
+PASS entrance in flower room and rabbit garden
+PASS time expires to parent-controlled rest
+PASS palace play complete
+
+## visual-chase
+sandbox_extension_issue_file_to_process failed for $QA/unpack/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS car1 road, vehicle and gear
+PASS car1 chase starts without radio interruption
+PASS car1 pause freezes road and family clock
+PASS car1 resume keeps the same round
+CHASE car1 progress=[0] result=下次再追
+PASS car1 falls behind without input
+PASS car1 result actions
+PASS car1 replay keeps the first cue
+CHASE car1 capture_gap_m=12
+PASS capture chasecar
+CHASE car1 progress=[0, 1, 2, 3] result=追上啦！
+PASS car1 wins by steering and boosting
+PASS car1 result actions
+PASS car1 HUD counts three passes with both directions
+PASS car1 no new answers, tasks or lesson time
+PASS car1 exit restores road and learning preference
+PASS car1 clean return to garage
+PASS car2 road, vehicle and gear
+PASS car2 chase starts without radio interruption
+CHASE car2 progress=[0, 1, 2, 3] result=追上啦！
+PASS car2 wins by steering and boosting
+PASS car2 result actions
+PASS car2 HUD counts three passes with both directions
+PASS capture chasewon
+PASS car2 no new answers, tasks or lesson time
+PASS car2 exit restores road and learning preference
+PASS car2 clean return to garage
+PASS car3 road, vehicle and gear
+PASS car3 chase starts without radio interruption
+CHASE car3 progress=[0, 1, 2, 3] result=追上啦！
+PASS car3 wins by steering and boosting
+PASS car3 result actions
+PASS car3 HUD counts three passes with both directions
+PASS car3 no new answers, tasks or lesson time
+PASS car3 exit restores road and learning preference
+PASS car3 clean return to garage
+PASS bike1 road, vehicle and gear
+PASS bike1 chase starts without radio interruption
+PASS bike1 pause freezes road and family clock
+PASS bike1 resume keeps the same round
+CHASE bike1 progress=[0] result=下次再追
+PASS bike1 falls behind without input
+PASS bike1 result actions
+PASS bike1 remix changes the first cue
+CHASE bike1 progress=[0, 1, 2, 3] result=追上啦！
+PASS bike1 wins by steering and boosting
+PASS bike1 result actions
+PASS bike1 HUD counts three passes with both directions
+PASS bike1 no new answers, tasks or lesson time
+PASS bike1 exit restores road and learning preference
+PASS bike1 clean return to garage
+PASS bike2 road, vehicle and gear
+PASS bike2 chase starts without radio interruption
+CHASE bike2 progress=[0, 1, 2, 3] result=追上啦！
+PASS bike2 wins by steering and boosting
+PASS bike2 result actions
+PASS bike2 HUD counts three passes with both directions
+PASS bike2 no new answers, tasks or lesson time
+PASS bike2 exit restores road and learning preference
+PASS bike2 clean return to garage
+PASS bike3 road, vehicle and gear
+PASS bike3 chase starts without radio interruption
+CHASE bike3 capture_gap_m=12
+PASS capture chasebike
+CHASE bike3 progress=[0, 1, 2, 3] result=追上啦！
+PASS bike3 wins by steering and boosting
+PASS bike3 result actions
+PASS bike3 HUD counts three passes with both directions
+PASS bike3 no new answers, tasks or lesson time
+PASS bike3 exit restores road and learning preference
+PASS bike3 clean return to garage
+PASS chase complete
+
+## Movie Maker
+sandbox_extension_issue_file_to_process failed for $REPO/dist/mac/20261226-043144/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+Movie Maker mode enabled, recording movie at 30 FPS...
+PASS tour complete
+--------------------------------------------------------------------------------
+Done recording movie at path: $MOVIE/play.avi
+1481 frames at 30 FPS (movie length: 00:00:49:11), recorded in 00:00:36 (136% of real-time speed).
+CPU render time: 5.87 seconds (average: 3.96 ms/frame)
+GPU render time: 0.00 seconds (average: 0.00 ms/frame)
+Encoding time: 8.27 seconds (average: 5.58 ms/frame)
+--------------------------------------------------------------------------------
+
+Isolated recording output: $MOVIE
+PASS tour complete
+[STREAM]
+width=1280
+height=800
+r_frame_rate=30/1
+duration=49.366667
+nb_frames=1481
+[/STREAM]

@@ -1,0 +1,452 @@
+----- review.log -----
+Review $REVIEW
+PASS 0.6.17 verify preserves both finishes, fittings, driver, motorcycle, typing corrections, minutes and separate sleeping castle
+PASS boundaries complete
+PASS lookbook complete
+PASS theatre complete
+PASS serial Metal and upgrade
+
+----- boundaries.log -----
+sandbox_extension_issue_file_to_process failed for $REVIEW/unpack/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS blocked wall has one pending question
+PASS answer keeps first error via road
+PASS finished stop cannot be scored again via road
+PASS blocked wall has one pending question
+PASS answer keeps first error via wall
+PASS finished stop cannot be scored again via wall
+PASS same manual letter and wall keep one first input
+PASS an unrelated spelling exercise keeps its place
+PASS expiration retires garage controls in the same frame
+PASS queued input cannot start or score a task at zero time
+PASS early rest retires unlocked controls before the next event
+PASS early rest cannot be undone by a queued click
+PASS reopening after eight minutes cannot restore a fractional frame
+PASS unavailable audio respects disabled letter practice
+PASS stale fallback action cannot open a disabled course
+PASS enabled visual fallback still works without scoring audio
+PASS boundaries complete
+
+----- lookbook.log -----
+sandbox_extension_issue_file_to_process failed for $REVIEW/unpack/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS capture door
+PASS capture spring
+PASS Space changes the idea and album keys never answer or earn study time
+PASS Escape discards drafts and resumes the original letter
+PASS capture night
+PASS capture snow
+PASS each scene saves its own first suggestion without wearing it
+PASS switching scenes keeps unsaved drafts separate from favourites
+PASS all six edits replace only the selected favourite
+PASS copying the current outfit edits a draft only
+PASS closing a preview changes neither clothes nor lessons
+PASS legacy wardrobe without an album still loads
+PASS reject malformed album []
+PASS reject malformed album [{  }, {  }]
+PASS reject malformed album [{  }, {  }, ""]
+PASS reject malformed album [{  }, { "dress": 0 }, {  }]
+PASS an outfit cannot overwrite castle progress
+PASS reject invalid saved dress
+PASS reject invalid saved hair
+PASS reject invalid saved crown
+PASS reject invalid saved cheek
+PASS reject invalid saved lips
+PASS reject invalid saved sticker
+PASS all three favourites survive a disk round trip
+PASS another child's garage does not inherit the album
+PASS returning opens the saved first page, not a discarded draft
+PASS cycling hair back to the loaded favourite restores its saved status
+PASS Enter requests the saved look behind the normal letter prompt
+PASS wrong letter keeps the current outfit
+PASS one correct answer applies all six fields and preserves the first attempt
+PASS free play wears the selected look immediately without scoring or editing favourites
+PASS an active letter precedes the family reminder
+PASS a family reminder keeps the unsaved outfit open without collecting it
+PASS capture reminder
+PASS the same draft can be collected after the reminder
+PASS the quiet period retires the letter without losing the draft or accruing study time
+PASS wearing after the cutoff does not score or overwrite a favourite
+PASS lookbook complete
+
+----- theatre.log -----
+sandbox_extension_issue_file_to_process failed for $REVIEW/unpack/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS capture door
+PASS theatre suspends an existing letter
+PASS capture edit
+PASS three choices preview a connected story without changing the child
+PASS capture wish
+PASS pause freezes stage and family clock
+PASS the selected present moves over the flower bridge
+PASS capture bridge
+PASS capture stars
+PASS capture end
+PASS complete performance stores choices and stage costume only
+PASS theatre uses play time only
+PASS capture relay
+PASS capture flowers
+PASS Escape during the finale keeps the old play and restores the letter
+PASS returning preserves the original first error and castle action
+PASS the other profile never inherits a play
+PASS the last finished script opens after a disk reload
+PASS capture flight
+PASS capture dance
+PASS a complete new ending replaces the previous script
+PASS replay starts from act one with the new gift
+PASS exit restores the former room
+PASS theatre complete
+
+----- upgrade16.log -----
+sandbox_extension_issue_file_to_process failed for $REPO/dist/mac/20261226-045427/小小车库.app: 1 (Operation not permitted)
+2026-12-26 05:20:28.226 KeyGarage[92926:16049236] error messaging the mach port for IMKCFRunLoopWakeUpReliable
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS first visit opens parent setup under isolated temporary home
+PASS second normal instance refused before loading profiles
+sandbox_extension_issue_file_to_process failed for $REPO/dist/mac/20261226-045427/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS 0.6.16 seed preserves both finishes, fittings, driver, motorcycle, typing corrections, minutes and separate sleeping castle
+sandbox_extension_issue_file_to_process failed for $REVIEW/unpack/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS 0.6.17 upgrade preserves both finishes, fittings, driver, motorcycle, typing corrections, minutes and separate sleeping castle
+sandbox_extension_issue_file_to_process failed for $REVIEW/unpack/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS old wardrobe updated and reloaded on the same child
+PASS 0.6.17 verify preserves both finishes, fittings, driver, motorcycle, typing corrections, minutes and separate sleeping castle
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+PASS 108 complete deliveries, including all words and sentences, survived save and reload
+PASS 284 offline speech resources loaded from the release
+
+----- serial.log -----
+Evidence $QA
+KeyGarage-mac.zip: OK
+--prepared:$REPO/dist/.本机构建.noindex/20261226-051539/小小车库.app/Contents/MacOS/KeyLock
+--validated:$REPO/dist/.本机构建.noindex/20261226-051539/小小车库.app/Contents/MacOS/KeyLock
+$REPO/dist/mac/20261226-051539/小小车库.app: valid on disk
+$REPO/dist/mac/20261226-051539/小小车库.app: satisfies its Designated Requirement
+--prepared:$QA/unpack/小小车库.app/Contents/MacOS/KeyLock
+--validated:$QA/unpack/小小车库.app/Contents/MacOS/KeyLock
+$QA/unpack/小小车库.app: valid on disk
+$QA/unpack/小小车库.app: satisfies its Designated Requirement
+0.6.17
+PASS read real 0.5.2 synthetic archive
+PASS normal start and upgrade
+PASS theatre complete
+PASS itinerary complete
+PASS technique complete
+SAMPLED reverse=false instances=10178 probes=3604 candidates=0
+SAMPLED reverse=true instances=10178 probes=3604 candidates=0
+PASS switching back clears sunset
+PASS switching back clears sunset
+PASS scenic complete
+PASS exported Metal verification
+PASS custom start and pending letter seed
+PASS custom start and pending letter legacy
+PASS custom start and pending letter verify
+PASS technique complete
+TURN car at_200ms_m=0.478 at_500ms_m=2.722 coast_300ms_m=1.311 speed_mps=22.00
+TURN bike at_200ms_m=0.776 at_500ms_m=3.497 coast_300ms_m=1.150 speed_mps=22.00
+PASS technique complete
+TURN car at_200ms_m=0.646 at_500ms_m=3.008 coast_300ms_m=0.634 speed_mps=25.15
+TURN bike at_200ms_m=1.011 at_500ms_m=3.813 coast_300ms_m=0.517 speed_mps=22.00
+PASS cross-version verification
+
+----- balloons.log -----
+sandbox_extension_issue_file_to_process failed for $QA/unpack/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS fourteen complete envelopes and baskets
+PASS flight obeys reduced motion false
+PASS pause freezes balloon false
+PASS switching back clears sunset
+PASS fourteen complete envelopes and baskets
+PASS flight obeys reduced motion true
+PASS pause freezes balloon true
+PASS switching back clears sunset
+
+----- clean_start.log -----
+sandbox_extension_issue_file_to_process failed for $QA/unpack/小小车库.app: 1 (Operation not permitted)
+2026-12-26 05:21:37.408 KeyGarage[95705:16063313] error messaging the mach port for IMKCFRunLoopWakeUpReliable
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS first visit opens parent setup under isolated temporary home
+PASS second normal instance refused before loading profiles
+sandbox_extension_issue_file_to_process failed for $QA/unpack/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS normal restart reads original progress and no new password prompt
+PASS full restart retains a separate castle, tower count and sleep
+
+----- desktop-upgrade.log -----
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS first visit opens parent setup under isolated temporary home
+PASS second normal instance refused before loading profiles
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS 0.6.13 seed preserves both finishes, fittings, driver, motorcycle, typing corrections, minutes and separate sleeping castle
+sandbox_extension_issue_file_to_process failed for $QA/unpack/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS 0.6.17 upgrade preserves both finishes, fittings, driver, motorcycle, typing corrections, minutes and separate sleeping castle
+sandbox_extension_issue_file_to_process failed for $QA/unpack/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS old wardrobe updated and reloaded on the same child
+PASS 0.6.17 verify preserves both finishes, fittings, driver, motorcycle, typing corrections, minutes and separate sleeping castle
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+PASS 108 complete deliveries, including all words and sentences, survived save and reload
+PASS 284 offline speech resources loaded from the release
+
+----- itinerary.log -----
+sandbox_extension_issue_file_to_process failed for $QA/unpack/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PATH 环岛长途 m=3059.82299804688 max_vertical_component=0.20419880747795
+PASS 环岛长途 all starts and directions visit eight landmarks and close the loop
+PATH 雪山邮路 m=4214.302734375 max_vertical_component=0.14084950089455
+PASS 雪山邮路 all starts and directions visit eight landmarks and close the loop
+PATH 星夜花城 m=4566.78857421875 max_vertical_component=0.05183294788003
+PASS 星夜花城 all starts and directions visit eight landmarks and close the loop
+PATH 落日峡谷 m=3603.255859375 max_vertical_component=0.19825392961502
+PASS 落日峡谷 all starts and directions visit eight landmarks and close the loop
+CROSSING y_m=67.0016479492188 / 19.4853172302246 gap_m=47.5163307189941
+PASS canyon pass is below the bridge without a route switch
+PASS capture roads
+PASS capture start-map
+PASS Esc leaves the selector before leaving the map
+PASS clicking the visible fourth map dot departs there
+PASS enter the fourth road in reverse at the chosen stop
+PASS a star credits the selected landmark, not the first sector
+PASS capture balloons
+PASS park for a letter at a custom departure
+PASS read back the unfinished letter and departure
+PASS reject an invalid station
+PASS reject an invalid backward
+PASS reject an invalid route
+PASS resume parked at the selected gate
+PASS the snow route can also start at its bridge
+PASS surprise selects the only unstamped stop
+PASS track restriction also covers alternate departures
+PASS itinerary complete
+
+----- previous.log -----
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+PASS wait for matching release
+PASS first release one trial
+PASS focus release does not score
+PASS release exercise completed
+PASS separate pinyin and English cursors
+PASS resume mid syllable
+PASS independent Han cursor
+PASS five learning steps drive complete 3D transformation
+PASS review weak key after two different actions
+PASS rolling seven local dates exclude eighth
+PASS rest setting skips learning
+PASS valid full archive parses
+PASS preview has no write
+PASS import once with new id, preserve source
+PASS reject invalid appearance even with matching digest
+PASS lock invalidates pending import
+PASS read real 0.5.2 synthetic archive
+
+----- radio-legacy.log -----
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+PASS custom start and pending letter legacy
+
+----- radio-seed.log -----
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+PASS custom start and pending letter seed
+
+----- radio-verify.log -----
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+PASS custom start and pending letter verify
+
+----- scenic.log -----
+sandbox_extension_issue_file_to_process failed for $QA/unpack/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+VIEW car-sunset.jpg m=51.7968029785156 stop=丹霞起点
+VIEW car-bridge.jpg m=592.285181884766 stop=金索大桥
+VIEW car-stone.jpg m=1112.50524658203 stop=风蚀石门
+VIEW car-valley.jpg m=1562.91222900391 stop=热气球谷
+VIEW car-tunnel.jpg m=2013.31921142578 stop=逐日隧道
+VIEW car-crossing.jpg m=2427.69363525391 stop=仙人掌坡
+VIEW car-viaduct.jpg m=2844.32009399414 stop=峡谷飞桥
+VIEW car-bend.jpg m=3508.67039306641 stop=落日弯道
+VIEW car-coast.jpg m=65.0212387084961 stop=灯塔海岸
+VIEW car-snow.jpg m=89.5539331054688 stop=雪松邮局
+VIEW car-night.jpg m=97.0442572021484 stop=月光新城
+VIEW bike-sunset.jpg m=51.7968029785156 stop=丹霞起点
+VIEW bike-bridge.jpg m=592.285181884766 stop=金索大桥
+VIEW bike-stone.jpg m=1112.50524658203 stop=风蚀石门
+VIEW bike-valley.jpg m=1562.91222900391 stop=热气球谷
+VIEW bike-tunnel.jpg m=2013.31921142578 stop=逐日隧道
+VIEW bike-crossing.jpg m=2427.69363525391 stop=仙人掌坡
+VIEW bike-viaduct.jpg m=2844.32009399414 stop=峡谷飞桥
+VIEW bike-bend.jpg m=3508.67039306641 stop=落日弯道
+VIEW bike-coast.jpg m=65.0212387084961 stop=灯塔海岸
+VIEW bike-snow.jpg m=89.5539331054688 stop=雪松邮局
+VIEW bike-night.jpg m=97.0442572021484 stop=月光新城
+PASS scenic complete
+
+----- steer-0.6.15.log -----
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+TURN car at_200ms_m=0.478 at_500ms_m=2.722 coast_300ms_m=1.311 speed_mps=22.00
+TURN bike at_200ms_m=0.776 at_500ms_m=3.497 coast_300ms_m=1.150 speed_mps=22.00
+PASS technique complete
+
+----- steer-0.6.17.log -----
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+TURN car at_200ms_m=0.646 at_500ms_m=3.008 coast_300ms_m=0.634 speed_mps=25.15
+TURN bike at_200ms_m=1.011 at_500ms_m=3.813 coast_300ms_m=0.517 speed_mps=22.00
+PASS technique complete
+
+----- sweep.log -----
+sandbox_extension_issue_file_to_process failed for $QA/unpack/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+SAMPLED reverse=false instances=10178 probes=3604 candidates=0
+SAMPLED reverse=true instances=10178 probes=3604 candidates=0
+
+----- technique.log -----
+sandbox_extension_issue_file_to_process failed for $QA/unpack/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS real lane change without a premature boost
+PASS car slide is ready to release
+PASS capture car_slide
+TURN car at_200ms_m=0.646 at_500ms_m=3.008 coast_300ms_m=0.633 speed_mps=24.85
+PASS steering settles within a metre
+PASS technique releases once
+PASS active boost beats ordinary nitro and lights the exhaust
+PASS capture car_release
+PASS boost expires while still holding the throttle
+PASS assisted cruise without Space cannot charge
+PASS holding against the rail cannot farm a boost
+PASS recenter clears the technique
+PASS manual acceleration and steering earn a canyon boost
+PASS braking drops stored power before reversing
+PASS reversing never charges a technique
+PASS no carried or new technique in gates and flags
+PASS no carried or new technique in a chase
+PASS real lane change without a premature boost
+PASS right bank invites a left cut
+PASS capture bike_bank
+TURN bike at_200ms_m=1.011 at_500ms_m=3.813 coast_300ms_m=0.516 speed_mps=22.00
+PASS steering settles within a metre
+PASS one bank alone gives no boost
+PASS technique releases once
+PASS active boost beats ordinary nitro and lights the exhaust
+PASS capture bike_cut
+PASS boost expires while still holding the throttle
+PASS assisted cruise without Space cannot charge
+PASS holding against the rail cannot farm a boost
+PASS recenter clears the technique
+PASS manual acceleration and steering earn a canyon boost
+PASS braking drops stored power before reversing
+PASS reversing never charges a technique
+PASS no carried or new technique in gates and flags
+PASS no carried or new technique in a chase
+PASS techniques do not create answers or study time
+PASS active boost before the letter stop
+PASS letter stop suspends driving and clears the boost
+PASS steering through a stop cannot advance the drive or answer
+PASS answer resumes the same throttle without the technique
+PASS low motion keeps L5 boost without flames or camera zoom
+PASS time limit retires the road during the boost
+PASS family rest opens with no additional answers
+PASS technique complete
+
+----- theatre.log -----
+sandbox_extension_issue_file_to_process failed for $QA/unpack/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS capture door
+PASS theatre suspends an existing letter
+PASS capture edit
+PASS three choices preview a connected story without changing the child
+PASS capture wish
+PASS pause freezes stage and family clock
+PASS the selected present moves over the flower bridge
+PASS capture bridge
+PASS capture stars
+PASS capture end
+PASS complete performance stores choices and stage costume only
+PASS theatre uses play time only
+PASS capture relay
+PASS capture flowers
+PASS Escape during the finale keeps the old play and restores the letter
+PASS returning preserves the original first error and castle action
+PASS the other profile never inherits a play
+PASS the last finished script opens after a disk reload
+PASS capture flight
+PASS capture dance
+PASS a complete new ending replaces the previous script
+PASS replay starts from act one with the new gift
+PASS exit restores the former room
+PASS theatre complete
+
+----- upgrade.log -----
+sandbox_extension_issue_file_to_process failed for $REPO/dist/mac/20261226-043144/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS first visit opens parent setup under isolated temporary home
+PASS second normal instance refused before loading profiles
+sandbox_extension_issue_file_to_process failed for $REPO/dist/mac/20261226-043144/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS 0.6.15 seed preserves both finishes, fittings, driver, motorcycle, typing corrections, minutes and separate sleeping castle
+sandbox_extension_issue_file_to_process failed for $QA/unpack/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS 0.6.17 upgrade preserves both finishes, fittings, driver, motorcycle, typing corrections, minutes and separate sleeping castle
+sandbox_extension_issue_file_to_process failed for $QA/unpack/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS old wardrobe updated and reloaded on the same child
+PASS 0.6.17 verify preserves both finishes, fittings, driver, motorcycle, typing corrections, minutes and separate sleeping castle
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+PASS 108 complete deliveries, including all words and sentences, survived save and reload
+PASS 284 offline speech resources loaded from the release

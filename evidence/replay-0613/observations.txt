@@ -1,0 +1,74 @@
+[driving]
+city L1 after 3 taps=(0.0, 0.075, -40.37356) after 6 more A taps=(0.0, 0.075, -40.39356) moved_m=0.02000427246094
+city L1 after 1.5 seconds of Space=(0.0, 0.075, -52.06866)
+city L3 no input 25s >5m steps=10 frames=[440, 551, 662, 773, 884, 995, 1106, 1217, 1328, 1439]
+stunt L3 no input 25s >5m steps=8 frames=[587, 713, 839, 965, 1091, 1217, 1343, 1469]
+track L3 no input 25s >5m steps=10 frames=[440, 551, 662, 773, 884, 995, 1106, 1217, 1328, 1439]
+blocks L3 no input 25s >5m steps=10 frames=[440, 551, 662, 773, 884, 995, 1106, 1217, 1328, 1439]
+city L3 turning max upward step_m=3.67499995231628 frame=440
+stunt L3 turning max upward step_m=5.70068168640137 frame=238
+L5 Shift held, first target=A stopped=true
+with Shift + A, still stopped=true trials=0 same_retry_prompt=true
+released Shift then A, still stopped=false trials=1
+route=1 L2 drive_only=true no_input_laps=1 length_m=3059.82 ticks=10458 stars=24/40 stamps=8/8 trials=0
+route=2 L2 drive_only=true no_input_laps=1 length_m=4214.3 ticks=15572 stars=24/40 stamps=8/8 trials=0
+route=3 L2 drive_only=true no_input_laps=1 length_m=4566.79 ticks=17147 stars=24/40 stamps=8/8 trials=0
+DRIVING MEASUREMENTS COMPLETE
+
+[learning]
+PARENT draft_minutes=8 shown_minutes=15 saved_minutes=15 low=true saved_banner=true
+SCHOOL before_reselect target=A first=X hint=1
+SCHOOL after_reselect target=A first=A hint=0 result=independent
+CUTOFF from=letters seconds_left=179.73 after_back=letters
+CUTOFF after_pick=course new_course=true
+CUTOFF from=library seconds_left=179.72 after_back=library
+AUDIO scene=castle speaking=true speech_ended=false latency_ms=650
+CASTLE before_home target=D first=Z hint=2
+CASTLE after_home target=D first=D hint=0 result=independent
+DRIVE target=W W_held=true stopped=true release_fence=false
+DRIVE target=A W_held=true stopped=true release_fence=false
+DRIVE W_and_A_held stopped=false speed_mps=21.00
+AUDIO scene=road speaking=true speech_ended=false latency_ms=583
+LEARNING probes_complete
+
+[ui]
+MECH after launch fraction=0.0 lights=5
+MECH after 60 ticks fraction=0.24583333333333 lights=5
+MECH after reverse fraction=0.24583333333333 lights=0
+PALACE stars=7 built=9 lanterns=true
+PALACE advertised=7/7   去看灯会  ▶
+PALACE after button room=build built=0 lanterns=false
+ROAD hint=0 first A result=independent
+ROAD hint=1 first A result=assisted
+ROAD same caption text and rectangles in H0/H1=true
+UI MEASUREMENTS COMPLETE
+
+[frames]
+Build 0.6.13
+SCREEN home mode=home size=(1280, 800) buttons=6 focusable=0 labels=["家长", "退出", "", "男孩   ·   小小车库    ▶", "", "女孩   ·   星光城堡    ▶"] save=0
+SCREEN garage mode=garage size=(1280, 800) buttons=18 focusable=0 labels=["重听", "Ⅱ", "车型图鉴", "看车尾", "回首页", "连打练习", "字母闯关", "练习室", "收藏", "开车地图", "改装", "骑摩托", "装轮胎", "A   亮灯", "S   转轮", "D   尾翼", "环岛长途", "出发   ▶"] save=0
+GARAGE after Tab + Right focus=none mode=garage
+SCREEN map mode=regions size=(1280, 800) buttons=11 focusable=0 labels=["重听", "Ⅱ", "环岛长途    ▶", "雪山邮路    ▶", "星夜花城    ▶", "", "", "", "", "", ""] save=0
+MAP after Left,Tab,Space focus=none mode=regions
+SCREEN coast mode=free size=(1280, 800) buttons=8 focusable=0 labels=["重听", "Ⅱ", "回车库", "回正", "−", "＋", "只开车", ""] save=0
+SCREEN letter mode=free size=(1280, 800) buttons=5 focusable=0 labels=["重听", "Ⅱ", "回车库", "", "看提示"] save=0
+SCREEN won mode=free size=(1280, 800) buttons=8 focusable=0 labels=["重听", "Ⅱ", "回车库", "回正", "−", "＋", "只开车", ""] save=0
+SCREEN wall mode=ask size=(1280, 800) buttons=4 focusable=0 labels=["重听", "Ⅱ", "回车库", "看提示"] save=0
+SCREEN crash mode=drive size=(1280, 800) buttons=6 focusable=0 labels=["重听", "Ⅱ", "回车库", "环岛长途", "下一个字母   ▶", "字母闯关"] save=0
+SCREEN road1 mode=free size=(1280, 800) buttons=6 focusable=0 labels=["重听", "Ⅱ", "回车库", "回正", "−", "＋"] save=0
+SCREEN road2 mode=free size=(1280, 800) buttons=6 focusable=0 labels=["重听", "Ⅱ", "回车库", "回正", "−", "＋"] save=0
+SCREEN road3 mode=free size=(1280, 800) buttons=6 focusable=0 labels=["重听", "Ⅱ", "回车库", "回正", "−", "＋"] save=0
+SCREEN city mode=free size=(1280, 800) buttons=6 focusable=0 labels=["重听", "Ⅱ", "回车库", "复位", "−", "＋"] save=0
+SCREEN track mode=free size=(1280, 800) buttons=6 focusable=0 labels=["重听", "Ⅱ", "回车库", "复位", "−", "＋"] save=0
+SCREEN stunt mode=free size=(1280, 800) buttons=6 focusable=0 labels=["重听", "Ⅱ", "回车库", "复位", "−", "＋"] save=0
+SCREEN base mode=robot size=(1280, 800) buttons=9 focusable=0 labels=["重听", "Ⅱ", "还原", "下一步", "上一步", "慢动作", "跳到末尾", "再看一次", "回库"] save=0
+SCREEN blocks mode=free size=(1280, 800) buttons=6 focusable=0 labels=["重听", "Ⅱ", "回车库", "复位", "−", "＋"] save=0
+SCREEN bike mode=garage size=(1280, 800) buttons=18 focusable=0 labels=["重听", "Ⅱ", "车型图鉴", "看车尾", "回首页", "连打练习", "字母闯关", "练习室", "收藏", "开车地图", "改装", "开汽车", "装轮胎", "A   亮灯", "S   转轮", "D   风挡", "环岛长途", "出发   ▶"] save=0
+SCREEN bike_road mode=free size=(1280, 800) buttons=8 focusable=0 labels=["重听", "Ⅱ", "回车库", "回正", "−", "＋", "只开车", ""] save=0
+SCREEN castle mode=castle size=(1280, 800) buttons=13 focusable=0 labels=["回首页", "", "连打练习", "自由玩", "Ⅱ", "", "搭城堡", "试衣间", "公主彩妆", "去餐厅", "去卧室", "小花房", "找小兔"] save=0
+SCREEN dress mode=castle size=(1280, 800) buttons=20 focusable=0 labels=["回首页", "", "连打练习", "自由玩", "Ⅱ", "礼服图册", "换裙子", "换发型", "换头饰", "上一套", "下一套", "0/7   搭城堡  ▶", "", "搭城堡", "试衣间", "公主彩妆", "去餐厅", "去卧室", "小花房", "找小兔"] save=0
+SCREEN gallery mode=castle size=(1280, 800) buttons=12 focusable=0 labels=["返回试衣间", "玫瑰公主", "紫藤花语", "冰雪公主", "珍珠海湾", "天鹅湖", "杏花春风", "铃兰森林", "星月斗篷", "晨曦金纱", "蝴蝶花园", "樱桃乐章"] save=0
+SCREEN flowers mode=castle size=(1280, 800) buttons=17 focusable=0 labels=["回首页", "", "连打练习", "自由玩", "Ⅱ", "✓  粉玫瑰", "紫玫瑰", "蓝玫瑰", "0/7   搭城堡  ▶", "", "搭城堡", "试衣间", "公主彩妆", "去餐厅", "去卧室", "小花房", "找小兔"] save=0
+SCREEN rabbit mode=castle size=(1280, 800) buttons=14 focusable=0 labels=["回首页", "", "连打练习", "自由玩", "Ⅱ", "0/7   搭城堡  ▶", "", "搭城堡", "试衣间", "公主彩妆", "去餐厅", "去卧室", "小花房", "找小兔"] save=0
+SCREEN eat mode=castle size=(1280, 800) buttons=17 focusable=0 labels=["回首页", "", "连打练习", "自由玩", "Ⅱ", "松饼", "蛋糕", "面包", "0/7   搭城堡  ▶", "", "搭城堡", "试衣间", "公主彩妆", "去餐厅", "去卧室", "小花房", "找小兔"] save=0
+END capture

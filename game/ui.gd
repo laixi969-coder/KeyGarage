@@ -73,7 +73,7 @@ func button(t,x,y,w,action,bg=NAVY,sz=25,h=68,read=""):
 	c.add_theme_font_override("font",font)
 	c.add_theme_font_size_override("font_size",sz)
 	var fg=Color(INK) if Color(bg).get_luminance()>.39 else Color(WHITE)
-	for key in ["font_color","font_hover_color","font_pressed_color"]: c.add_theme_color_override(key,fg)
+	for key in ["font_color","font_focus_color","font_hover_color","font_pressed_color"]: c.add_theme_color_override(key,fg)
 	var base=rect(x,y,w,h,bg,mini(24,h/2),"ffffff33",6)
 	c.add_theme_stylebox_override("normal",base)
 	var bright=base.duplicate()

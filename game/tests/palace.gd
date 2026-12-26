@@ -68,8 +68,23 @@ func run():
 		order+=g.palace.question.get("target","?")
 		await answer()
 		if i==4:await shot("towers")
+		if i==5 and DisplayServer.get_name()=="headless":
+			var waiting=g.palace.question.target
+			check(g.palace.hint==0,"third pass starts without a hint")
+			await frames(384)
+			check(g.palace.hint>=2,"waiting reveals the keyboard before any first press")
+			await press("回首页")
+			var saved=g.db.load_profile(palace_id)
+			check(saved.checkpoint.get("target")==waiting and saved.checkpoint.get("hint",0)>=2 and not saved.checkpoint.has("attempt"),"saved help contains no fabricated key")
+			g.guardian.family.activate_profile(saved)
+			d=g.p.palace
+			await press("女孩   ·   星光城堡    ▶")
+			check(g.palace.question.target==waiting and g.palace.hint>=2,"returning home cannot erase a revealed keyboard")
 	check(order=="ASDSDADAS" and d.built==9 and g.p.awards.has("palace") and g.lesson.total(g.p)==3,"nine steps finish the castle with three interleaved letters "+order)
 	check(g.p.trials[0].first_key=="X" and g.p.trials[0].result=="assisted","switching rooms cannot erase a first attempt")
+	if DisplayServer.get_name()=="headless":
+		var trial=g.p.trials[6]
+		check(trial.first_key==trial.target and trial.result=="assisted","a correct key after a revealed hint is still assisted")
 	await shot("built")
 	await press("试衣间")
 	await shot("rose")

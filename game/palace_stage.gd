@@ -250,13 +250,16 @@ func show_room(w,data,room,animate=false):
 	elapsed=0. if animate and not still else 1.
 	advance(0.)
 
+func sway_lamps(group,dt):
+	if still:return
+	lantern_time=fmod(lantern_time+dt,TAU*2.)
+	for lamp in group.get_children():
+		var phase=lamp.get_index()*2.4
+		lamp.position.y=lamp.get_meta("rest")+.083*sin(lantern_time*1.5+phase)
+		lamp.rotation.z=.086*cos(lantern_time+phase)
+
 func advance(dt):
-	if not still and lanterns.visible:
-		lantern_time=fmod(lantern_time+dt,TAU*2.)
-		for lamp in lanterns.get_children():
-			var phase=lamp.get_index()*2.4
-			lamp.position.y=lamp.get_meta("rest")+.083*sin(lantern_time*1.5+phase)
-			lamp.rotation.z=.086*cos(lantern_time+phase)
+	if lanterns.visible:sway_lamps(lanterns,dt)
 	if still or elapsed>=1.:return
 	elapsed=minf(1.,elapsed+dt*1.18)
 	if latest:

@@ -1,4 +1,10 @@
-# 小小车库 KeyGarage · Mac 0.6.11
+# 小小车库 KeyGarage · Mac 0.6.17
+
+**男孩 · 小小车库**　车库按 M 选地图。「选站出发」可以从四条长路的任一站正跑或反跑。汽车换道蓄力后松方向键，摩托按箭头连续换边。自由驾驶和比赛使用各自的规则。
+
+**女孩 · 星光城堡**　「我的搭配」支持收藏造型。「花园剧场」可以改编三幕戏，演完才替换上次作品。小兔工坊可以配点心或编排灯序。
+
+[0.6.17 对抗审查与复测](evidence/review-0617/README.md) · [峡谷和剧场实机画面](evidence/replay-0616/README.md) · [开发维护](docs/开发维护.md)
 
 **开发版实机画面**　[跑车和机甲](evidence/touring/car_pair.png) · [摩托车和机甲](evidence/touring/moto_pair.png) · [跑车上路](evidence/touring/car_road.png) · [摩托上路](evidence/touring/moto_road.png)
 

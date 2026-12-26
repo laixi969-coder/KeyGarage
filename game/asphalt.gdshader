@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 uniform bool stretch=false;
+uniform int climate=1;
 varying vec3 ground;
 void vertex(){
 	ground=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
@@ -26,6 +27,25 @@ void fragment(){
 		albedo*=.77+.38*grit+.157*aggregate+striation+shoulder*.165;
 		ROUGHNESS=.625+.17*grit+.12*shoulder;
 		SPECULAR=.31;
+		if(stretch){
+			// A satin wheel track and a coarser strip of gravel beside the guardrail.
+			float wheel=1.-smoothstep(.10,.48,abs(abs(abs(UV.y)-4.25)-.88));
+			float edge=smoothstep(5.9,7.5,abs(UV.y));
+			ROUGHNESS-=wheel*.13;
+			if(climate==2){
+				albedo=mix(albedo*vec3(.97,1.08,1.23),vec3(.36,.47,.59),edge*(.5+.1*aggregate));
+				ROUGHNESS-=.076;
+			}
+			if(climate==3){
+				ROUGHNESS-=.113;
+				albedo+=edge*vec3(.013,.018,.07);
+			}
+			if(climate==4){
+				albedo=mix(albedo,vec3(.36,.14,.08),edge*(.45+.12*aggregate));
+				SPECULAR=.21;
+				ROUGHNESS+=.074;
+			}
+		}
 	}
 	ALBEDO=albedo;
 }

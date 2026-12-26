@@ -1,0 +1,26 @@
+# 0.6.16 baseline only. FAIL identifies the behaviour reproduced before the fix.
+RUN boundaries
+FAIL finished stop cannot be scored again via road
+FAIL finished stop cannot be scored again via wall
+FAIL same manual letter and wall keep one first input
+FAIL expiration retires garage controls in the same frame
+FAIL queued input cannot start or score a task at zero time
+FAIL early rest retires unlocked controls before the next event
+FAIL early rest cannot be undone by a queued click
+FAIL reopening after eight minutes cannot restore a fractional frame
+FAIL unavailable audio respects disabled letter practice
+FAIL stale fallback action cannot open a disabled course
+RUN chase
+CUT bike=false brake_tick=54 player_m=6.38115524009803 partner_m=6.20769834518433
+FAIL cutting back and braking cannot teleport either vehicle
+RUN run
+FAIL damaged primary still restores the previous distinct coins and first attempt
+FAIL a second departure cannot cover an invalid station
+FAIL reject malformed departure card
+FAIL city cannot be a long-road task
+RUN lookbook
+FAIL a family reminder keeps the unsaved outfit open without collecting it
+RUN palace
+FAIL saved help contains no fabricated key
+FAIL returning home cannot erase a revealed keyboard
+FAIL a correct key after a revealed hint is still assisted

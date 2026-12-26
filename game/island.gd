@@ -22,6 +22,7 @@ func wayside(kind,x,h,z=0.,bottom=-.24):
 var strips=SurfaceTool.new()
 var w
 var route
+var canyon
 var base=Transform3D.IDENTITY
 
 func prop(x,y,z,dims,color,kind="box",rot=Vector3.ZERO):
@@ -45,10 +46,11 @@ func flush(material):
 		var batch=MultiMeshInstance3D.new()
 		batch.multimesh=mm
 		batch.material_override=foliage if kind=="foliage" else material
+		if kind in ["mesa","spire"]:batch.material_override=canyon.stone
 		if kind=="foliage":
 			batch.extra_cull_margin=16.
 			batch.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		batch.visibility_range_end=277
+		batch.visibility_range_end=405 if kind in ["mesa","spire"] else 277
 		w.scenery.add_child(batch)
 	batches.clear()
 
@@ -85,13 +87,20 @@ func build(world,coast):
 	var sea=w.make(w.scenery,Vector3(0,-1.1,0),Vector3(2680,1,2680),"12b8d0")
 	var water=ShaderMaterial.new()
 	water.shader=preload("res://ocean.gdshader")
+	water.set_shader_parameter("still_water",w.low)
+	water.set_shader_parameter("climate",coast.route_id)
 	sea.material_override=water
 	sea.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	strips.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var step=route.length/960.
+	if route.route_id==route.Route.CANYON:
+		canyon=preload("res://canyon.gd").new()
+		w.scenery.add_child(canyon)
+		canyon.setup(self,step)
 	var frame=route.frame(0)
 	for stop in 8:
 		var section=route.districts[stop]
+		var soil=("89ad63" if section==7 else "db8755") if canyon else GROUND[section]
 		for j in 120:
 			var i=stop*120+j
 			var next=route.frame((i+1)*step)
@@ -106,7 +115,7 @@ func build(world,coast):
 				var x=s*7.6
 				strip(frame,next,x-.12,.026,x+.12,.026,YELLOW)
 				strip(frame,next,x-.48,.026,x-.36,.026,WHITE)
-				var edge=route.COLORS[stop] if j%6<3 else WHITE
+				var edge=route.COLORS[route.stop_index(stop)] if j%6<3 else WHITE
 				prop(s*8.23,.37,0,Vector3(.54,.76,step*1.18),edge)
 				prop(s*8.22,.773,0,Vector3(.45,.056,step*1.18),"dce7f1")
 				if j%4==0:
@@ -114,9 +123,9 @@ func build(world,coast):
 					prop(s*8.23,1.216,.186,Vector3(.24,.159,.04),YELLOW)
 				if section!=3:
 					var a=9. if section==0 and s>0 else 31.
-					strip(frame,next,minf(0,s*a),-.17,maxf(0,s*a),-.17,GROUND[section])
+					strip(frame,next,minf(0,s*a),-.17,maxf(0,s*a),-.17,soil)
 					var drop=-53.
-					strip(frame,next,minf(s*a,s*(a+9)),drop if s<0 else -.17,maxf(s*a,s*(a+9)),-.17 if s<0 else drop,GROUND[section])
+					strip(frame,next,minf(s*a,s*(a+9)),drop if s<0 else -.17,maxf(s*a,s*(a+9)),-.17 if s<0 else drop,soil)
 			# Scenery stands upright even on grades.
 			base.basis=Basis(Vector3.UP,atan2(mid.basis.z.x,mid.basis.z.z))
 			scene(stop,j)
@@ -136,6 +145,7 @@ func build(world,coast):
 	var terrain=ShaderMaterial.new()
 	terrain.shader=preload("res://asphalt.gdshader")
 	terrain.set_shader_parameter("stretch",true)
+	terrain.set_shader_parameter("climate",route.route_id)
 	surface.material_override=terrain
 	surface.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	w.scenery.add_child(surface)
@@ -143,7 +153,7 @@ func build(world,coast):
 
 func scene(stop,j):
 	var section=route.districts[stop]
-	var accent=route.COLORS[stop]
+	var accent=route.COLORS[route.stop_index(stop)]
 	if j==7:
 		for s in [-1,1]:
 			prop(8.4*s,3.85,0,Vector3(.9,7.9,1.2),INK)
@@ -155,9 +165,12 @@ func scene(stop,j):
 		sign.font_size=104
 		sign.pixel_size=.013
 		sign.outline_size=0
-		sign.text="0%d   /   08"%(stop+1)
+		sign.text="0%d   /   08"%(route.stop_index(stop)+1)
 		sign.transform=base.translated_local(Vector3(0,7.35,.71))
 		w.scenery.add_child(sign)
+	if canyon:
+		canyon.scene(self,stop,j)
+		return
 	if section in [1,6,7] and j==52:
 		prop(-28,23,0,Vector3(4,3,4),"945129")
 		for k in 8:
@@ -349,7 +362,7 @@ func pickups():
 		item.visibility_range_begin=8.
 		item.visibility_range_end=140
 		item.scale=Vector3.ONE*.69
-		w.scenery.add_child(item)
+		route.pickups.add_child(item)
 		route.stars.append(item)
 
 func prepare_foliage(night):

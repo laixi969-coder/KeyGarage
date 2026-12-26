@@ -3,6 +3,7 @@ extends RefCounted
 const VERSION = 1
 const Vocabulary=preload("res://core/vocabulary.gd")
 const Gowns=preload("res://core/gowns.gd")
+const Notes=preload("res://core/notes.gd")
 const UNREADABLE="存档无法读取，已保留原文件"
 const MAX_BYTES = 12*1024*1024
 var root := "user://profiles/"
@@ -129,16 +130,23 @@ func expire_details():
 				retention_warning=true
 	error=""
 
-# A v1 reader only knows the first three dresses. Keep a compatible
-# colour on disk, with the full slot alongside it. Never mutate live clothes.
+# A v1 reader only knows three dresses and three roads. Keep their short
+# formats on disk. Never mutate the live profile for the benefit of old builds.
 func snapshot_body(p):
+	var copy=p.duplicate()
 	var outfit=p.get("palace",{})
 	var slot=outfit.get("dress",0) if outfit is Dictionary else 0
-	if not whole(slot,3,Gowns.SETS.size()-1):return JSON.stringify(p)
-	var copy=p.duplicate()
-	copy.palace=outfit.duplicate()
-	copy.palace.gown=slot
-	copy.palace.dress=Gowns.legacy_slot(slot)
+	if whole(slot,3,Gowns.SETS.size()-1):
+		copy.palace=outfit.duplicate()
+		copy.palace.gown=slot
+		copy.palace.dress=Gowns.legacy_slot(slot)
+	var d=p.get("dispatch",{})
+	if d is Dictionary and d.get("zone")=="track" and d.get("island")==true and d.has("station") and d.has("backward") and d.has("route") and not p.has("road_start"):
+		copy.dispatch=d.duplicate()
+		copy.road_start={"route":d.route,"station":d.station,"backward":d.backward,"card":d.get("card")}
+		copy.dispatch.erase("station")
+		copy.dispatch.erase("backward")
+		if whole(d.route,4,4):copy.dispatch.erase("route")
 	return JSON.stringify(copy)
 
 func write(path:String, p:Dictionary) -> bool:
@@ -149,6 +157,26 @@ func write(path:String, p:Dictionary) -> bool:
 	f.store_string(JSON.stringify({"version":VERSION,"body":body,"digest":body.sha256_text()}))
 	f.close()
 	return not read(path,p.id,body).is_empty()
+
+# JSON reads every number as a float. Deep dictionary equality treats
+# rebuilt integer fields as edits, losing the last distinct recovery point.
+static func same_progress(a,b):
+	if typeof(a)!=typeof(b):
+		return (a is int and b is float or a is float and b is int) and a==b
+	if a==b:return true
+	# Fractional play time can round at the last decimal written to disk.
+	if a is float:return JSON.stringify(a)==JSON.stringify(b)
+	if a is Dictionary:
+		if a.size()!=b.size():return false
+		for key in a:
+			if not b.has(key) or not same_progress(a[key],b[key]):return false
+		return true
+	if a is Array:
+		if a.size()!=b.size():return false
+		for i in a.size():
+			if not same_progress(a[i],b[i]):return false
+		return true
+	return false
 
 func commit_snapshot(p:Dictionary) -> bool:
 	error=""
@@ -165,7 +193,7 @@ func commit_snapshot(p:Dictionary) -> bool:
 	trim(p)
 	# Opening a profile or returning home must not rotate away the last
 	# distinct recovery point. Keep the first backup on a new profile.
-	if previous and backup and previous==p:return true
+	if previous and backup and same_progress(previous,p):return true
 	var temp=dir+"save.tmp"
 	if FileAccess.file_exists(temp):
 		# After interruption this file can be the only readable copy.
@@ -268,19 +296,55 @@ func whole(n,lo=0,hi=100000000000):
 
 func validated(p):
 	if not p or p.theme not in ["comet","castle"] or p.nickname.length()>10:return {}
-	if p.has("notebook") and not preload("res://core/notes.gd").valid(p.notebook):return {}
+	if p.has("notebook") and not Notes.valid(p.notebook):return {}
+	# A v1 reader can replace or finish a task without removing its departure.
+	# Validate the two formats separately before matching them by task and route.
+	var start=p.get("road_start",{})
+	if p.has("road_start"):
+		if not start is Dictionary or start.size()!=4 or not Notes.valid_card(start.get("card")):return {}
+		if not whole(start.get("route"),1,4) or not whole(start.get("station"),0,7) or not start.get("backward") is bool:return {}
+		p.erase("road_start")
 	if p.has("dispatch"):
 		var d=p.dispatch
 		if not d is Dictionary or p.theme!="comet":return {}
-		if d.has("route"):
-			if d.size()!=7 or not whole(d.route,1,3) or d.get("zone")!="track" or d.get("island")!=true:return {}
-		elif d.size()!=6:return {}
-		if not preload("res://core/notes.gd").valid_card(d.get("card")) or d.get("zone") not in ["city","track","stunt","blocks"]:return {}
+		if not Notes.valid_card(d.get("card")) or d.get("zone") not in ["city","track","stunt","blocks"]:return {}
 		for field in ["island","review","helped","corrected"]:
 			if not d.get(field) is bool:return {}
+		if d.island and d.zone!="track":return {}
+		if d.has("route"):
+			if not d.island:return {}
+			if d.has("station"):
+				if start or d.size()!=9 or not whole(d.route,1,4) or not whole(d.station,0,7) or not d.get("backward") is bool:return {}
+			elif d.size()!=7 or not whole(d.route,1,3):return {}
+		elif d.size()!=6:return {}
+		if start and start.card==d.card and d.island and d.get("route",4)==start.route:
+			d.route=int(start.route)
+			d.station=int(start.station)
+			d.backward=start.backward
 	var palace=p.get("palace",{})
 	if not palace is Dictionary:return {}
 	if not whole(palace.get("dress",0),0,Gowns.SETS.size()-1):return {}
+	var styles=[]
+	if palace.has("looks"):
+		var looks=palace.looks
+		if not looks is Array or looks.size()!=3:return {}
+		for style in looks:
+			if not style is Dictionary:return {}
+			if not style.is_empty():styles.append(style)
+	if palace.has("show"):
+		var play=palace.show
+		if p.theme!="castle" or not play is Dictionary or play.size()!=2:return {}
+		if not play.get("acts") is Array or play.acts.size()!=3 or not play.get("costume") is Dictionary:return {}
+		for i in 3:
+			if not whole(play.acts[i],0,2):return {}
+			play.acts[i]=int(play.acts[i])
+		styles.append(play.costume)
+	for style in styles:
+		if style.size()!=Gowns.FIELDS.size():return {}
+		for field in Gowns.FIELDS:
+			var limit=Gowns.SETS.size()-1 if field=="dress" else 2
+			if not whole(style.get(field),0,limit):return {}
+			style[field]=int(style[field])
 	if palace.has("gown"):
 		if not whole(palace.gown,3,Gowns.SETS.size()-1) or not whole(palace.get("dress"),0,2):return {}
 		# If the old app switched dresses, honour the newly chosen colour.

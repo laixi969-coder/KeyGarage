@@ -1,5 +1,7 @@
 extends RefCounted
 
+const FIELDS=["dress","hair","crown","cheek","lips","sticker"]
+
 # Persistent dress numbers are append-only. The original three slots stay put.
 # sheet and side identify a full outfit. face is the eye centre within its
 # 768 x 1024 cell, used for makeup and independently chosen hair.

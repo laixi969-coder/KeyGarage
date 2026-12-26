@@ -276,7 +276,7 @@ func play():
 	if typing.pending(self):
 		for z in [p.dispatch.zone,"track","city","stunt","blocks"]:
 			if garage.allowed(z):
-				garage.select(z,p.dispatch.get("route",int(p.dispatch.island)))
+				garage.select(z,p.dispatch.get("route",int(p.dispatch.island)),p.dispatch.get("station",0),p.dispatch.get("backward",false))
 				return
 		garage.regions()
 		return
@@ -345,7 +345,7 @@ func finish():
 	lesson.record(p,{"skill":p.checkpoint.get("skill","symbol."+target),"day":clock.date,"shown":shown_at,"first_at":first_at,"speech_end":speech_end,"latency":int(reaction*1000),"target":target,"first_key":first,"hint":hint,"result":result,"zone":world.zone,"id":db.id(),"at":int(Time.get_unix_time_from_system())})
 	rally.cleared=new_key and lesson.complete(p,rally.current)
 	if result=="independent":Rewards.earn(p,"solo",0)
-	p.checkpoint={}
+	Lesson.finish_stop(p,target)
 	save()
 	world.target.hide()
 	world.car.lamp(true)
@@ -363,6 +363,9 @@ func on_hit():
 	draw_ui()
 
 func free_key(k):
+	if k==KEY_M:
+		garage.regions()
+		return
 	if k!=KEY_SPACE:
 		lesson.action(p,str(k))
 	if not p.has("actions"):p.actions=[]
@@ -392,7 +395,7 @@ func titlebar():
 	ui.text(prompt,122,32,257,68,26)
 	ui.button("重听",411,32,93,repeat_instruction,UI.NAVY,23,68,"再听一次")
 	ui.button("Ⅱ",1178,32,74,pause_game,UI.NAVY,30,68,"暂停")
-	if reminder:
+	if reminder and mode!="regions":
 		ui.panel(434,119,412,59,UI.SUN)
 		ui.text(reminder,434,119,412,59,23,UI.INK)
 	elif note:
@@ -457,6 +460,8 @@ func draw_ui():
 			if clock.left>180 and not p.settings.get("no_class",false):ui.button("练习室",31,235,180,school.open,UI.SKY,24,68,"练习室")
 			if school.available("plan") and school.Plan.current(p) and clock.left>180:ui.button("小任务",31,320,180,school.do_plan,UI.SUN,24,68,"小任务")
 			ui.button("收藏",1090,352,156,func():school.page=0;show_mode("album","看看收藏"),UI.WHITE,26,68,"收藏")
+			ui.panel(1130,143,76,34,UI.NAVY,11,"ffffff77")
+			ui.text("按 M",1130,143,76,34,20,UI.WHITE)
 			ui.button("开车地图",1090,182,156,garage.regions,UI.SUN,26,68,"选个地方玩")
 			ui.button("改装",1090,267,156,garage.style,UI.WHITE,26,68,"改装" if world.car.biking else "改装跑车")
 			ui.button("开汽车" if world.car.biking else "骑摩托",1090,437,156,garage.select_vehicle.bind(not world.car.biking),UI.SKY,26,68)
@@ -568,7 +573,10 @@ func _input(e):
 				else:wheel_drag.position=Vector2(206,444)
 	if e is InputEventKey:
 		if e.pressed and e.keycode==KEY_ESCAPE and not e.echo:
+			if e.meta_pressed or e.ctrl_pressed or e.alt_pressed:return
 			if paused:resume()
+			elif mode=="regions" and garage.choosing:garage.regions()
+			elif mode=="regions":open_garage()
 			elif mode=="castle" and palace.gallery:palace.toggle_gallery(self)
 			else:pause_game()
 			return
@@ -595,7 +603,15 @@ func _input(e):
 				elif k==KEY_SPACE:open_garage()
 			"castle":palace.key(self,k)
 			"typing":typing.key(self,k)
-			"garage":free_key(k)
+			"regions":
+				if garage.choosing and k>=KEY_1 and k<=KEY_8:
+					garage.start_station(k-KEY_1)
+					get_viewport().set_input_as_handled()
+			"garage":
+				free_key(k)
+				# When Blocks is closed, Space can open the map itself.
+				# Do not also dispatch that press to the newly focused route.
+				if mode=="regions":get_viewport().set_input_as_handled()
 			"rally":
 				if k==KEY_SPACE:rally.start(self)
 			"ask":
@@ -768,8 +784,9 @@ func end_day():
 		return
 	world.enter("garage",p)
 	ritual=0.
-	step=-1
-	mode="wash"
+	# Detach the previous controls before another input can arrive in this frame.
+	step=0
+	show_mode("wash","回到车库")
 
 func review():
 	if not save():return

@@ -9,16 +9,20 @@ func check(ok,label):
 	print("PASS " if ok else "FAIL ",label)
 	if not ok:failed=true
 
-func key(k,down,echo=false):
+func key(k,down,echo=false,shift=false):
 	var e=InputEventKey.new()
 	e.physical_keycode=k
 	e.pressed=down
 	e.echo=echo
+	e.shift_pressed=shift
 	g._input(e)
 
 func tap(k):
 	key(k,true)
 	key(k,false)
+
+func caption(text):
+	return g.ui.get_children().any(func(node):return node is Label and node.text==text)
 
 func press(text):
 	for node in g.ui.get_children():
@@ -95,6 +99,9 @@ func run():
 		check(g.mode=="free" and letter=="A" and not g.garage.drive.in_air,"automatic first letter in "+zone)
 		tap(KEY_A)
 		check(g.p.trials.size()==1 and g.p.trials[0].zone==zone and g.mode=="free","one answer in "+zone)
+		if zone=="track":
+			await frames(15)
+			check(g.keys.down(KEY_SPACE) and g.world.speed>7,"holding Space across a sign keeps acceleration")
 	fresh()
 	g.garage.select("track",true)
 	key(KEY_A,true)
@@ -145,17 +152,59 @@ func run():
 
 	fresh(4)
 	g.p.settings.letters="W"
+	g.p.settings.guide=1
 	g.garage.select("track",true)
 	key(KEY_W,true)
 	check(await next_sign()=="W" and g.p.trials.is_empty() and g.world.speed==0,"manual throttle and custom letter pool")
+	check(caption("先松开 W") and g.voice.last=="松开按键","held throttle shows a release instruction")
 	key(KEY_W,true,true)
-	check(g.p.trials.is_empty() and g.world.speed==0,"held W cannot serve as an answer")
+	tap(KEY_X)
+	await frames(390)
+	check(g.p.trials.is_empty() and g.world.speed==0 and g.p.checkpoint.hint==1 and not g.p.checkpoint.has("attempt"),"held W freezes hints and ignores stray input")
 	key(KEY_W,false)
+	await frames(2)
+	check(caption("左手区") and g.voice.last=="找一找 W","W release restores the left-hand cue")
 	key(KEY_UP,true)
 	key(KEY_W,true)
 	key(KEY_UP,false)
 	check(not g.keys.down(KEY_W) and g.p.trials.size()==1,"letter used to answer cannot become throttle")
+	check(g.p.trials.size()==1 and g.p.trials[0].first_key=="W" and g.p.trials[0].latency<100,"release wait is excluded from reaction time")
 	key(KEY_W,false)
+	fresh(5)
+	g.garage.select_vehicle(true)
+	g.p.settings.letters="J"
+	g.p.settings.guide=1
+	g.garage.select("track",2)
+	key(KEY_SHIFT,true,false,true)
+	check(await next_sign()=="J" and caption("先松开 Shift"),"motorcycle boost explains how to release Shift")
+	key(KEY_J,true,false,true)
+	key(KEY_SHIFT,false)
+	await frames(2)
+	check(caption("先松开 J") and g.world.speed==0 and not g.p.trials,"holding the target after Shift keeps the same stop")
+	key(KEY_J,false)
+	await frames(2)
+	check(caption("右手区") and not caption("左手区"),"J shows only the right-hand cue")
+	tap(KEY_J)
+	check(g.p.trials.size()==1 and g.p.trials[0].first_key=="J" and not g.p.checkpoint,"a new J press clears the original checkpoint exactly once")
+	fresh()
+	g.p.checkpoint={"target":"A","hint":0,"zone":"track","skill":"symbol.A"}
+	g.garage.select("track",1)
+	check(caption("停车找键") and not caption("左手区") and not caption("Q"),"unassisted sign omits side and keyboard")
+	key(KEY_SHIFT,true,false,true)
+	await frames(2)
+	check(caption("先松开 Shift"),"boost pressed during a stop also prompts release")
+	key(KEY_SHIFT,false)
+	await frames(2)
+	press("看提示")
+	check(caption("Q") and caption("P") and not caption("左手区"),"stronger hint keeps the full letter keyboard")
+	g.voice.enabled=true
+	g.repeat_instruction()
+	var reading=g.voice.speaking()
+	g.garage.letters.tick(g,1.)
+	tap(KEY_A)
+	check(reading and g.p.trials.size()==1 and g.p.trials[0].latency<100,"speaking time is excluded even on an early answer")
+	g.voice.enabled=false
+	g.voice.stop()
 	fresh(4)
 	g.garage.select("track",true)
 	key(KEY_UP,true)

@@ -2,9 +2,19 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 GODOT="${GODOT:-$ROOT/.tools/Godot.app/Contents/MacOS/Godot}"
+# Exported builds exclude tests. Load only the harness from the checkout,
+# leaving every res:// game dependency in the exported PCK.
+runner=("$GODOT" --headless --path "$ROOT/game")
+tests=res://tests
+if [[ -n "${KEYGARAGE_APP:-}" ]]; then
+  runner=("$KEYGARAGE_APP/Contents/MacOS/KeyGarage" --headless)
+  tests="$ROOT/game/tests"
+fi
+profile="$(mktemp -d)"
+export HOME="$profile" KEYGARAGE_TEMP="$profile"
 LOG="${1:-$ROOT/.tools/suite.log}"
 : > "$LOG"
-for suite in run guard rules play motion handling growth parent_flow family navigation extended audit rally coast passing road_letters motorcycle palace rest notes continuity speech; do
+for suite in run guard rules play motion handling technique growth parent_flow family navigation extended audit boundaries rally coast itinerary passing challenge chase lead road_letters motorcycle palace palace_play theatre lookbook school_return parent_drafts rest notes continuity speech; do
   # A frame limit may exit Godot successfully even if an awaited action never arrived.
   timing=(--fixed-fps 60)
   frames=12000
@@ -21,8 +31,19 @@ for suite in run guard rules play motion handling growth parent_flow family navi
     navigation) expected="PASS close parent";;
     extended) expected="PASS parent extra time";;
     audit) expected="PASS audit complete";;
+    boundaries) expected="PASS boundaries complete";;
     rally) expected="PASS rally complete";;
     coast) expected="PASS coast complete";;
+    chase) expected="PASS chase complete"; frames=24000;;
+    palace_play) expected="PASS palace play complete";;
+    lead) expected="PASS lead complete"; frames=31000;;
+    technique) expected="PASS technique complete";;
+    itinerary) expected="PASS itinerary complete"; frames=5000;;
+    theatre) expected="PASS theatre complete"; frames=5000;;
+    lookbook) expected="PASS lookbook complete";;
+    school_return) expected="PASS school return complete";;
+    parent_drafts) expected="PASS parent drafts complete";;
+    challenge) expected="PASS challenge complete"; frames=20000;;
     passing) expected="PASS passing complete";;
     road_letters) expected="PASS road letters complete"; frames=40000;;
     motorcycle) expected="PASS motorcycle complete";;
@@ -33,7 +54,7 @@ for suite in run guard rules play motion handling growth parent_flow family navi
     speech) expected="PASS speech complete"; timing=(--max-fps 90);;
   esac
   echo "RUN $suite" | tee -a "$LOG"
-  "$GODOT" --headless --path "$ROOT/game" "${timing[@]}" --quit-after "$frames" --script "res://tests/$suite.gd" 2>&1 | tee -a "$LOG"
+  "${runner[@]}" "${timing[@]}" --quit-after "$frames" --script "$tests/$suite.gd" 2>&1 | tee -a "$LOG"
   grep -Fxq "$expected" "$LOG" || { echo "Incomplete suite $suite"; exit 1; }
   if grep -Eq 'ERROR:|^FAIL|instances leaked' "$LOG"; then exit 1; fi
 done

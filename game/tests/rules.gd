@@ -4,7 +4,9 @@ func check(ok,what):
 	if not ok:failed=true
 	print("PASS " if ok else "FAIL ",what)
 func _initialize():
-	var f=JSON.parse_string(FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://../data/fixtures.json")))
+	# Fixtures live next to the test sources, outside the shipped game.
+	var tests=ProjectSettings.globalize_path(get_script().resource_path).get_base_dir()
+	var f=JSON.parse_string(FileAccess.get_file_as_string(tests.path_join("../../data/fixtures.json").simplify_path()))
 	var l=preload("res://core/lesson.gd").new()
 	var r=l.summary(f.trials)
 	check(r.valid==4 and r.independent==3 and r.skip==1,"3/4 + skip")

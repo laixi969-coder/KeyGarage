@@ -31,6 +31,12 @@ func key(code,down):
 	e.pressed=down
 	g._input(e)
 
+func progress_lamps():
+	var lit=0
+	for c in g.ui.get_children():
+		if c is Panel and c.size==Vector2(21,18) and c.get_theme_stylebox("panel").bg_color==Color(g.ui.SUN):lit+=1
+	return lit
+
 func frames(n):
 	for i in n:await physics_frame
 
@@ -153,7 +159,9 @@ func run():
 	for part in c.bike.parts.values():parked[part]=part.transform
 	await shot("parked")
 	await press("变身")
+	check(progress_lamps()==0,"transform starts with empty progress")
 	await frames(120)
+	check(progress_lamps()==2,"two joints lit halfway through transformation")
 	check(c.fraction>.46 and c.fraction<.54 and c.bike.front.position.x<0 and c.bike.rear.position.x>0,"front and rear swing to different shoulders")
 	await shot("unfold")
 	await frames(140)
@@ -162,14 +170,17 @@ func run():
 	await shot("spark")
 	var coins=g.p.coins
 	await press("还原")
-	await frames(250)
+	await frames(48)
+	check(progress_lamps()==3,"reverse progress follows the actual pose")
+	await frames(202)
+	check(progress_lamps()==0,"reverse completes at zero")
 	var exact=true
 	for part in parked:exact=exact and part.transform.is_equal_approx(parked[part])
 	check(exact and not c.mech.visible and not c.bike.parts.SparkHead.visible,"restores every fitted bike part after a full cycle")
 	await press("慢动作")
 	await press("下一步")
 	await frames(104)
-	check(is_equal_approx(c.fraction,c.STOPS[1]),"slow motion stops on the first joint")
+	check(progress_lamps()==1 and is_equal_approx(c.fraction,c.STOPS[1]),"slow motion stops on the first joint")
 	await press("上一步")
 	await frames(104)
 	await press("常速")
@@ -177,7 +188,7 @@ func run():
 	await press("再看一次")
 	await frames(85)
 	await press("跳到末尾")
-	check(c.fraction==1. and g.p.coins==coins,"skipping to the end cannot double a reward")
+	check(progress_lamps()==5 and c.fraction==1. and g.p.coins==coins,"skipping to the end cannot double a reward")
 	g.open_garage()
 	check(c.biking and c.bike.visible and not c.mech.visible and not c.body.visible and g.p.bike==spec,"returns from robot to saved bike")
 	g.school.choose(10)

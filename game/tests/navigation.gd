@@ -25,15 +25,53 @@ func click(x,y):
 	mouse(v,false)
 	await process_frame
 
-func key(code):
+func key(code,command=false):
 	var e=InputEventKey.new()
 	e.physical_keycode=code
 	e.keycode=code
+	e.meta_pressed=command
 	e.pressed=true
 	root.push_input(e,true)
 	e.pressed=false
 	root.push_input(e,true)
 	await process_frame
+
+func map_keys():
+	await key(KEY_M,true)
+	check(g.mode=="garage","command M leaves the game state alone")
+	await key(KEY_M)
+	var first=root.gui_get_focus_owner()
+	check(g.mode=="regions" and first is Button and "环岛长途" in first.text,"M opens the route map with a visible focus")
+	await key(KEY_RIGHT)
+	await key(KEY_ENTER,true)
+	var next=root.gui_get_focus_owner()
+	check(g.mode=="regions" and next is Button and "雪山邮路" in next.text,"right moves focus and command Enter cannot start a trip")
+	await key(KEY_ENTER)
+	check(g.mode=="free" and g.world.coast and g.world.coast.route_id==2 and not g.keys.held,"Enter starts the highlighted trip with no pending input")
+	g.open_garage()
+	await key(KEY_M)
+	await key(KEY_DOWN)
+	await key(KEY_RIGHT)
+	await click(1210,65)
+	check(g.paused and g.mode=="regions","map pause button remains available")
+	await key(KEY_ESCAPE)
+	await key(KEY_SPACE)
+	check(g.mode=="free" and g.world.zone=="blocks" and g.world.speed==0,"resume preserves focus and Space does not start the L1 motor")
+	g.open_garage()
+	g.p.settings.off=["track","blocks"]
+	await key(KEY_M)
+	await key(KEY_RIGHT)
+	await key(KEY_SPACE)
+	check(g.mode=="regions" and g.world.zone=="garage","keyboard respects closed routes")
+	await key(KEY_ESCAPE)
+	check(g.mode=="garage" and not g.paused,"Escape returns directly to garage")
+	g.p.settings.off=["blocks"]
+	g.p.settings.no_class=true
+	await key(KEY_SPACE)
+	check(g.mode=="regions","a Space that opens the fallback map cannot also launch the focused trip")
+	g.open_garage()
+	g.p.settings.erase("no_class")
+	g.p.settings.erase("off")
 
 func run():
 	g=preload("res://main.tscn").instantiate()
@@ -42,6 +80,7 @@ func run():
 	await process_frame
 	await click(588,687)
 	check(g.mode=="garage","home click")
+	await map_keys()
 	await key(KEY_A)
 	await key(KEY_S)
 	await key(KEY_D)

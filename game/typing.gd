@@ -41,7 +41,12 @@ func pending(g):
 func remember(g):
 	if origin!="free" or not card:return
 	var d={"card":card,"zone":g.world.zone,"island":g.world.coast!=null,"review":review,"helped":assisted,"corrected":not clean}
-	if g.world.coast:d.route=g.world.coast.route_id
+	if g.world.coast:
+		var road=g.world.coast
+		d.route=road.route_id
+		if road.start_stop!=0 or road.backward or road.route_id>road.Route.NIGHT:
+			d.station=road.start_stop
+			d.backward=road.backward
 	if g.p.get("dispatch",{})!=d:
 		g.p.dispatch=d
 		g.schedule_save()

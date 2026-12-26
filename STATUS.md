@@ -91,3 +91,30 @@ M5 进行中。M4 截图驱动修复了场景选择按钮参数错误。新增 t
 ## 双向超车开发包 · 2026-12-21
 
 新包在 `dist/mac/20261221-060817/小小车库.app`，附 ZIP 和 18 秒静音试玩录像。桌面入口仍是旧版。改动在 game/traffic.gd、coast.gd、road_letters.gd。两种车都可以超过前方车辆，后车可以追上并超前。运行 bash scripts/build_mac.sh、bash scripts/previous.sh、导出程序图形回归与 bash scripts/clean_start.sh。22 组回归及结果见 TEST_REPORT.md 和 evidence/passing。解压副本的重启测试发生一次退出崩溃，原档及另三组双启动复测未复现。未安装，未做家庭与异机验收。
+
+## 2026-12-26 · 0.6.14 重玩体验试玩包
+
+- 可运行目录为 `dist/mac/20261226-040105/小小车库.app`，同目录保留 ZIP、校验文件和测试输出。未安装、未推送。桌面 0.6.13 保持原样。两个版本正常打开时共用本地档案。
+- 三条长路新增伙伴追逐赛、跑车冲门和摩托绕旗。实现见 game/garage.gd、coast.gd、road_challenge.gd、chase.gd、island.gd。城堡新增小兔茶会和星灯回声，见 palace.gd、palace_play.gd。试玩成绩不写入学习证据。升级无需新档案字段。
+- drive.gd、world.gd、tracks.gd 修正进出车位、越界复位、桥下通道及跳台侧切。另修停车松键与分区提示、等待播报的计时、变形进度灯、灯会入口。普通观光和集章规则保留。第一轮完整回归发现换道前写入新车道会破坏车流间距，改为先按原车道算让行，再应用位移。二次构建的 25 组全部通过。
+- 车库和城堡的复测命令、证据和限制见 [本次验证](evidence/replay-0614/README.md) 及 QA.csv。
+- 后续优先修学习最后三分钟的返回与开题、跨入口重复答题首错、家长设置草稿及地图键盘导航。再测实际家庭是否愿意换玩法回访。没有实测目标 M4、真实输入源或多日家庭反馈。
+
+## 2026-12-26 · 0.6.15 车库与城堡
+
+- 本机构建在 dist/mac/20261226-043144。保留桌面版。男孩入口沿用三个长途地图，增加汽车和摩托领跑、赛段地图与分车型奖章。女孩入口沿用城堡、试衣间和小兔工坊，增加三页搭配、找缺的点心和自己编灯。修改集中于 game/lead.gd、chase.gd、coast.gd、garage.gd、minimap.gd、lookbook.gd、palace.gd、palace_stage.gd、palace_play.gd 及 core/store.gd。
+- game/main.gd、school.gd、parent.gd 等修正地图选路、最后三分钟返回、重选题目首错及家长草稿。scripts/build_mac.sh 内运行的 29 组回归通过。导出验证及合成双档升级见[实测记录](evidence/replay-0615/README.md)、TEST_REPORT.md、QA.csv。命令行启动仍可见沙盒扩展警告。没有安装、发布或改变家庭数据。
+- 下一步最值得验证的是孩子玩过三条路以后是否愿意自主换车重来，以及会不会用已收藏的搭配和自编灯序回访。上述问题尚无真实家庭记录。目标 M4、实体输入源和异机启动待测。
+
+## 2026-12-26 · 0.6.16 落日峡谷与花园剧场
+
+- [可玩路径、画面和复测命令](evidence/replay-0616/README.md)。构建在 dist/mac/20261226-045427。仍从男孩的小小车库、女孩的星光城堡进入。未替换桌面程序、安装、推送或发布。
+- game/drive.gd、coast.gd、garage.gd、route_chart.gd、canyon.gd 及相关着色器加入长途技巧、峡谷立交和四路选站。game/theatre.gd、palace.gd、core/store.gd 接入三幕剧、戏服、未完成任务的起点与方向。修正峡谷下层遮路、桥柱悬空和浅色按钮聚焦时的文字对比度。
+- bash scripts/build_mac.sh 内的 32 组回归通过。bash evidence/replay-0616/replay.sh 使用解压应用跑图形、起点、档案及双版本操控对照。bash evidence/replay-0616/record.sh 生成 46.87 秒无声演示。详细参数与限制见 TEST_REPORT.md 和 QA.csv。
+- macOS 命令行启动仍有沙盒扩展警告。只用隔离合成档案，未测 M4、异机、实体输入源或真实家庭连续游玩。下一步观察孩子是否主动换车型或反向探路，以及是否改编上一次演完的剧本。
+
+## 2026-12-26 · 0.6.17 对抗审查与本机升级
+
+- 继续原车库和城堡。修复追逐赛急刹换边、城堡提示记录和搭配草稿、同一题跨入口重复结算、到时残留控件、听音替代入口、备份轮换及任务站点校验。改动涉及 game/chase.gd、main.gd、school.gd、palace.gd、lookbook.gd、road_letters.gd 以及 core 下的 clock、lesson、store。
+- 构建目录 dist/mac/20261226-051539。源码与解压包各通过 33 组回归。隔离启动、合成双档升级及复测命令见 [0.6.17 审查](evidence/review-0617/README.md)。本轮授权提交、推送 main 后替换桌面应用，使用 scripts/install_local.sh 保存旧版。
+- 首次并发图形检查发生一次中途退出，单独复测未复现。命令行仍会出现系统沙盒扩展警告。继续观察退出时的资源回收，M4、实体输入法与多日家庭反馈尚待验证。

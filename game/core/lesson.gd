@@ -133,7 +133,22 @@ func choose(p,now,postponed=[],group=""):
 	var progress=finds(p,best)-base
 	if progress==0 and m and m.level<4:hint=maxi(2,hint)
 	if progress>=2 and hint<=1:hint=0
-	return {"target":best,"hint":hint,"zone":"blocks","skill":skill}
+	var question={"target":best,"hint":hint,"zone":"blocks","skill":skill}
+	var course=p.get("course",{})
+	if same_symbol(course,best):
+		question.hint=maxi(question.hint,course.get("hint",0))
+		if course.has("attempt"):question.attempt=course.attempt
+	return question
+
+# A single-letter classroom stop can also be answered on the road or at
+# the wall. Spelling and multi-letter drills own independent progress.
+static func same_symbol(course,key):
+	return course.get("kind")=="symbol" and course.sequence==key
+
+static func finish_stop(p,key):
+	if p.checkpoint.get("target")!=key:return
+	p.checkpoint={}
+	if same_symbol(p.get("course",{}),key):p.erase("course")
 
 func action(p,which):
 	for m in p.skills.values():

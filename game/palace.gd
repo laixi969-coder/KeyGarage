@@ -27,6 +27,10 @@ var group=""
 var task=0
 var next_value=-1
 var gallery=false
+var album=preload("res://lookbook.gd").new()
+var theatre=preload("res://theatre.gd").new()
+var chosen_look={}
+var workshop=preload("res://palace_play.gd").new()
 var cursor=0
 var look=-1
 var question={}
@@ -44,6 +48,9 @@ var pending_voice=false
 var base=0
 
 func open(g):
+	workshop.active=false
+	album.active=false
+	if theatre.active:theatre=theatre.get_script().new()
 	if not g.p.has("palace"):g.p.palace={}
 	data=g.p.palace
 	data.merge({"room":"build","built":0,"roof":0,"dress":0,"hair":0,"crown":0,"cheek":0,"lips":0,"sticker":0,"meal":0,"food":0,"sleep":0,"flowers":[],"hops":0})
@@ -69,7 +76,7 @@ func completed():
 	return false
 
 func can_play():
-	return not sleeping() and not completed()
+	return not workshop.active and not theatre.active and not sleeping() and not completed()
 
 func replay(g):
 	if not completed() or cooldown or g.mode!="castle":return
@@ -129,6 +136,10 @@ func prepare(g):
 	# Keep the first attempt intact when looking at a finished castle, or
 	# changing rooms. A suspended question cannot earn time or place pieces.
 	pending_voice=false
+	if group and group not in Lesson.groups(g.p):
+		group=""
+		question={}
+		paused_question={}
 	if not available(g):
 		question={}
 		paused_question={}
@@ -155,7 +166,14 @@ func prepare(g):
 		if question:
 			var forced=g.p.settings.get("guide",0)
 			hint=int(forced if forced else question.get("hint",0))
-			started=now
+			var attempt=question.get("attempt",{})
+			started=int(attempt.get("shown",now))
+			if g.p.checkpoint.get("target")==question.target:
+				hint=maxi(hint,question.get("hint",0))
+			if attempt:
+				first=attempt.key
+				first_at=int(attempt.at)
+				latency=int(attempt.latency)
 			pending_voice=true
 	g.draw_ui()
 
@@ -172,7 +190,14 @@ func toggle(g):
 	prepare(g)
 
 func tick(g,dt):
-	if gallery and g.reminder:
+	if theatre.active:
+		theatre.tick(g,dt)
+		return
+	if workshop.active:
+		workshop.tick(dt)
+		return
+	# The album displays the reminder in place and keeps the child's draft.
+	if gallery and g.reminder and not album.active:
 		gallery=false
 		g.keys.fence()
 		g.draw_ui()
@@ -182,7 +207,9 @@ func tick(g,dt):
 		next_value=-1
 		g.draw_ui()
 		return
-	if gallery:return
+	if gallery:
+		if album.active and album.slot==1:stage.sway_lamps(album.props,dt)
+		return
 	stage.advance(dt)
 	if cooldown>0:
 		cooldown=maxf(0.,cooldown-dt)
@@ -195,14 +222,23 @@ func tick(g,dt):
 				pending_voice=false
 		return
 	if not question:return
-	age+=dt
-	if pending_voice and not g.voice.speaking() and not g.reminder:
+	if g.reminder or g.voice.speaking():return
+	if pending_voice:
 		pending_voice=false
 		repeat(g)
-	if not pending_voice and not g.voice.speaking() and not heard:heard=int(Time.get_unix_time_from_system())
+		return
+	if not heard:heard=int(Time.get_unix_time_from_system())
+	age+=dt
 	if age>=g.p.settings.get("wait",6) and hint<2:
 		hint=2
+		remember_prompt(g)
 		g.draw_ui()
+
+func remember_prompt(g):
+	# A revealed keyboard is help even when no letter has been pressed yet.
+	Lesson.remember(question,hint,first,started,first_at,age)
+	g.p.checkpoint=question
+	g.schedule_save()
 
 func repeat(g):
 	if question:g.voice.say("找一找 "+question.target)
@@ -220,8 +256,12 @@ func choose(g,index):
 	if question:repeat(g)
 
 func toggle_gallery(g):
+	if theatre.active:
+		theatre.leave(g)
+		return
 	if cooldown or data.room!="dress" or g.mode!="castle":return
-	gallery=not gallery
+	if album.active:album.close(g)
+	else:gallery=not gallery
 	cursor=look if look>=0 else int(data.dress)
 	g.keys.fence()
 	g.voice.stop()
@@ -229,6 +269,12 @@ func toggle_gallery(g):
 	if not gallery and question:repeat(g)
 
 func browse(g,k):
+	if theatre.active:
+		theatre.key(g,k)
+		return
+	if album.active:
+		album.key(g,k)
+		return
 	match k:
 		KEY_LEFT,KEY_RIGHT:
 			cursor=posmod(cursor+(1 if k==KEY_RIGHT else -1),Gowns.SETS.size())
@@ -240,12 +286,13 @@ func browse(g,k):
 		_:return
 	g.draw_ui()
 
-func outfit(g,index):
+func outfit(g,index,style={}):
 	if cooldown or data.room!="dress" or g.mode!="castle":return
 	gallery=false
 	g.keys.fence()
 	task=0
 	look=index
+	chosen_look=style
 	next_value=-1
 	if question:
 		g.draw_ui()
@@ -262,6 +309,9 @@ func swatch(g,index):
 	else:perform(g)
 
 func key(g,k):
+	if workshop.active:
+		workshop.key(g,k)
+		return
 	if cooldown>0 or completed():return
 	if not question:
 		if k==KEY_SPACE:perform(g)
@@ -275,6 +325,8 @@ func key(g,k):
 		first_at=now
 	if letter!=question.target:
 		hint=maxi(2,hint)
+		if not question.has("attempt"):
+			remember_prompt(g)
 		g.draw_ui()
 		repeat(g)
 		return
@@ -325,6 +377,8 @@ func perform(g):
 				data.dress=look
 				data.hair=chosen.hair
 				data.crown=chosen.crown
+				data.merge(chosen_look,true)
+				chosen_look={}
 				look=-1
 			else:
 				var field=TASKS[data.room][task]
@@ -390,8 +444,15 @@ func gallery_panel(g):
 	u.text("← → 选礼服     空格选定     回到试衣间按对字母再穿上" if question else "← → 选礼服     空格穿上",95,665,1090,68,23,UI.WHITE)
 
 func panel(g):
+	if theatre.active:
+		theatre.panel(g)
+		return
+	if workshop.active:
+		workshop.panel(g)
+		return
 	if gallery:
-		gallery_panel(g)
+		if album.active:album.panel(g)
+		else:gallery_panel(g)
 		return
 	var u=g.ui
 	var room=data.room
@@ -407,11 +468,15 @@ func panel(g):
 	u.panel(30,158,240,100,NAVY,25)
 	u.text(TITLES[ROOMS.find(room)],34,166,232,43,29,PINK)
 	u.text(activity(),32,210,236,40,22,UI.WHITE)
+	if room in ["build","flowers","rabbit"] and not g.reminder and not cooldown:
+		u.button("小兔工坊",414,26,213,workshop.enter.bind(g),"ffdfaa",25,66)
+		u.button("花园剧场",645,26,213,theatre.enter.bind(g),PINK,25,66)
 	if room=="dress" and not g.reminder:
-		u.button("礼服图册",394,26,195,toggle_gallery.bind(g),PINK,25,66)
+		u.button("礼服图册",366,26,161,toggle_gallery.bind(g),PINK,23,66)
+		u.button("我的搭配",804,26,162,album.enter.bind(g),"ffdfaa",23,66)
 		var shown=look if look>=0 else int(data.dress)
-		u.panel(601,26,285,66,NAVY,24)
-		u.text(("待换  " if look>=0 else "")+Gowns.SETS[shown].name+"   %d/%d"%[shown+1,Gowns.SETS.size()],601,26,285,66,22,UI.WHITE)
+		u.panel(539,26,253,66,NAVY,24)
+		u.text(("待换  " if look>=0 else "")+Gowns.SETS[shown].name+"   %d/%d"%[shown+1,Gowns.SETS.size()],539,26,253,66,21,UI.WHITE)
 	if room in TASKS:
 		var field=TASKS[room][task]
 		for j in 3:
@@ -454,8 +519,9 @@ func panel(g):
 			if not g.p.awards.has(STARS[i]):
 				next=i
 				break
-		var goal="回城堡看灯会" if count==STARS.size() else JOURNEY[next]
-		if room=="build" and stage.festival:goal="星光灯会"
+		# The festival badge survives a rebuild, but the lights need all nine pieces.
+		var festival_ready=stage.festival and data.built==PIECES.size()
+		var goal=JOURNEY[next] if next<STARS.size() else ("星光灯会" if festival_ready else "继续搭城堡")
 		if room=="build":
 			u.panel(30,388,240,98,NAVY,18)
 			u.text("星光收集    %d / 7"%count,30,390,240,40,22,UI.SUN)
@@ -463,7 +529,7 @@ func panel(g):
 		if next<STARS.size() and ROOMS[next]!=room:
 			u.button("%d/7   %s  ▶"%[count,TITLES[next]],30,504 if room=="build" else 98,240,next_room.bind(g),AQUA,21,53)
 		elif stage.festival and room!="build":
-			u.button("7/7   去看灯会  ▶",30,98,240,next_room.bind(g),AQUA,21,53)
+			u.button("7/7   去看灯会  ▶" if festival_ready else "7/7   继续搭城堡  ▶",30,98,240,next_room.bind(g),AQUA,21,53)
 		elif room!="build":
 			u.panel(30,103,240,47,NAVY,17)
 			u.text("星光    %d / 7"%count,30,103,240,47,21,UI.SUN)

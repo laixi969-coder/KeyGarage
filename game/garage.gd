@@ -19,6 +19,14 @@ var mileage
 var score
 const Display=preload("res://display.gd")
 var preview=false
+var map_focus=""
+const Chart=preload("res://route_chart.gd")
+const ROAD_INK=["","ffcf43","97e5ff","cfb6ff","ffac79"]
+var choosing=0
+var reverse_trip=false
+var last_surprise=-1
+var skill_hint:Label
+var charge_bar:Control
 
 func display(home=false):
 	var canvas=Display.new()
@@ -58,15 +66,86 @@ func allowed(z):
 	return z=="garage" or not g.p.settings.get("off",[]).has(z)
 
 func regions():
+	choosing=0
+	reverse_trip=false
 	g.voice.stop()
 	g.note=""
+	map_focus=Coast.TITLES[1] if allowed("track") else "garage"
 	g.show_mode("regions","想去哪里玩")
 
+func map_choice(button,id,label):
+	button.focus_entered.connect(func():
+		map_focus=id
+		u.hover_text=label
+		u.delay=.35)
+	if id==map_focus:button.grab_focus()
+
+func pick_route(route):
+	if not allowed("track"):return
+	choosing=route
+	map_focus=Coast.TITLES[route]
+	g.show_mode("regions","选一站出发")
+
+func flip_route():
+	reverse_trip=not reverse_trip
+	map_focus="direction"
+	g.draw_ui()
+
+func surprise():
+	if not allowed("track"):return
+	var choices=[]
+	for id in (Coast.TITLES.size()-1)*8:
+		if not g.p.awards.has(Coast.mark_id(1+id/8,id%8)):choices.append(id)
+	if not choices:choices=range((Coast.TITLES.size()-1)*8)
+	if choices.size()>1:choices.erase(last_surprise)
+	last_surprise=choices.pick_random()
+	select("track",1+last_surprise/8,last_surprise%8,randf()<.5)
+
+func start_station(i):
+	if choosing and g.mode=="regions":select("track",choosing,i,reverse_trip)
+
+func station_menu(road):
+	var ink=ROAD_INK[choosing]
+	var chart=Chart.new(road,ink,false,reverse_trip)
+	u.panel(100,245,415,416,"0b203a",29,"426181")
+	u.place(chart,128,248,358,358)
+	chart.depart.connect(start_station)
+	var line="反向" if reverse_trip else "正向"
+	u.text("%s    ·    %.2f 公里    ·    %d / 8 枚"%[line,road.length/1000.,Coast.stamps(g.p,choosing)],104,593,407,50,21,ink)
+	for i in 8:
+		var x=540+i%2*329
+		var y=246+i/2*105
+		var label=Coast.STOPS[choosing][i]
+		var won=g.p.awards.has(Coast.mark_id(choosing,i))
+		var b=u.button(label,x,y,308,start_station.bind(i),"24496e" if not won else "1d5e62",25,89)
+		u.panel(x+18,y+22,45,45,ink,23)
+		u.text(i+1,x+18,y+21,45,45,23,u.INK)
+		u.text("✓" if won else "▶",x+246,y+20,48,48,24,u.SKY if won else u.WHITE)
+		b.mouse_entered.connect(chart.highlight.bind(i))
+		b.focus_entered.connect(chart.highlight.bind(i))
+		map_choice(b,"station"+str(i),label)
+	map_choice(u.button("返回地图",101,678,207,regions,u.WHITE,23,63),"back","返回地图")
+	var direction="切换到正向" if reverse_trip else "切换到反向"
+	map_choice(u.button(direction,324,678,220,flip_route,ink,23,63),"direction",direction)
+	u.text("点地图上的数字，或按 1 到 8 出发",566,678,615,63,23,u.WHITE)
+
+func start_challenge(race=false):
+	var trip=g.world.coast
+	if g.mode!="free" or not trip or trip.challenge or letters.phase not in [Letters.Phase.REST,Letters.Phase.QUIET]:return
+	drive.clear_technique()
+	trip.challenge=preload("res://road_challenge.gd").new(g,race)
+	trip.challenge.start(g)
+
 func guide():
+	if g.world.coast and g.world.coast.challenge:
+		if drive.level>=4:return "↑ 前进，左右转向"
+		if g.world.coast.challenge.chase:
+			return "空格加速，左右换道" if g.world.coast.challenge.chase.lead else "按住空格追上伙伴"
+		return "左右键绕小旗" if g.world.car.biking else "左右键穿过门"
 	if g.world.coast and drive.level<=3:return "左右转弯，空格加速"
 	return GUIDE[drive.level-1]
 
-func select(z,route=0):
+func select(z,route=0,station=0,backward=false):
 	if not allowed(z):return
 	if z=="garage":g.open_garage();return
 	if z=="base" and g.p.get("actions",[]).size()<3:
@@ -77,11 +156,12 @@ func select(z,route=0):
 	g.lesson.action(g.p,"visit."+z)
 	g.p.visits[z]=g.p.visits.get(z,0)+1
 	g.save()
-	g.world.enter(z,g.p,int(route) if z=="track" else 0)
+	g.world.enter(z,g.p,int(route) if z=="track" else 0,station,backward)
 	if z=="base":
 		g.show_mode("robot","按空格变身")
 	else:
 		drive.start(g.world,g.keys,int(g.p.settings.get("lock",0)) if g.p.settings.get("lock",0)>0 else int(g.p.get("level",1)))
+		if g.world.coast:g.world.coast.round_index=int(g.p.visits[z])+int(route)-2
 		letters=Letters.new()
 		g.show_mode("free",guide())
 		if g.typing.pending(g):g.typing.open(g,"free")
@@ -113,6 +193,7 @@ func on_event(key):
 func change(delta):
 	if letters.stopped():return
 	if g.p.settings.get("lock",0)!=0:return
+	drive.clear_technique()
 	drive.level=clampi(drive.level+delta,1,5)
 	g.p.level=drive.level
 	g.keys.clear()
@@ -252,30 +333,57 @@ func dashboard():
 			u.button("车型图鉴",31,496,180,g.show_mode.bind("catalog"),u.SKY,24,68)
 			u.button("看车头" if cos(g.world.orbit)>0. else "看车尾",31,581,180,reverse_view,u.WHITE,24,68)
 		"regions":
-			u.panel(57,132,1166,582,"082140ef",34,"8297aa")
+			# Only map choices participate in native directional navigation.
+			u.keyboard_controls=true
+			u.panel(535,32,620,68,"0c223fee",22,"ffffff3d")
+			u.text(g.reminder if g.reminder else "方向键选择　　空格或回车进入　　Esc 返回",535,32,620,68,22,u.SUN if g.reminder else u.WHITE)
+			u.panel(57,132,1166,634,"082140f8",34,"8297aa")
 			if allowed("track"):
+				var selected
 				for route in range(1,Coast.TITLES.size()):
-					var x=101+(route-1)*368
-					var color=[u.SUN,"97e5ff","cfb6ff"][route-1]
-					u.button(Coast.TITLES[route]+"    ▶",x,145,343,select.bind("track",route),color,27,67,Coast.TITLES[route])
+					var x=93+(route-1)*278
+					var ink=ROAD_INK[route]
+					var title=Coast.TITLES[route]
+					var road=Coast.new(route)
+					var action=pick_route.bind(route) if choosing else select.bind("track",route)
+					var active=not choosing or choosing==route
+					var b=u.button(title+("" if choosing else "    ▶"),x,145,260,action,ink if active else "aec1d7",24,67,title)
+					for state in ["normal","hover","pressed"]:b.get_theme_stylebox(state).content_margin_left=43
+					map_choice(b,title,title)
+					u.place(Chart.new(road,ink,true),x+4,147,62,62)
+					if g.p.awards.has(Coast.lead_id(route,g.world.car.biking)):
+						u.text("★",x+217,145,39,67,23,u.INK)
 					for j in 8:
 						var won=g.p.awards.has(Coast.mark_id(route,j))
-						u.panel(x+33+j*36,220,27,10,color if won else "385777",5)
-				u.text("每站答对一次，收集邮戳    ·    只开车时，捡星星也能集章",101,657,1078,47,21,u.SKY)
+						u.panel(x+15+j*29,220,24,10,ink if won else "385777",5)
+					if choosing==route:selected=road
+				if selected:
+					station_menu(selected)
+					return
+				map_choice(u.button("选站出发",101,683,199,pick_route.bind(Coast.Route.CANYON),u.SKY,23,61),"choose","选站出发")
+				map_choice(u.button("随机出发",314,683,190,surprise,u.SUN,23,61),"surprise","随机出发")
+				u.text("答题集邮戳，选「只开车」捡星也能集章",513,683,484,61,19,u.WHITE)
 			else:u.text("想去哪里玩",101,151,1079,72,30,u.SKY)
+			map_choice(u.button("回车库",1005,683,174,g.open_garage,u.WHITE,23,61),"back","回车库")
 			for i in 6:
 				var z=ZONES[i]
 				var x=101+i%3*368
 				var y=242+int(i/3)*226
 				var label=NAMES[i] if allowed(z) else "今天休息"
-				u.button("",x,y,343,select.bind(z),"214366",28,196,label)
+				map_choice(u.button("",x,y,343,select.bind(z),"214366",28,196,label),z,label)
 				var badge=preload("res://zone_badge.gd").new(i,g.world.car)
 				badge.position=Vector2(x+104,y+12)
 				u.add_child(badge)
 				u.text(label,x,y+114,343,53,30)
 				if z=="base" and g.p.get("actions",[]).size()<3:u.text("先试试 A、S、D",x,y+161,343,28,18,u.SUN)
 		"free":
-			if letters.phase in [Letters.Phase.REST,Letters.Phase.QUIET]:nameplate(31,128)
+			var trial=g.world.coast.challenge if g.world.coast else null
+			if not trial and letters.phase in [Letters.Phase.REST,Letters.Phase.QUIET]:
+				nameplate(31,128)
+				if g.world.coast:
+					var bike=g.world.car.biking
+					u.button("摩托绕旗  ▶" if bike else "跑车冲门  ▶",31,195,205,start_challenge,u.SKY if bike else u.SUN,24,66)
+					u.button("伙伴追逐赛  ▶",31,276,205,start_challenge.bind(true),u.WHITE,23,66)
 			if g.world.zone in ["track","city"]:u.add_child(preload("res://minimap.gd").new(g.world))
 			u.button("回车库",32,692,154,g.open_garage,u.WHITE,24,68,"回车库")
 			if g.world.coast:
@@ -296,14 +404,22 @@ func dashboard():
 				u.button("＋",718,693,70,change.bind(1),u.NAVY,35,68,"试试下一档")
 			u.panel(535,693,170,68,u.NAVY)
 			meter=u.text("L%d   %d km/h"%[drive.level,abs(g.world.speed)*3.6],535,693,170,68,24)
-			letters.panel(g)
-			g.typing.invitation(g)
+			if trial:trial.panel(g)
+			else:
+				if g.world.coast:
+					u.panel(896,576,346,88,"0a2039ed",24,"ffffff47",4)
+					skill_hint=u.text("",901,583,336,44,21)
+					u.panel(921,635,296,9,"405671",5)
+					charge_bar=u.panel(921,635,296,9,u.SKY,5)
+					technique_hint()
+				letters.panel(g)
+				g.typing.invitation(g)
 			if drive.level==5:u.text("Shift  加速",839,695,178,66,22)
 		"robot":
 			var c=g.world.car
 			u.panel(36,146,159,66,"0b1f3ddd",19)
 			for j in 5:
-				u.panel(50+27*j,169,21,18,u.SUN if c.destination>=c.STOPS[j+1] else "405975",6)
+				u.panel(50+27*j,169,21,18,u.SUN if c.fraction>=c.STOPS[j+1] else "405975",6)
 			for i in 6:
 				var name=["还原" if c.destination==1. else "变身","下一步","上一步","常速" if c.slow else "慢动作","跳到末尾","再看一次"][i]
 				u.button(name,27+i*175,696,164,robot.bind(["auto","step","back","slow","end","again"][i]),u.SUN if i==0 else u.WHITE,23,68,name)
@@ -334,14 +450,38 @@ func dashboard():
 			var cost=paint_cost()
 			u.button("%d 币装上"%cost if cost else "装上",926,675,299,purchase,u.SUN,29,84)
 
+func technique_hint():
+	var bike=g.world.car.biking
+	var cue="压弯后往另一边转" if bike else "换道蓄力，满格松方向键"
+	var fill=drive.charge
+	if drive.burst>0.:
+		cue="连弯冲刺！" if bike else "出弯冲刺！"
+		fill=drive.burst/(1.25 if bike else 1.)
+	elif drive.link:cue="←  向左压弯" if drive.link>0 else "向右压弯  →"
+	elif drive.charge>=1.:cue="松开方向键！"
+	elif not g.keys.down(KEY_SPACE if drive.level<=3 else KEY_UP) and not (drive.level>=4 and g.keys.down(KEY_W)):
+		cue=("按住空格" if drive.level<=3 else "按住 ↑")+("，试试左右连弯" if bike else "，左右换道蓄力")
+	if cue!=skill_hint.text:
+		skill_hint.text=cue
+		skill_hint.add_theme_color_override("font_color",Color(u.SUN if drive.link or drive.burst>0. or drive.charge>=1. else u.WHITE))
+	charge_bar.visible=fill>0.
+	charge_bar.size.x=296.*fill
+
 func road_info():
 	var trip=g.world.coast
-	var i=trip.sector()
+	if trip.challenge and trip.challenge.chase:
+		var race=trip.challenge.chase
+		stretch.text=Coast.TITLES[trip.route_id]+"   ·   "+trip.stop_name()
+		mileage.text=("领跑赛" if race.lead else "伙伴追逐赛")+"    ·    全程 %d 米"%race.LENGTH
+		score.text="冲线结束" if race.done else "终点   %d 米"%maxi(0,ceili(race.start+race.LENGTH-trip.distance))
+		return
+	var i=trip.stop_index(trip.sector())
 	var key=[i,drive.lap,trip.finish>0,g.p.awards.size()]
 	if key!=road_caption:
 		road_caption=key
 		var stamp="✓" if g.p.awards.has(Coast.mark_id(trip.route_id,i)) else ""
-		stretch.text="第 %d 圈完成！"%(drive.lap) if trip.finish>0 else "%02d   %s %s   ·   邮戳 %d/8"%[i+1,trip.stop_name(),stamp,Coast.stamps(g.p,trip.route_id)]
+		var index="反向" if trip.backward else "%02d"%(i+1)
+		stretch.text="第 %d 圈完成！"%(drive.lap) if trip.finish>0 else "%s   %s %s   ·   邮戳 %d/8"%[index,trip.stop_name(),stamp,Coast.stamps(g.p,trip.route_id)]
 	mileage.text="第 %d 圈    %.2f / %.2f 公里"%[floori(trip.distance/trip.length)+1,fposmod(trip.distance,trip.length)/1000.,trip.length/1000.]
 	score.text="★  %d   ·   %d 米"%[trip.score,int(trip.distance)]
 
@@ -359,6 +499,7 @@ func reset():
 	g.draw_ui()
 
 func halt():
+	drive.clear_technique()
 	saved_speed=g.world.speed
 	g.world.speed=0.
 	g.world.driver.velocity=Vector3.ZERO
@@ -381,16 +522,19 @@ func tick(dt):
 		var car=g.world.car
 		var prior_form=car.fraction
 		car.morph(dt)
-		if prior_form!=car.fraction and car.fraction==car.destination:
+		var arrived=prior_form!=car.fraction and car.fraction==car.destination
+		if arrived:
 			g.prompt="按空格还原" if car.fraction==1. else ("按空格变身" if car.fraction==0. else "试试下一步")
-			g.draw_ui()
+		var refresh=arrived
 		for point in car.STOPS:
+			if (prior_form>=point)!=(car.fraction>=point):refresh=true
 			if (prior_form<point and car.fraction>=point) or (prior_form>point and car.fraction<=point):
 				g.voice.clack(point)
 		if car.fraction==1. and g.Rewards.earn(g.p,"robot"):
 			g.save()
 			g.note="变形勋章"
-			g.draw_ui()
+			refresh=true
+		if refresh:g.draw_ui()
 		g.world.camera_step()
 	else:
 		if letters.stopped():
@@ -402,5 +546,7 @@ func tick(dt):
 		meter.text="L%d   %d km/h"%[drive.level,abs(g.world.speed)*3.6]
 		if g.world.coast:
 			road_info()
+			if g.world.coast.challenge:g.world.coast.challenge.tick(g,dt)
+			elif g.mode=="free" and not g.paused and is_instance_valid(skill_hint):technique_hint()
 		letters.tick(g,dt)
 		letters.follow_car(g)

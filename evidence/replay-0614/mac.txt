@@ -1,0 +1,330 @@
+--- verify ---
+KeyGarage-mac.zip: OK
+--prepared:<repository>/dist/.本机构建.noindex/20261226-040105/小小车库.app/Contents/MacOS/KeyLock
+--validated:<repository>/dist/.本机构建.noindex/20261226-040105/小小车库.app/Contents/MacOS/KeyLock
+<repository>/dist/mac/20261226-040105/小小车库.app: valid on disk
+<repository>/dist/mac/20261226-040105/小小车库.app: satisfies its Designated Requirement
+0.6.14
+7ee070535d824060bf94771d1554c2ef1a1dcb7a2e028074082099d743c0b74b  <home>/Desktop/小小车库.app/Contents/Resources/KeyGarage.pck
+e08692853054ffa407ee38cb479e876395eadef49861635f8076f75abb6b39bc  <repository>/dist/mac/20261226-040105/小小车库.app/Contents/Resources/KeyGarage.pck
+--prepared:/private<qa>/unpack/小小车库.app/Contents/MacOS/KeyLock
+--validated:/private<qa>/unpack/小小车库.app/Contents/MacOS/KeyLock
+<qa>/unpack/小小车库.app: valid on disk
+<qa>/unpack/小小车库.app: satisfies its Designated Requirement
+PASS normal start and upgrade
+PASS palace play complete
+PASS bike underpass max_step=0.35000038146973
+PASS chase complete
+PASS challenge complete
+PASS exported Metal verification
+
+--- clean_start ---
+sandbox_extension_issue_file_to_process failed for <qa>/unpack/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS first visit opens parent setup under isolated temporary home
+PASS second normal instance refused before loading profiles
+sandbox_extension_issue_file_to_process failed for <qa>/unpack/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS normal restart reads original progress and no new password prompt
+PASS full restart retains a separate castle, tower count and sleep
+
+--- upgrade ---
+2026-12-26 04:03:27.032 KeyGarage[62752:15011104] error messaging the mach port for IMKCFRunLoopWakeUpReliable
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS first visit opens parent setup under isolated temporary home
+PASS second normal instance refused before loading profiles
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS 0.6.13 seed preserves both finishes, fittings, driver, motorcycle, typing corrections, minutes and separate sleeping castle
+sandbox_extension_issue_file_to_process failed for <qa>/unpack/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS 0.6.14 upgrade preserves both finishes, fittings, driver, motorcycle, typing corrections, minutes and separate sleeping castle
+sandbox_extension_issue_file_to_process failed for <qa>/unpack/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS old wardrobe updated and reloaded on the same child
+PASS 0.6.14 verify preserves both finishes, fittings, driver, motorcycle, typing corrections, minutes and separate sleeping castle
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+PASS 108 complete deliveries, including all words and sentences, survived save and reload
+PASS 284 offline speech resources loaded from the release
+
+--- previous-new ---
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+PASS wait for matching release
+PASS first release one trial
+PASS focus release does not score
+PASS release exercise completed
+PASS separate pinyin and English cursors
+PASS resume mid syllable
+PASS independent Han cursor
+PASS five learning steps drive complete 3D transformation
+PASS review weak key after two different actions
+PASS rolling seven local dates exclude eighth
+PASS rest setting skips learning
+PASS valid full archive parses
+PASS preview has no write
+PASS import once with new id, preserve source
+PASS reject invalid appearance even with matching digest
+PASS lock invalidates pending import
+PASS read real 0.5.2 synthetic archive
+
+--- direct-app ---
+sandbox_extension_issue_file_to_process failed for <repository>/dist/mac/20261226-040105/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS workshop entrance in castle
+PASS picture castle_entry.jpg
+PASS narration and time announcements do not count as reaction time
+PASS timer resumes after the prompt
+PASS enter cannot start a note
+PASS picture tea.jpg
+PASS wrong item gives another try
+PASS picture tea_progress.jpg
+PASS workshop uses play time only
+PASS mixed clicks and keys in reverse order complete a tray
+PASS picture tea_done.jpg
+PASS new order
+PASS memory waits until ready
+PASS picture stars_preview.jpg
+PASS memory error keeps correct prefix
+PASS picture stars_recall.jpg
+PASS switching back keeps the tray
+PASS switching back keeps the lights
+PASS workshop pause freezes play clock
+PASS replay preserves progress
+PASS picture stars_done.jpg
+PASS 12 more solvable low motion orders
+PASS return keeps the room and pending lesson
+PASS first answer survives workshop
+PASS completed home shows festival
+PASS seven-star rebuild no longer advertises a dark festival
+PASS rebuild button returns to the building site
+PASS ninth piece restores the festival
+PASS festival available again after rebuild
+PASS entrance in flower room and rabbit garden
+PASS time expires to parent-controlled rest
+PASS palace play complete
+
+--- visual-bridge ---
+sandbox_extension_issue_file_to_process failed for <qa>/unpack/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+SHOT car_0 position=(20.88395, 0.0, 28.0) camera=(29.15395, 3.32, 28.0)
+SHOT car_1 position=(7.826103, 0.0, 28.0) camera=(16.0961, 3.32, 28.0)
+SHOT car_2 position=(0.682881, 0.0, 28.0) camera=(8.952882, 2.55, 28.0)
+SHOT car_3 position=(-4.217118, 0.0, 28.0) camera=(4.052882, 2.55, 28.0)
+SHOT car_4 position=(-10.16712, 0.0, 28.0) camera=(-1.89712, 2.55, 28.0)
+PASS car underpass max_step=0.35000038146973
+SHOT bike_0 position=(20.97095, 0.0, 28.0) camera=(29.24095, 3.8, 28.0)
+SHOT bike_1 position=(7.800504, 0.0, 28.0) camera=(16.0705, 3.8, 28.0)
+SHOT bike_2 position=(0.812404, 0.0, 28.0) camera=(9.082404, 2.551007, 28.0)
+SHOT bike_3 position=(-4.087596, 0.0, 28.0) camera=(4.182405, 2.55, 28.0)
+SHOT bike_4 position=(-10.0376, 0.0, 28.0) camera=(-1.767596, 2.55, 28.0)
+PASS bike underpass max_step=0.35000038146973
+
+--- visual-palace ---
+sandbox_extension_issue_file_to_process failed for <qa>/unpack/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS workshop entrance in castle
+PASS picture castle_entry.jpg
+PASS narration and time announcements do not count as reaction time
+PASS timer resumes after the prompt
+PASS enter cannot start a note
+PASS picture tea.jpg
+PASS wrong item gives another try
+PASS picture tea_progress.jpg
+PASS workshop uses play time only
+PASS mixed clicks and keys in reverse order complete a tray
+PASS picture tea_done.jpg
+PASS new order
+PASS memory waits until ready
+PASS picture stars_preview.jpg
+PASS memory error keeps correct prefix
+PASS picture stars_recall.jpg
+PASS switching back keeps the tray
+PASS switching back keeps the lights
+PASS workshop pause freezes play clock
+PASS replay preserves progress
+PASS picture stars_done.jpg
+PASS 12 more solvable low motion orders
+PASS return keeps the room and pending lesson
+PASS first answer survives workshop
+PASS completed home shows festival
+PASS seven-star rebuild no longer advertises a dark festival
+PASS rebuild button returns to the building site
+PASS ninth piece restores the festival
+PASS festival available again after rebuild
+PASS entrance in flower room and rabbit garden
+PASS time expires to parent-controlled rest
+PASS palace play complete
+
+--- visual-chase ---
+sandbox_extension_issue_file_to_process failed for <qa>/unpack/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS car1 road, vehicle and gear
+PASS car1 chase starts without radio interruption
+PASS car1 pause freezes road and family clock
+PASS car1 resume keeps the same round
+CHASE car1 progress=[0] result=下次再追
+PASS car1 falls behind without input
+PASS car1 result actions
+PASS car1 replay keeps the first cue
+CHASE car1 capture_gap_m=12
+PASS capture chasecar
+CHASE car1 progress=[0, 1, 2, 3] result=追上啦！
+PASS car1 wins by steering and boosting
+PASS car1 result actions
+PASS car1 HUD counts three passes with both directions
+PASS car1 no new answers, tasks or lesson time
+PASS car1 exit restores road and learning preference
+PASS car1 clean return to garage
+PASS car2 road, vehicle and gear
+PASS car2 chase starts without radio interruption
+CHASE car2 progress=[0, 1, 2, 3] result=追上啦！
+PASS car2 wins by steering and boosting
+PASS car2 result actions
+PASS car2 HUD counts three passes with both directions
+PASS capture chasewon
+PASS car2 no new answers, tasks or lesson time
+PASS car2 exit restores road and learning preference
+PASS car2 clean return to garage
+PASS car3 road, vehicle and gear
+PASS car3 chase starts without radio interruption
+CHASE car3 progress=[0, 1, 2, 3] result=追上啦！
+PASS car3 wins by steering and boosting
+PASS car3 result actions
+PASS car3 HUD counts three passes with both directions
+PASS car3 no new answers, tasks or lesson time
+PASS car3 exit restores road and learning preference
+PASS car3 clean return to garage
+PASS bike1 road, vehicle and gear
+PASS bike1 chase starts without radio interruption
+PASS bike1 pause freezes road and family clock
+PASS bike1 resume keeps the same round
+CHASE bike1 progress=[0] result=下次再追
+PASS bike1 falls behind without input
+PASS bike1 result actions
+PASS bike1 remix changes the first cue
+CHASE bike1 progress=[0, 1, 2, 3] result=追上啦！
+PASS bike1 wins by steering and boosting
+PASS bike1 result actions
+PASS bike1 HUD counts three passes with both directions
+PASS bike1 no new answers, tasks or lesson time
+PASS bike1 exit restores road and learning preference
+PASS bike1 clean return to garage
+PASS bike2 road, vehicle and gear
+PASS bike2 chase starts without radio interruption
+CHASE bike2 progress=[0, 1, 2, 3] result=追上啦！
+PASS bike2 wins by steering and boosting
+PASS bike2 result actions
+PASS bike2 HUD counts three passes with both directions
+PASS bike2 no new answers, tasks or lesson time
+PASS bike2 exit restores road and learning preference
+PASS bike2 clean return to garage
+PASS bike3 road, vehicle and gear
+PASS bike3 chase starts without radio interruption
+CHASE bike3 capture_gap_m=12
+PASS capture chasebike
+CHASE bike3 progress=[0, 1, 2, 3] result=追上啦！
+PASS bike3 wins by steering and boosting
+PASS bike3 result actions
+PASS bike3 HUD counts three passes with both directions
+PASS bike3 no new answers, tasks or lesson time
+PASS bike3 exit restores road and learning preference
+PASS bike3 clean return to garage
+PASS chase complete
+
+--- visual-challenge ---
+sandbox_extension_issue_file_to_process failed for <qa>/unpack/小小车库.app: 1 (Operation not permitted)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+PASS car1 clear course, no radio interruption, gear lock respected
+PASS car1 pause holds the course
+PASS car1 auto cruise alone scores 0/5
+PASS car1 replay keeps directions and distances
+PASS car1 steering passes all five targets
+PASS car1 linked turns or precise sprints
+PASS car1 trial neither harvests stars nor creates lessons
+PASS car1 mix changes the line
+PASS car1 recenter keeps the round
+PASS car1 exit restores traffic, stars and previous learning mode
+PASS car1 lessons resume and a pending letter cannot be skipped
+PASS car1 clean return
+PASS car2 clear course, no radio interruption, gear lock respected
+PASS car2 steering passes all five targets
+PASS car2 linked turns or precise sprints
+PASS car2 trial neither harvests stars nor creates lessons
+PASS car2 mix changes the line
+PASS car2 recenter keeps the round
+PASS car2 exit restores traffic, stars and previous learning mode
+PASS car2 clean return
+PASS car3 clear course, no radio interruption, gear lock respected
+PASS car3 steering passes all five targets
+PASS car3 linked turns or precise sprints
+PASS car3 trial neither harvests stars nor creates lessons
+PASS car3 mix changes the line
+PASS car3 recenter keeps the round
+PASS car3 exit restores traffic, stars and previous learning mode
+PASS car3 clean return
+PASS bike1 clear course, no radio interruption, gear lock respected
+PASS bike1 pause holds the course
+PASS bike1 auto cruise alone scores 0/5
+PASS bike1 replay keeps directions and distances
+PASS bike1 steering passes all five targets
+PASS bike1 linked turns or precise sprints
+PASS bike1 trial neither harvests stars nor creates lessons
+PASS bike1 mix changes the line
+PASS bike1 recenter keeps the round
+PASS bike1 exit restores traffic, stars and previous learning mode
+PASS bike1 lessons resume and a pending letter cannot be skipped
+PASS bike1 clean return
+PASS bike2 clear course, no radio interruption, gear lock respected
+PASS bike2 steering passes all five targets
+PASS bike2 linked turns or precise sprints
+PASS bike2 trial neither harvests stars nor creates lessons
+PASS bike2 mix changes the line
+PASS bike2 recenter keeps the round
+PASS bike2 exit restores traffic, stars and previous learning mode
+PASS bike2 clean return
+PASS bike3 clear course, no radio interruption, gear lock respected
+PASS bike3 steering passes all five targets
+PASS bike3 linked turns or precise sprints
+PASS bike3 trial neither harvests stars nor creates lessons
+PASS bike3 mix changes the line
+PASS bike3 recenter keeps the round
+PASS bike3 exit restores traffic, stars and previous learning mode
+PASS bike3 clean return
+PASS reversing after the first flag does not score it twice
+PASS family time limit exits the trial
+PASS challenge complete
+
+--- rep614 ---
+Logs and synthetic profiles in <qa>
+DRIVING MEASUREMENTS COMPLETE
+UI MEASUREMENTS COMPLETE
+straight stunt bike=true speed=4 crest=16.2796516418457 step=0.39357370138168 pos=(0.0, 0.0, -45.09996)
+bike=true side=1 angle=0.1 under=37 blocked=0 end=(-24.25535, 0.0, 32.64109)
+PASS challenge complete
+PASS chase complete
+PASS palace play complete

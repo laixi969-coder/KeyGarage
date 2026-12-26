@@ -2,11 +2,13 @@ extends RefCounted
 # FIND owns the whole keyboard. Only a correct physical press releases travel.
 const UI=preload("res://ui.gd")
 const Lesson=preload("res://core/lesson.gd")
+const Keyboard=preload("res://keyboard.gd")
 enum Phase { REST, FIND, WON, QUIET }
 var phase=Phase.REST
 var remaining=4.
 var answers=0
 var target=""
+var release=""
 var stage=-1
 var marker
 var carrier=-1
@@ -86,13 +88,26 @@ func present(g):
 	g.p.checkpoint.zone=g.world.zone
 	g.p.checkpoint.hint=hint
 	g.garage.halt()
-	g.prompt="按对 "+target+" 再出发"
 	g.schedule_save()
+	cue(g,held_key(g))
+
+# The router stores a new press before calling key(). Only an older press
+# of the target blocks the answer. Other controls, including Space, stay held.
+func held_key(g,pressed=0):
+	if g.keys.held.has(KEY_SHIFT):return "Shift"
+	var code=target.unicode_at(0)
+	if pressed!=code and g.keys.held.has(code):return target
+	return "按键" if g.keys.waiting else ""
+
+func cue(g,held):
+	release=held
+	g.prompt="先松开 "+release if release else "按对 "+target+" 再出发"
 	g.draw_ui()
-	repeat(g)
+	if not g.reminder:repeat(g)
 
 func repeat(g):
-	g.voice.say("找一找 "+target)
+	# A pause clears held keys. Let the next tick refresh both cues together.
+	if release==held_key(g):g.voice.say("松开按键" if release else "找一找 "+target)
 
 func help(g):
 	if not stopped():return
@@ -105,8 +120,11 @@ func help(g):
 func tick(g,dt):
 	if phase==Phase.QUIET:return
 	if stopped():
+		var held=held_key(g)
+		if held!=release:cue(g,held)
+		if held or g.voice.speaking() or g.reminder:return
+		if not heard:heard=int(Time.get_unix_time_from_system())
 		age+=dt
-		if not heard and not g.voice.speaking():heard=int(Time.get_unix_time_from_system())
 		if hint<2 and age>=g.p.settings.get("wait",6):help(g)
 		return
 	if not allowed(g):
@@ -127,7 +145,7 @@ func tick(g,dt):
 
 func key(g,k):
 	if not stopped():return false
-	if k<KEY_A or k>KEY_Z:return true
+	if k<KEY_A or k>KEY_Z or held_key(g,k):return true
 	var letter=String.chr(k)
 	if first==null:
 		first=letter
@@ -142,7 +160,7 @@ func key(g,k):
 	answers+=1
 	g.lesson.action(g.p,"road.answer")
 	g.lesson.record(g.p,{"skill":"symbol."+target,"day":g.clock.date,"shown":shown,"first_at":pressed_at,"speech_end":heard,"latency":int(reaction*1000),"target":target,"first_key":first,"hint":hint,"result":result,"zone":g.world.zone,"id":g.db.id(),"at":now})
-	if g.p.checkpoint.get("target","")==target:g.p.checkpoint={}
+	Lesson.finish_stop(g.p,target)
 	if result=="independent":g.Rewards.earn(g.p,"solo",0)
 	cleared=stage>=0 and new_key and Lesson.complete(g.p,stage)
 	finished=Lesson.baseline(g.p,group)>base
@@ -218,6 +236,11 @@ func panel(g):
 	var title="停车找键"
 	if won:title=("全部点亮" if Lesson.total(g.p)==26 else "★ 过关啦") if cleared else "找对啦"
 	elif first!=null:title="再试试"
+	elif hint==1:
+		for i in Keyboard.GROUPS.size():
+			if target in Keyboard.GROUPS[i]:
+				title="左手区" if i<5 else "右手区"
+				break
 	u.text(title,150,177,175,40,29,accent)
 	for j in group.length():
 		var k=group[j]
@@ -232,5 +255,6 @@ func panel(g):
 	if assist:u.letter_keys(target,51,263)
 	if not won:
 		u.panel(425,685,430,80,"091b35fb",22,accent,4)
-		u.text("已停车   ·   按 "+target+" 继续",438,688,404,72,32,accent)
+		var action="松开 "+release+" 后再按 "+target if release else "已停车   ·   按 "+target+" 继续"
+		u.text(action,438,688,404,72,32,accent)
 		u.button("看提示",1061,692,182,help.bind(g),UI.SKY,24,68)

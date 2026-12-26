@@ -6,7 +6,19 @@ var idle=0.
 var family=preload("res://family.gd").new()
 var tab=0
 var msg=""
-var unlocked=false
+# Only editable game settings belong here. Passwords and profile data never
+# enter the draft, and a replacement profile (even a restore) starts clean.
+var draft={}
+var fields={}
+var settings_owner=null
+var unlocked=false:
+	set(value):
+		unlocked=value
+		if not value:
+			draft.clear()
+			fields.clear()
+			settings_owner=null
+			msg=""
 var days=1
 
 func setup(host):
@@ -27,6 +39,13 @@ func enter(extend=false):
 	login(extend)
 
 func shell(title):
+	if unlocked:
+		var current=game.p.get("settings")
+		if not is_same(current,settings_owner):
+			draft.clear()
+			settings_owner=current
+		elif fields:read_draft()
+		fields.clear()
 	ui.clear(true)
 	ui.panel(0,0,1280,800,"07152ce9",0)
 	ui.panel(73,52,1134,696,"142e4f",35,"5e7797")
@@ -140,10 +159,20 @@ func tabs():return ["游戏设置","学习报告","区域与奖励","安排任�
 
 func more():family.show(self)
 
+func read_draft():
+	var saved={"昵称":game.p.nickname,"时长":str(int(game.p.settings.get("minutes",15))),"自选字母":game.p.settings.get("letters","")}
+	draft.clear()
+	for key in fields:
+		if fields[key].text!=saved[key]:draft[key]=fields[key].text
+
+func status_text(saved=""):
+	if not draft:return saved
+	return (saved+"，" if saved else "")+"、".join(draft.keys())+"尚未保存"
+
 func controls(feedback):
 	var s=game.p.settings
 	var name_field=ui.field("昵称",120,249,279)
-	name_field.text=game.p.nickname
+	name_field.text=draft.get("昵称",game.p.nickname)
 	name_field.max_length=10
 	ui.button("保存昵称",414,249,155,func():
 		var nickname=name_field.text.strip_edges()
@@ -152,24 +181,26 @@ func controls(feedback):
 			name_field.grab_focus()
 			return
 		game.p.nickname=nickname
-		write(),ui.WHITE,20,55)
+		name_field.text=nickname
+		write("昵称已保存"),ui.WHITE,20,55)
 	ui.text("每日分钟",612,248,141,57,23)
 	var mins=ui.field("15",760,248,130)
-	mins.text=str(int(s.get("minutes",15)))
+	mins.text=draft.get("时长",str(int(s.get("minutes",15))))
 	ui.button("保存时长",900,248,232,func():
 		if not mins.text.is_valid_int() or int(mins.text) not in range(1,181):
 			feedback.text="每日时长请输入 1 到 180 之间的整数"
 			mins.grab_focus()
 			return
 		s.minutes=int(mins.text)
+		mins.text=str(s.minutes)
 		game.p.usage[game.clock.date].erase("cap")
-		write(),ui.SUN,21,55)
-	ui.button("语音  "+("开" if s.get("voice",true) else "关"),120,338,218,toggle.bind("voice",true),ui.WHITE,23,60)
+		write("时长已保存"),ui.SUN,21,55)
+	ui.button("语音  "+("开" if s.get("voice",true) else "关"),120,338,218,toggle.bind("voice",true,"语音"),ui.WHITE,23,60)
 	ui.button("试听",351,338,155,func():game.voice.say("你好，一起去车库吧"),ui.SKY,22,60)
-	ui.button("低动态  "+("开" if s.get("low",false) else "关"),519,338,260,toggle.bind("low",false),ui.WHITE,22,60)
-	ui.button("提示等待  %d 秒"%s.get("wait",6),792,338,340,cycle.bind("wait",[6,10,15,4]),ui.WHITE,22,60)
+	ui.button("低动态  "+("开" if s.get("low",false) else "关"),519,338,260,toggle.bind("low",false,"低动态"),ui.WHITE,22,60)
+	ui.button("提示等待  %d 秒"%s.get("wait",6),792,338,340,cycle.bind("wait",[6,10,15,4],"提示等待"),ui.WHITE,22,60)
 	var letters=ui.field("自选字母，留空开启 26 字母闯关",120,434,519)
-	letters.text=s.get("letters","")
+	letters.text=draft.get("自选字母",s.get("letters",""))
 	letters.max_length=26
 	ui.button("应用",659,434,135,func():
 		var value=letters.text.to_upper()
@@ -180,12 +211,13 @@ func controls(feedback):
 				return
 		if value and game.p.checkpoint.get("target","") not in value:game.p.checkpoint={}
 		s.letters=value
-		write(),ui.SUN,21,56)
+		letters.text=value
+		write("自选字母已应用"),ui.SUN,21,56)
 	var ratio=s.get("ratio",0)
-	ui.button("学习邀请  "+("自适应" if ratio==0 else str(int(ratio))+"%"),812,434,320,cycle.bind("ratio",[0,10,20,30,40,50]),ui.WHITE,21,56)
+	ui.button("学习邀请  "+("自适应" if ratio==0 else str(int(ratio))+"%"),812,434,320,cycle.bind("ratio",[0,10,20,30,40,50],"学习邀请"),ui.WHITE,21,56)
 	ui.button("今天加 5 分钟",120,529,262,func():
 		game.clock.grant_five(game.p)
-		write(),ui.SKY,21,60)
+		write("今天已加 5 分钟"),ui.SKY,21,60)
 	ui.button("今天提前休息",399,529,261,func():
 		game.clock.end_early(game.p)
 		unlocked=false
@@ -198,25 +230,31 @@ func controls(feedback):
 		names.append(v.name)
 	var n=maxi(0,ids.find(s.get("speaker","")))
 	if ids.size()>1:
-		ui.button("普通话  ·  "+names[n],121,614,332,func():s.speaker=ids[(n+1)%ids.size()];write(),ui.WHITE,20,51)
+		ui.button("普通话  ·  "+names[n],121,614,332,func():s.speaker=ids[(n+1)%ids.size()];write("普通话声音已保存"),ui.WHITE,20,51)
 	else:ui.text("普通话  ·  小车手童声",121,614,343,50,19,ui.SUN)
 	ui.button("检查 A / F / J",483,614,271,calibrate,ui.WHITE,20,51)
 	ui.button("观察记录",784,614,348,observe,ui.WHITE,20,51)
+	fields={"昵称":name_field,"时长":mins,"自选字母":letters}
+	feedback.text=status_text(msg)
+	for field in fields.values():
+		field.text_changed.connect(func(_value):
+			read_draft()
+			feedback.text=status_text())
 
-func write():
-	game.save()
+func write(saved="已保存"):
+	if not game.save():return
 	game.activate()
-	msg="已保存" if not game.info else game.info
+	msg=saved
 	page(tab)
 
-func cycle(k,values):
+func cycle(k,values,label=""):
 	var s=game.p.settings
 	s[k]=values[(values.find(s.get(k,values[0]))+1)%values.size()]
-	write()
+	write(label+"已保存")
 
-func toggle(k,value):
+func toggle(k,value,label=""):
 	game.p.settings[k]=not game.p.settings.get(k,value)
-	write()
+	write(label+("已开启" if game.p.settings[k] else "已关闭") if label else "已保存")
 
 func report():
 	var p=game.p

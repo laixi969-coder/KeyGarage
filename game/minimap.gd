@@ -30,9 +30,17 @@ func _draw():
 		var trip=world.coast
 		draw_polyline(trip.map,LANE,12,true)
 		draw_polyline(trip.map,SEA,3,true)
-		for i in 8:draw_circle(trip.map[i*20],4,Color(trip.COLORS[i]))
-		var start=trip.sector()*20
-		draw_polyline(trip.map.slice(start,start+21),SUN,6,true)
+		for i in 8:draw_circle(trip.map[i*20],4,Color(trip.COLORS[trip.stop_index(i)]))
+		if trip.challenge and trip.challenge.chase:
+			var race=trip.challenge.chase
+			var arc=PackedVector2Array()
+			for j in 25:arc.append(point(trip.position_at(race.start+race.LENGTH*j/24.)))
+			draw_polyline(arc,SUN,6,true)
+			draw_circle(arc[-1],6,Color.WHITE)
+			draw_circle(arc[-1],3,NAVY)
+		else:
+			var start=trip.sector()*20
+			draw_polyline(trip.map.slice(start,start+21),SUN,6,true)
 	elif world.zone=="track":
 		draw_arc(MID,46.5,0,TAU,64,LANE,21,true)
 		draw_arc(MID,57,0,TAU,64,SEA,2,true)

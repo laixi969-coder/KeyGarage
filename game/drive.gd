@@ -6,6 +6,13 @@ var level=1
 var pulse=0.
 var nitro=0.
 var steer=0.
+# Temporary road techniques use actual lateral travel, never a key repeat,
+# elapsed driving time or a saved score. Positive steering means left.
+var charge=0.
+var link=0
+var burst=0.
+var sweep=0
+var window=0.
 var vertical=0.
 var drift=0.
 var safe=Transform3D.IDENTITY
@@ -22,7 +29,8 @@ var compression=0.
 var approach=0.
 var reverse_hold=0.
 var collision_wait=0.
-var parked=false
+enum Bay { APPROACH, PARKED, DEPARTING }
+var bay=Bay.APPROACH
 signal event(name)
 
 func start(world,input,gear):
@@ -42,6 +50,7 @@ func press(k):
 		in_air=true
 
 func reset():
+	clear_technique()
 	if w.coast:w.coast.recenter(w)
 	else:w.driver.transform=safe
 	w.driver.velocity=Vector3.ZERO
@@ -64,9 +73,47 @@ func reset():
 	compression=0.
 	reverse_hold=0.
 	collision_wait=0.
-	parked=false
+	bay=Bay.APPROACH
 	approach=0.
 	w.camera_step()
+
+func clear_technique():
+	charge=0.
+	link=0
+	burst=0.
+	sweep=0
+	window=0.
+
+func technique(dt,axis,moved):
+	if burst>0.:
+		burst=maxf(0.,burst-dt)
+		return
+	if window>0.:
+		window-=dt
+		if window<=0.:
+			clear_technique()
+			return
+	if axis!=sweep:
+		if not axis and not w.car.biking and charge>=1.:
+			clear_technique()
+			burst=1.
+			return
+		sweep=axis
+		charge=0.
+		if not link:window=0.
+	if not axis or (link and axis!=link) or charge>=1.:return
+	# A car needs most of a lane. A bike must lean both ways in one S-turn.
+	var required=1.65 if w.car.biking else 2.4
+	charge=minf(1.,charge+maxf(0.,moved*axis)/required)
+	if charge<1.:return
+	if not w.car.biking:
+		window=.8
+	elif link:
+		clear_technique()
+		burst=1.25
+	else:
+		link=-axis
+		window=1.5
 
 func steering(d,theta):
 	var p=d.position
@@ -93,10 +140,11 @@ func schedule_speed(dt,gas,brake,jet):
 				if gas:wanted=21.
 	if w.coast and level<=3:
 		wanted=22. if keys.down(KEY_SPACE) or pulse>0 else 13.
-	if parked and level<=2:
-		if (level==1 and pulse>0) or (level==2 and keys.down(KEY_SPACE)):parked=false
+	if bay==Bay.PARKED and level<=2:
+		# Only re-arm the automatic stop after the car clears the bay.
+		if (level==1 and pulse>0) or (level==2 and keys.down(KEY_SPACE)):bay=Bay.DEPARTING
 		else:wanted=0.
-	if jet and not brake:wanted=27.
+	if jet and not brake:wanted=29.5 if burst>0. else 27.
 	var decel=brake and w.speed>0 or gas and w.speed<0
 	var accel=21. if decel else (18. if jet else (7.6 if wanted==0 else 12.-abs(w.speed)*.187))
 	if w.car.biking and not decel and wanted>0:accel*=1.17
@@ -121,12 +169,12 @@ func course(d,theta):
 					event.emit("lap")
 	elif w.zone=="city":
 		if abs(p.x)<2.9 and abs(p.z+42)<4.5:
-			if level<=2 and not parked and p.z< -40.35 and not keys.down(KEY_SPACE):
-				parked=true
+			if level<=2 and bay==Bay.APPROACH and p.z< -40.35 and not keys.down(KEY_SPACE):
+				bay=Bay.PARKED
 				pulse=0.
 				w.speed=0.
 			if abs(w.speed)<5:event.emit("park")
-		else:parked=false
+		else:bay=Bay.APPROACH
 
 func ride_loop(dt):
 	var d=w.driver
@@ -182,7 +230,7 @@ func ground(dt,p):
 		var ahead=road.LOOP_Z-p.z
 		var alignment=abs(p.x)<3.54 and d.basis.z.z>.84 and w.speed>2
 		road.loop_view=smoothstep(-12.,-.52,ahead) if alignment and loop_clear and ahead<.5 else 0.
-	elif w.zone=="city" and abs(p.x)<6.3:
+	elif w.zone=="city" and abs(p.x)<6.3 and not (absf(p.z-28.)<5. and p.y<1.):
 		floor_h=road.bridge(p.z)+.075
 		slope=atan(road.bridge(p.z-.5)-road.bridge(p.z+.5))*d.basis.z.z
 	if p.y>floor_h+.41:in_air=true
@@ -209,13 +257,26 @@ func step(dt):
 		nitro=maxf(0,nitro-dt)
 		var throttle=keys.down(KEY_UP) or keys.down(KEY_W)
 		var stop=level>=4 and (keys.down(KEY_DOWN) or keys.down(KEY_S))
-		var boost=nitro>0 or (level==5 and keys.down(KEY_SHIFT))
-		schedule_speed(dt,throttle,stop,boost)
 		var left=keys.down(KEY_LEFT) or (level>=4 and keys.down(KEY_A))
 		var right=keys.down(KEY_RIGHT) or (level>=4 and keys.down(KEY_D))
-		w.coast.advance(w,self,dt,float(left)-float(right))
+		var axis=int(left)-int(right)
+		var gas=keys.down(KEY_SPACE) if level<=3 else throttle
+		var active=gas and not stop and not (left and right) and not w.coast.challenge and w.speed>=12.
+		if not active:clear_technique()
+		if stop:nitro=0.
+		var boost=not stop and (nitro>0. or burst>0. or (level==5 and keys.down(KEY_SHIFT)))
+		schedule_speed(dt,throttle,stop,boost)
+		var before=w.coast.lane
+		w.coast.advance(w,self,dt,axis)
+		if active:technique(dt,axis,before-w.coast.lane)
 		return
-	if abs(pos.x)>69 or abs(pos.z)>69 or pos.y< -1 or d.basis.y.y<.55 or stalled>1.7:
+	var outside=absf(pos.x)>69 or absf(pos.z)>69
+	if outside or pos.y< -1 or d.basis.y.y<.55 or stalled>1.7:
+		# L3 resumes cruising immediately. Retrace the approach instead of
+		# facing the same exit. Stunt ramps can only be taken from the start.
+		if outside and level==3:
+			if w.zone=="stunt":safe=Transform3D.IDENTITY
+			elif safe.origin.dot(safe.basis.z)<0:safe.basis=safe.basis.rotated(Vector3.UP,PI)
 		reset()
 		return
 	if w.zone=="stunt" and ride_loop(dt):return
@@ -250,7 +311,11 @@ func step(dt):
 		var normal=d.get_slide_collision(0).get_normal()
 		var hit=normal.dot(d.basis.z)*signf(w.speed)
 		if hit>.1:
-			w.speed*=lerpf(.9,-.29,hit)
+			if absf(normal.x)>.9 and d.get_slide_collision(0).get_collider().is_in_group("ramp_rail"):
+				# Guide an angled wheel along the barrier instead of bouncing back into it.
+				d.rotation.y=rotate_toward(d.rotation.y,0. if d.basis.z.z>=0 else PI,dt*4.)
+				w.speed=clampf(w.speed,-8.,8.)
+			else:w.speed*=lerpf(.9,-.29,hit)
 			if collision_wait<=0:
 				event.emit("bump")
 				collision_wait=.45

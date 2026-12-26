@@ -1,0 +1,69 @@
+--- actual-driving ---
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+city L1 after 3 taps=(0.0, 0.075, -40.37356) after 6 more A taps=(0.0, 0.075, -17.60619) moved_m=22.7673645019531
+city L1 after 1.5 seconds of Space=(0.0, 0.075, -34.14658)
+city L3 no input 25s >5m steps=2 frames=[440, 1211]
+stunt L3 no input 25s >5m steps=2 frames=[587, 1175]
+track L3 no input 25s >5m steps=2 frames=[440, 1048]
+blocks L3 no input 25s >5m steps=2 frames=[440, 1211]
+city L3 turning max upward step_m=0.07500000298023 frame=1
+stunt L3 turning max upward step_m=0.00419121421874 frame=55
+L5 Shift held, first target=A stopped=true
+with Shift + A, still stopped=true trials=0 same_retry_prompt=false
+released Shift then A, still stopped=false trials=1
+route=1 L2 drive_only=true no_input_laps=1 length_m=3059.82 ticks=10458 stars=24/40 stamps=8/8 trials=0
+route=2 L2 drive_only=true no_input_laps=1 length_m=4214.3 ticks=15572 stars=24/40 stamps=8/8 trials=0
+route=3 L2 drive_only=true no_input_laps=1 length_m=4566.79 ticks=17147 stars=24/40 stamps=8/8 trials=0
+DRIVING MEASUREMENTS COMPLETE
+
+--- actual-ui ---
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+MECH after launch fraction=0.0 lights=0
+MECH after 60 ticks fraction=0.24583333333333 lights=1
+MECH after reverse fraction=0.24583333333333 lights=1
+PALACE stars=7 built=9 lanterns=true
+PALACE after button room=dress built=0 lanterns=false
+ROAD hint=0 first A result=independent
+ROAD hint=1 first A result=assisted
+ROAD same caption text and rectangles in H0/H1=false
+UI MEASUREMENTS COMPLETE
+
+--- actual-sweep ---
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+Isolated: <qa>
+side test city bike=false peak=0.0 worst=0.35000038146973 jumps=0 stalled=0 crossed=287
+straight city bike=false speed=2 crest=3.67499995231628 step=0.38378486037254 pos=(0.000004, 0.079016, 43.11708)
+straight city bike=false speed=3 crest=3.67499995231628 step=0.38378486037254 pos=(0.000004, 0.079016, 43.11708)
+straight city bike=false speed=4 crest=3.67499995231628 step=0.38378486037254 pos=(0.000004, 0.079016, 43.11708)
+side test stunt bike=false peak=0.0 worst=0.33105131983757 jumps=0 stalled=0 crossed=0
+straight stunt bike=false speed=2 crest=16.2797203063965 step=0.36044898629189 pos=(0.0, 0.0, -45.14427)
+straight stunt bike=false speed=3 crest=16.2794380187988 step=0.36089232563972 pos=(0.0, 0.0, -45.14466)
+straight stunt bike=false speed=4 crest=16.2797985076904 step=0.39131224155426 pos=(0.0, 0.0, -45.09996)
+side test city bike=true peak=0.0 worst=0.35000038146973 jumps=0 stalled=0 crossed=318
+straight city bike=true speed=2 crest=3.67499995231628 step=0.38375103473663 pos=(0.000004, 0.075012, 43.33755)
+straight city bike=true speed=3 crest=3.67499995231628 step=0.38375103473663 pos=(0.000004, 0.075012, 43.33755)
+straight city bike=true speed=4 crest=3.67499995231628 step=0.38375103473663 pos=(0.000004, 0.075012, 43.33755)
+side test stunt bike=true peak=0.11794450879097 worst=0.34999984502792 jumps=0 stalled=0 crossed=0
+straight stunt bike=true speed=2 crest=16.2798919677734 step=0.36009752750397 pos=(0.0, 0.0, -45.2341)
+straight stunt bike=true speed=3 crest=16.279613494873 step=0.36062529683113 pos=(0.0, 0.0, -45.23471)
+straight stunt bike=true speed=4 crest=16.2796516418457 step=0.39357370138168 pos=(0.0, 0.0, -45.09996)
+
+--- actual-camera_test ---
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+Isolated: <qa>
+bike=false side=-1 angle=-0.1 under=39 blocked=0 end=(20.9017, 0.0, 32.30458)
+bike=false side=-1 angle=0.0 under=38 blocked=0 end=(21.46713, 0.0, 28.0)
+bike=false side=-1 angle=0.1 under=39 blocked=0 end=(21.24995, 0.0, 23.66047)
+bike=false side=1 angle=-0.1 under=39 blocked=0 end=(-21.24995, 0.0, 23.66047)
+bike=false side=1 angle=0.0 under=38 blocked=0 end=(-21.46713, 0.0, 28.0)
+bike=false side=1 angle=0.1 under=39 blocked=0 end=(-21.24995, 0.0, 32.33953)
+bike=true side=-1 angle=-0.1 under=37 blocked=0 end=(24.25535, 0.0, 32.64109)
+bike=true side=-1 angle=0.0 under=37 blocked=0 end=(24.48761, 0.0, 28.0)
+bike=true side=-1 angle=0.1 under=37 blocked=0 end=(24.25535, 0.0, 23.35891)
+bike=true side=1 angle=-0.1 under=37 blocked=0 end=(-24.25535, 0.0, 23.35891)
+bike=true side=1 angle=0.0 under=37 blocked=0 end=(-24.48761, 0.0, 28.0)
+bike=true side=1 angle=0.1 under=37 blocked=0 end=(-24.25535, 0.0, 32.64109)

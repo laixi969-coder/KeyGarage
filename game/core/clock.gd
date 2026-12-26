@@ -9,6 +9,8 @@ func start(p):
 	var today=p.usage.get(date,{"time":0.0,"seen":[],"learn":0.0})
 	p.usage[date]=today
 	left=0.0 if today.get("ended",false) else maxf(0,today.get("cap",p.settings.get("minutes",15)*60)+today.get("extra",0)-today.time)
+	# Reopening a spent session must not buy one frame from float drift.
+	if is_zero_approx(left):left=0.
 	seen=today.seen
 	for n in [300,180,60]:
 		if left<n and not seen.has(n):seen.append(n)

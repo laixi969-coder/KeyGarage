@@ -29,8 +29,21 @@ func setup(game):
 	g=game
 	u=g.ui
 
+func accepting():
+	return g.clock.left>180 and not g.p.settings.get("no_class",false)
+
+func rest_menu():
+	if accepting():return false
+	u.panel(292,220,696,335,u.NAVY,30)
+	u.text("练习先歇一歇",300,267,680,65,36,u.SUN)
+	u.text("回车库再玩一会儿吧",300,333,680,56,26)
+	u.button("返回" if g.mode in ["letters","library"] else "回车库",505,420,270,g.open_garage,u.SUN)
+	return true
+
 func open():
-	if g.clock.left<=180 or g.p.settings.get("no_class",false):return
+	if not accepting():
+		if g.mode in ["letters","library"]:g.open_garage()
+		return
 	g.note=""
 	g.show_mode("school","选一个小游戏")
 
@@ -38,6 +51,7 @@ func available(skill):
 	return not g.p.settings.get("no_class",false) and skill not in g.p.settings.get("hidden",[]) and (skill!="assembly" or g.garage.allowed("base"))
 
 func menu():
+	if rest_menu():return
 	u.panel(80,137,1120,525,"071d36ee",34,"89accc")
 	for i in CHOICES.size():
 		if not available(TYPES[i]):continue
@@ -52,7 +66,7 @@ func menu():
 	if can_resume():u.button("接着玩",975,685,273,resume_course,u.SUN)
 
 func weekly():
-	if g.clock.left<=180:return
+	if not accepting():return
 	mission=g.lesson.week[int(g.p.get("week",0))%7]
 	var z=mission.zone if g.garage.allowed(mission.zone) else "garage"
 	g.world.enter(z,g.p)
@@ -63,6 +77,7 @@ func weekly():
 		start("week","".join(mission.keys))
 
 func choice_wall():
+	if rest_menu():return
 	var seen=mission.keys.filter(func(k):return g.p.skills.has("symbol."+k))
 	if not seen:seen=["A"]
 	for i in seen.size():
@@ -71,8 +86,11 @@ func choice_wall():
 	u.button("回车库",46,690,176,g.open_garage,u.WHITE)
 
 func choose(i):
-	if g.clock.left<=180 or not available(TYPES[i]):return
+	if not accepting() or not available(TYPES[i]):return
 	kind=TYPES[i]
+	if kind in ["word","pinyin"] and g.p.get("course",{}).get("kind")==kind and can_resume():
+		resume_course()
+		return
 	index=int(g.p.get(kind+"_index",0))%(WORDS.size() if i==5 else HAN.size())
 	match i:
 		0,1,4:
@@ -103,10 +121,12 @@ func open_han():
 	g.show_mode("han","输入这个汉字")
 
 func library():
+	if not accepting():return
 	book_page=int(index/8)
 	g.show_mode("library","选一张卡片")
 
 func book():
+	if rest_menu():return
 	var en=kind=="word"
 	var total=WORDS.size() if en else HAN.size()
 	u.panel(88,141,1104,510,"0a203ef5",30)
@@ -127,11 +147,13 @@ func turn(amount):
 	g.draw_ui()
 
 func card(i):
+	if not accepting():return
 	index=i
 	if kind=="han":open_han()
 	else:start(kind,WORDS[index] if kind=="word" else PINYIN[index])
 
 func letters():
+	if rest_menu():return
 	u.panel(109,148,1060,489,"0a203ef5",32)
 	for i in 26:
 		var k=LETTERS[i]
@@ -159,22 +181,24 @@ func waiting_for_sound(dt):
 	return true
 
 func sound_fallback():
+	if rest_menu():return
 	u.panel(215,206,850,367,u.NAVY,32)
 	u.text("这次没有完整听到字母",240,248,800,68,34,u.SUN)
-	u.text("可以看着字母找键，这次不计听音成绩。",240,324,800,57,23)
-	u.button("回车库",298,423,269,g.open_garage,u.WHITE)
-	u.button("看字母练习",619,423,353,start.bind("symbol",g.target),u.SUN)
+	var visual=available("symbol")
+	u.text("可以看着字母找键，这次不计听音成绩。" if visual else "这次不计听音成绩，先回车库吧。",240,324,800,57,23)
+	u.button("回车库",298 if visual else 505,423,269,g.open_garage,u.WHITE)
+	if visual:u.button("看字母练习",619,423,353,start.bind("symbol",g.target),u.SUN)
 
 func can_resume():
 	var c=g.p.get("course",{})
-	if not c or g.clock.left<=180 or not available(c.kind):return false
+	if not c or not accepting() or not available(c.kind):return false
 	if c.kind!="plan":return true
 	var item=Plan.current(g.p)
 	return item and item.targets[int(item.progress)]==c.sequence
 
 func do_plan(saved={}):
 	var item=Plan.current(g.p)
-	if not item or g.clock.left<=180 or not available("plan"):return
+	if not item or not accepting() or not available("plan"):return
 	mission=item
 	g.world.enter(item.zone,g.p)
 	start("plan",item.targets[int(item.progress)],0,saved)
@@ -196,6 +220,12 @@ func resume_course():
 	start(c.kind,c.sequence,int(c.pos),c)
 
 func start(skill,letters_text,offset=0,saved={}):
+	if not accepting() or not available(skill):return
+	# Choosing the unfinished exercise again is the same action as “接着玩”.
+	var pending=g.p.get("course",{})
+	if not saved and pending.get("kind")==skill and pending.sequence==letters_text and can_resume():
+		resume_course()
+		return
 	kind=skill
 	sequence=letters_text
 	pos=offset
@@ -214,7 +244,7 @@ func advance(saved={}):
 	g.p.course={"kind":kind,"sequence":sequence,"pos":pos,"index":index}
 	g.target=k
 	g.hint=0 if kind in ["case","sound","plan","symbol"] else maxi(0,g.p.skills.get(id,{}).get("last_hint",4)-1)
-	if kind=="symbol" and g.p.checkpoint.get("target")==k:
+	if kind=="symbol" and g.p.checkpoint.get("target")==k and not saved.has("attempt"):
 		saved=g.p.checkpoint
 	if kind=="week":
 		var last=g.p.skills.get(id,{}).get("last_hint",4)
@@ -263,7 +293,7 @@ func course():
 		return
 	u.panel(472,150,336,154,"09203eeb",28,"b9e4ed")
 	if kind in ["word","pinyin"]:
-		u.button("选卡片",866,163,187,library,u.SKY,24)
+		if accepting():u.button("选卡片",866,163,187,library,u.SKY,24)
 		var title=sequence+"  "+MEANINGS[index] if kind=="word" else TONES[index]+"  "+HAN[index]
 		u.text(title,475,153,330,54,31)
 		u.text(sequence.substr(0,pos)+"  [ "+shown+" ]",477,204,326,86,43,u.SUN)
@@ -364,7 +394,7 @@ func han():
 	entry.max_length=8
 	entry.text=han_draft
 	entry.text_changed.connect(func(t):han_draft=t)
-	u.button("选卡片",1022,245,186,library,u.SKY)
+	if accepting():u.button("选卡片",1022,245,186,library,u.SKY)
 	entry.grab_focus()
 	u.button("送到车站",459,474,366,submit_han,u.SUN)
 	u.button("回车库",44,676,175,g.open_garage,u.WHITE)
@@ -417,12 +447,18 @@ func album():
 	var items=[]
 	for k in g.p.awards:
 		if LABELS.has(k):items.append(LABELS[k])
-		elif k in ["tour.1","tour.2","tour.3"]:items.append(g.garage.Coast.TITLES[int(k.right(1))]+"邮差")
+		elif k.begins_with("tour."):
+			var route=int(k.get_slice(".",1))
+			if route>0 and route<g.garage.Coast.TITLES.size():items.append(g.garage.Coast.TITLES[route]+"邮差")
 		elif k.begins_with("stage."):
 			var stage_id=int(k.get_slice(".",1))-1
 			if stage_id>=0 and stage_id<g.lesson.NAMES.size():items.append(g.lesson.NAMES[stage_id]+"徽章")
 		elif k.begins_with("week."):
 			items.append({"lamp":"探照灯","wheel":"风火轮","gate":"开门高手","wing":"飞翼","stripe":"归位条纹","visor":"护目镜","album":"七站纪念"}.get(k.get_slice(".",1),"首周小任务"))
+	for bike in [false,true]:
+		for route in range(1,g.garage.Coast.TITLES.size()):
+			if g.p.awards.has(g.garage.Coast.lead_id(route,bike)):
+				items.append(g.garage.Coast.TITLES[route]+("摩托领跑" if bike else "汽车领跑"))
 	for k in g.p.album:items.append(k)
 	if g.p.get("gift",""):items.append(g.p.gift+(" ✓" if g.p.get("redeemed",false) else ""))
 	u.text("成长博物馆     ·     %d 金币"%g.p.coins,147,169,978,62,31,u.SUN)

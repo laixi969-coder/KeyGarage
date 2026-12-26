@@ -182,7 +182,7 @@ func showroom(hangar):
 	scenery.add_child(floor_mesh)
 	car.shadow.layers=4
 
-func enter(which,profile:Dictionary,route_id=0):
+func enter(which,profile:Dictionary,route_id=0,station=0,backward=false):
 	var long_route=route_id!=0
 	road=null
 	mirror=null
@@ -255,6 +255,7 @@ func enter(which,profile:Dictionary,route_id=0):
 	env.fog_light_color=Color(palette[1])
 	env.fog_density=.0017 if long_route else .0021
 	seaside.sky_material.set_shader_parameter("night",route_id==3 or zone=="city")
+	seaside.sky_material.set_shader_parameter("sunset",route_id==preload("res://coast.gd").Route.CANYON)
 	env.sky=bay if zone in ["garage","base"] else seaside
 	env.fog_sky_affect=0.
 	if long_route:
@@ -264,7 +265,7 @@ func enter(which,profile:Dictionary,route_id=0):
 		traffic=preload("res://traffic.gd").new()
 		scenery.add_child(traffic)
 	if long_route:
-		coast=preload("res://coast.gd").new(route_id)
+		coast=preload("res://coast.gd").new(route_id,station,backward)
 		if route_id==coast.Route.NIGHT:
 			env.fog_light_color=Color("9168ba")
 			env.fog_density=.003
@@ -275,6 +276,13 @@ func enter(which,profile:Dictionary,route_id=0):
 			env.fog_light_color=Color("c6efff")
 			env.fog_density=.004
 			sun.light_color=Color("eaf7ff")
+		elif route_id==coast.Route.CANYON:
+			env.fog_light_color=Color("f99e77")
+			env.fog_density=.0031
+			env.ambient_light_energy=.53
+			sun.rotation_degrees=Vector3(-22,16,0)
+			sun.light_color=Color("ffce94")
+			sun.light_energy=1.5
 		coast.build(self)
 		traffic.build(self)
 		coast.camera(self,0.)
@@ -464,8 +472,10 @@ func camera_step(dt=0.):
 		yaw=lerp_angle(yaw,wanted,1.-exp(-dt*8.2)) if dt>0 else wanted
 		var forward=Basis(Vector3.UP,yaw)
 		var goal=center+forward*Vector3(0,3.8 if car.biking else 3.32,8.27)
-		if zone=="city" and abs(goal.x)<6.7 and abs(goal.z-28)<15:
-			goal.y=maxf(goal.y,road.bridge(goal.z)+2.1)
+		if zone=="city" and absf(goal.z-28.)<15:
+			if center.y<1. and absf(center.z-28.)<8. and absf(goal.z-28.)<5.:
+				goal.y=lerpf(2.55,goal.y,smoothstep(9.,14.,absf(goal.x)))
+			elif absf(goal.x)<6.7:goal.y=maxf(goal.y,road.bridge(goal.z)+2.1)
 		if side>0:goal=goal.lerp(Vector3(18.25,9.3,-40),side)
 		var ray=PhysicsRayQueryParameters3D.create(center+Vector3.UP*1.25,goal,1)
 		var obstruction=get_world_3d().direct_space_state.intersect_ray(ray)

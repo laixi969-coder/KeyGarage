@@ -79,6 +79,9 @@ func circuit():
 	w.make(root,Vector3(-28,10,0),Vector3(7,7,7),GOLD,"ball")
 
 func city():
+	var rails=StaticBody3D.new()
+	root.add_child(rails)
+	rails.add_to_group("ramp_rail")
 	for i in [-56,-28,0,28,56]:
 		w.make(root,Vector3(i,.01,0),Vector3(15,.016,142),TAR)
 		w.make(root,Vector3(0,.025,i),Vector3(142,.014,15),TAR)
@@ -102,10 +105,21 @@ func city():
 		for z in range(-20,-7,3):
 			w.make(root,Vector3(s*5.74,3,z),Vector3(.127,4,.14),"57f4fc")
 	w.make(root,Vector3(0,5.44,-14),Vector3(14,1,13),GOLD)
+	# Mark both entrances to the cross street below the bridge.
+	var guide=w.mat("69e5f5",true)
+	var reflector=w.mat("ffc35b",true)
 	for s in [-1,1]:
 		w.make(root,Vector3(s*2.96,.052,-42),Vector3(.24,.018,9),MILK)
+		w.solid(Vector3(0,1.,28.+s*5.),Vector3(12,2.,.8),NAVY)
+		w.make(root,Vector3(0,2.53,28.+s*5.),Vector3(12,1.08,.8),NAVY)
+		w.make(root,Vector3(0,.58,28.+s*4.59),Vector3(12,.085,.04),MILK).material_override=guide
+		w.make(root,Vector3(0,.052,28.+s*3.92),Vector3(17,.018,.14),MILK)
+		for i in range(-2,3):
+			w.make(root,Vector3(i*2.4,1.8,28.+s*4.59),Vector3(1.52,.105,.04),MILK).material_override=guide
 		for z in [23,33]:
 			w.solid(Vector3(s*6.48,6.,z),Vector3(.78,12.,.83),"ce4945")
+			for y in [.48,1.,1.52]:
+				w.make(root,Vector3(s*6.48,y,z),Vector3(.81,.16,.86),GOLD).material_override=reflector
 			w.make(root,Vector3(s*6.48,12,z),Vector3(.96,.29,1.1),MILK)
 			for j in range(4):
 				var cable=w.make(root,Vector3(s*6.48,7.9-j*.48,z+sign(z-28)*(1.8+j*1.01)),Vector3(.119,8.48+j*1.82,.131),MILK)
@@ -120,6 +134,10 @@ func city():
 		step.rotation.x=-atan2(next-y,.75)
 		w.make(step,Vector3(0,-.127,0),Vector3(12.7,.255,.96),TAR)
 		for side in [-1,1]:
+			# The barrier reaches street level except over the underpass.
+			var lower=minf(y,next) if absf(z+.375-28.)<4.5 else 0.
+			var upper=maxf(y,next)+.78
+			w.shape(rails,Vector3(.29,upper-lower,.87),Vector3(side*6,(upper+lower)*.5,z+.375))
 			w.make(step,Vector3(side*6,.321,0),Vector3(.29,.71,.87),"e75542" if j%6<3 else MILK)
 			w.make(step,Vector3(side*4.91,.013,0),Vector3(.15,.027,.85),GOLD)
 	w.make(root,Vector3(0,.05,-42),Vector3(5.9,.018,9),"16adcb")
@@ -127,6 +145,9 @@ func city():
 	
 
 func stunt():
+	var rails=StaticBody3D.new()
+	root.add_child(rails)
+	rails.add_to_group("ramp_rail")
 	w.make(root,Vector3.ZERO,Vector3(92,.018,126),TAR)
 	for i in range(-4,5):
 		w.make(root,Vector3(i*10,.016,0),Vector3(.12,.012,120),"6d84ac")
@@ -135,11 +156,17 @@ func stunt():
 		var z=-13 if x==0 else -23
 		var height=3.4 if x==0 else 6.8
 		ramps.append([x,z,height])
+		# Stop a car driving into the back, leaving the nose clear on launch.
+		w.shape(rails,Vector3(11.,height*.5,.24),Vector3(x,height*.25,z-.18))
 		for j in 22:
 			var u=j/21.
 			var h=height*u*u
 			w.make(root,Vector3(x,h-.096,z+10-j*.5),Vector3(11,.27,.635),GOLD if j%5==0 else "e34d2d").rotation.x=atan(2*height*u/10.5)
-			for side in [-1,1]:w.make(root,Vector3(x+side*5.43,h/2,z+10-j*.5),Vector3(.24,h+.32,.51),MILK if j%6<3 else "23cfea")
+			for side in [-1,1]:
+				var wall=Vector3(.24,h+.32,.51)
+				var at=Vector3(x+side*5.43,h/2,z+10-j*.5)
+				if h>.55:w.shape(rails,wall,at)
+				w.make(root,at,wall,MILK if j%6<3 else "23cfea")
 		if x==0:continue
 		for j in 28:
 			var a=TAU*j/28.

@@ -5,21 +5,21 @@ root=Path(__file__).resolve().parent.parent
 game=root/"game"
 version=re.search(r'config/version="([^"]+)"',(game/"project.godot").read_text())[1]
 assets=[
-("spoon","assets/comet/palace.glb"),("castle_scene","palace_stage.gd"),("gowns","core/gowns.gd"),("hair_mask","assets/comet/hair.svg"),("companions","assets/comet/convoy.glb"),
+("spoon","assets/comet/palace.glb"),("castle_scene","palace_stage.gd"),("palace_play","palace_play.gd"),("lookbook","lookbook.gd"),("theatre","theatre.gd"),("gowns","core/gowns.gd"),("hair_mask","assets/comet/hair.svg"),("companions","assets/comet/convoy.glb"),
 ("car_comet","assets/comet/comet.glb"),("motorcycle","assets/comet/moto.glb"),("rider","motorcycle.gd"),("wheels","assets/comet/wheel.glb"),
 ("garage","assets/comet/hangar.glb"),("rally","assets/comet/rally.glb"),
 ("launch","assets/comet/launch.glb"),("arm","assets/comet/service.glb"),
 ("abs_block","assets/comet/snap.glb"),("districts","landmarks.gd"),
-("map","minimap.gd"),("cards","school.gd"),("vocabulary","core/vocabulary.gd"),("robot","assets/comet/mecha.glb"),("icon","assets/icon.svg"),("zones","zone_badge.gd"),
+("map","minimap.gd"),("route_chart","route_chart.gd"),("canyon","canyon.gd"),("cards","school.gd"),("vocabulary","core/vocabulary.gd"),("robot","assets/comet/mecha.glb"),("icon","assets/icon.svg"),("zones","zone_badge.gd"),
 ("block_set","world.gd"),("circuit","tracks.gd"),("scenery","detail.gd"),
 ("showroom","display.gd"),("surface_finishes","finish.gd"),("transform","vehicle.gd"),("audio","core/voice.gd"),("week","data/week1.json"),
 ("keyboard","keyboard.gd"),("panel","ui.gd")]
 for name in ("solar","viper","sisters","violet","gown_tide","gown_garden","gown_sky","gown_waltz","salon","rooms","garden","riviera","chateau","furniture","treats","wayside"):
     assets.append((name,"assets/comet/"+name+".png"))
-for name in ("costume","ocean","riviera","studio","asphalt","polished","prop","wayside"):
+for name in ("costume","exhaust","canyon","ocean","riviera","studio","asphalt","polished","prop","wayside"):
     assets.append((name+"_shader",name+".gdshader"))
 assets.append(("driver_lines","data/voice.json"))
-assets.extend([("stage_map","rally.gd"),("road_letters","road_letters.gd"),("traffic","traffic.gd"),("coast","coast.gd"),("island","island.gd"),("letters","core/lesson.gd")])
+assets.extend([("stage_map","rally.gd"),("road_letters","road_letters.gd"),("traffic","traffic.gd"),("coast","coast.gd"),("road_challenge","road_challenge.gd"),("chase","chase.gd"),("lead","lead.gd"),("island","island.gd"),("letters","core/lesson.gd")])
 lines=json.loads((game/"data/voice.json").read_text())
 assert len(lines)==len(set(lines.values())), "Each cue must have one unique recording"
 assert all("找一找 "+key in lines for key in "ABCDEFGHIJKLMNOPQRSTUVWXYZ")
